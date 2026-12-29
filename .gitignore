@@ -1,0 +1,22 @@
+# Extracted data and computed outputs — regenerate with code/scripts/
+data/raw/
+out/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+.DS_Store
+
+# Local inference runs
+code/pipeline/data/cache/
+code/pipeline/data/input/
+code/pipeline/data/output/
+code/pipeline/.env

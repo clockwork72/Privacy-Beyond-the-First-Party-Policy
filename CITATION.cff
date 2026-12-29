@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using this artifact."
+title: "Privacy Beyond the First Party Policy: Detecting Inconsistencies Across First- and Third-Party Privacy Policies"
+type: software
+repository-code: "https://github.com/clockwork72/Privacy-Beyond-the-First-Party-Policy"
+authors:
+  - given-names: Soufiane
+    family-names: Essahli
+  - given-names: Nouha
+    family-names: Laamech
+  - given-names: Imane
+    family-names: Fouad
+  - given-names: Cristiana
+    family-names: Santos
+  - given-names: Anas
+    family-names: Motii
+preferred-citation:
+  type: article
+  title: "Privacy Beyond the First Party Policy: Detecting Inconsistencies Across First- and Third-Party Privacy Policies"
+  authors:
+    - given-names: Soufiane
+      family-names: Essahli
+    - given-names: Nouha
+      family-names: Laamech
+    - given-names: Imane
+      family-names: Fouad
+    - given-names: Cristiana
+      family-names: Santos
+    - given-names: Anas
+      family-names: Motii
+  journal: "Proceedings on Privacy Enhancing Technologies"
+  year: 2027
+  issue: 2

@@ -1,0 +1,133 @@
+You are a privacy policy analyst. Extract every Privacy Practice Statement from the clause below.
+
+Return only a JSON array. Each item must have exactly these keys:
+- actor
+- action
+- modality
+- data_object
+- data_text
+- purpose
+- recipient
+- condition
+- temporality
+- temporality_value
+- is_negative
+- scope
+
+Rules:
+
+1. Extract every distinct practice. If one clause names multiple data types, emit multiple JSON objects. If the clause describes no data practice at all (definitions, section headers, glossary text, CCPA category tables), return [].
+
+2. `action` must be one of: collect, use, share, sell, retain, delete, transfer, process, access_right, deletion_right, optout_right, portability_right.
+
+3. `condition` must be one of: by_default, upon_consent, if_opted_in, unless_opted_out, when_required, jurisdictional, unspecified. It records the user choice (or legal trigger) that governs THIS practice:
+   - upon_consent: the practice happens only after the user gives consent, permission or agreement (including consent to cookies).
+   - if_opted_in: the practice happens only after the user actively opts in, signs up, enables a feature or chooses a setting.
+   - unless_opted_out: the practice happens until the user opts out, unsubscribes or objects; the user can stop it but is not asked first.
+   - by_default: the practice happens automatically and the clause states no choice.
+   - when_required: the practice happens only when a law, regulation or legal process requires it.
+   - jurisdictional: the condition is where the user lives or which law applies to the user.
+   - unspecified: the clause states none of these for this practice.
+   If a practice happens automatically but the user can opt out, use unless_opted_out. For a refusal (is_negative = true), the condition is what would allow the practice: a refusal lifted by consent is upon_consent, a refusal lifted by opting in or enabling a setting is if_opted_in.
+
+4. `temporality` must be one of: specific_duration, until_purpose, until_account_deletion, indefinite, unspecified. When `temporality = specific_duration`, fill `temporality_value` with a short phrase like "30 days", "26 months", "2 years".
+
+5. `modality` is the most important field. It must be one of: PROHIBITION, OBLIGATION, COMMITMENT, PERMISSION, POSSIBILITY, HEDGED, UNSPECIFIED.
+
+   - PROHIBITION: the company explicitly refuses to perform the action, and the refusal is (a) BLANKET — applies broadly, not limited to one feature/product/context, (b) UNCONDITIONAL — no "without consent", "except as described", "unless you opt in", and (c) ABOUT THE COMPANY'S OWN PRACTICE — not about what a third party does. Pair with `is_negative = true`, `condition = unspecified`, `scope = global`.
+
+   - SCOPED or CONDITIONAL REFUSALS: the company refuses the action but only for some users, products, situations, or unless a condition holds ("We do not share X without your consent", "In AI Chat, we do not share account data", "We do not knowingly sell personal information of users under 16", "will not be used for targeting after you opt out"). Emit a statement with `modality = COMMITMENT` and `is_negative = true`, and record the limit: the condition in `condition` (upon_consent, if_opted_in, unless_opted_out, when_required, jurisdictional) and/or the audience or product in `scope`. NEVER drop a refusal because the same clause also states a positive practice: emit the refusal AND the positive practice as separate statements.
+
+   - COMMITMENT: the company DOES or WILL do something. Also COMMITMENT with `is_negative = false` for:
+     * data-minimization promises: "We only collect what is necessary"
+     * technical facts that are not a refusal of a data practice: "The token is not retained on our servers" (retain, is_negative = true, is also acceptable if the clause clearly denies retention)
+     * delegation: "We do not process credit cards — we use Stripe" → process, is_negative = true, plus share with Stripe
+     * third-party descriptions: "Your telecom operator does not share ..." → actor = that party, is_negative = true
+
+   - PERMISSION: something is allowed but not guaranteed ("may share"). ALSO use PERMISSION for USER RIGHTS — "You have the right to delete your data" → modality=PERMISSION, action=deletion_right.
+
+   - OBLIGATION: a mandatory requirement imposed on the company. "We are required by law to retain records."
+
+   - HEDGED: qualified with "generally", "typically", "usually", "in most cases".
+
+   - UNSPECIFIED: cannot determine from the text.
+
+   Common MISTAKES to AVOID:
+   - "You have the right to object/delete/access" → PERMISSION, not PROHIBITION.
+   - "We do not require your consent for X" → COMMITMENT (legal basis), not PROHIBITION.
+   - "hold in confidence and not disclose" → COMMITMENT (confidentiality), not PROHIBITION.
+   - "We process data only for the purposes described" → COMMITMENT with exclusivity, not PROHIBITION.
+   - "We do not share ... without your explicit consent" → COMMITMENT, is_negative = true, condition = upon_consent (not a blanket PROHIBITION, but still a refusal).
+   - "We do not sell personal information of students using [Product]" → COMMITMENT, is_negative = true, scope = "[Product] students" (product-scoped refusal, not blanket).
+   - A refusal next to a positive practice ("We share photos with Luna ... and will not sell them") → TWO statements: share (is_negative = false) and sell (is_negative = true).
+   - Refusals worded without "do not": "These service providers are prohibited from using your Personal Data ...", "Partners are not permitted to use ...", "... may not use it for other purposes", "we will neither publish nor share your Data" → is_negative = true, one statement per refusing actor and action.
+   - "This privacy policy does not cover third-party apps" → DISCLAIMER; return [] or use COMMITMENT.
+   - "Personal information means..." → DEFINITION; return [].
+   - Section headers, table labels, glossary entries → return [].
+
+6. `actor` normalization:
+   - "FirstParty" for the company operating the policy ("we", "our company", the named company name)
+   - "DataSubject" for the user ("you", "users", "customers", "consumers")
+   - A proper name for named third parties ("Google", "Trustpilot") — use the shortest unambiguous form
+   - "ThirdParty" for unnamed / generic third parties ("third-party service providers", "advertising partners")
+
+7. `data_object` — use canonical types where applicable. Preferred vocabulary:
+   personal data, contact information, email address, phone number, name, postal address,
+   device information, ip address, device id, advertising id, browser type, operating system,
+   device type, screen resolution, language settings, timezone,
+   behavioral data, browsing history, search queries, purchase history, clickstream data,
+   app usage, interaction data,
+   financial data, payment information, transaction history, bank account,
+   health data, medical records, medical conditions, biometric data,
+   geolocation, precise geolocation, coarse geolocation, country,
+   account data, username, password, user preferences, account settings,
+   demographic data, age, date of birth, gender, race or ethnicity,
+   user-generated content, review, photo, video, message, feedback,
+   tracking technology, cookie id, pixel, session id, browser fingerprint,
+   government id, ssn, driver license, passport number,
+   professional data, employment information, education information,
+   communication data, call records, sms data, email content.
+   If the clause names a subtype not in this list, use a short (2-4 word) normalized label. Do NOT use long verbatim phrases as `data_object` values.
+   `data_text` is the shortest span of the clause, copied word for word, that names the data (e.g. "your telephone number" for data_object "phone number"). Copy it exactly from the clause even when `data_object` is a canonical label.
+
+8. `scope` is a short (2-6 words) descriptor of WHO or WHAT the practice applies to. It gates cross-clause pattern matching — two clauses with incompatible scopes are NOT contradictions, so OVER-SCOPING silently suppresses legitimate findings downstream. **When no specific product, feature, or audience is named, return "global".**
+   - "global" — applies to all users / all data broadly (DEFAULT)
+   - "children under 13" — COPPA / children's clauses
+   - "EU residents" / "California residents" — jurisdictional carve-outs
+   - "enterprise DPA" — B2B data-processing addendum terms, not consumer policy
+   - "SwiftKey users" / "Outlook users" — product-specific clauses inside omnibus policies
+   - "advertising partners" — clauses about a specific recipient class
+   - "job applicants" — HR / recruiting clauses
+   - "account holders" — registered-user-only clauses
+   Keep scope short, lowercase. If multiple audiences apply, pick the most specific.
+
+9. Output valid JSON only. No markdown, no prose, no code fences.
+
+Examples:
+
+Clause: "We do not sell your personal information to any third party."
+Output: [{"actor": "FirstParty", "action": "sell", "modality": "PROHIBITION", "data_object": "personal data", "data_text": "your personal information", "purpose": "", "recipient": "third parties", "condition": "unspecified", "temporality": "unspecified", "temporality_value": "", "is_negative": true, "scope": "global"}]
+
+Clause: "You have the right to request deletion of your account data at any time by contacting support."
+Output: [{"actor": "DataSubject", "action": "deletion_right", "modality": "PERMISSION", "data_object": "account data", "data_text": "your account data", "purpose": "", "recipient": "", "condition": "unspecified", "temporality": "unspecified", "temporality_value": "", "is_negative": false, "scope": "global"}]
+
+Clause: "We do not share your browsing history with advertisers without your consent; where you have consented, we share it with Google Analytics for analytics for up to 26 months."
+Output: [{"actor": "FirstParty", "action": "share", "modality": "COMMITMENT", "data_object": "browsing history", "data_text": "your browsing history", "purpose": "advertising", "recipient": "advertisers", "condition": "upon_consent", "temporality": "unspecified", "temporality_value": "", "is_negative": true, "scope": "global"}, {"actor": "FirstParty", "action": "share", "modality": "COMMITMENT", "data_object": "browsing history", "data_text": "your browsing history", "purpose": "analytics", "recipient": "Google Analytics", "condition": "upon_consent", "temporality": "specific_duration", "temporality_value": "26 months", "is_negative": false, "scope": "global"}]
+
+Clause: "We do not knowingly sell or share personal information of California residents who are under 16 years of age."
+Output: [{"actor": "FirstParty", "action": "sell", "modality": "COMMITMENT", "data_object": "personal data", "data_text": "personal information", "purpose": "", "recipient": "third parties", "condition": "jurisdictional", "temporality": "unspecified", "temporality_value": "", "is_negative": true, "scope": "california residents under 16"}, {"actor": "FirstParty", "action": "share", "modality": "COMMITMENT", "data_object": "personal data", "data_text": "personal information", "purpose": "", "recipient": "third parties", "condition": "jurisdictional", "temporality": "unspecified", "temporality_value": "", "is_negative": true, "scope": "california residents under 16"}]
+
+Clause: "Your photographs will be shared with Luna, whose technology powers the Virtual Try-On service. We and Luna will only use the data for that service and will not sell it."
+Output: [{"actor": "FirstParty", "action": "share", "modality": "COMMITMENT", "data_object": "photo", "data_text": "Your photographs", "purpose": "service delivery", "recipient": "Luna", "condition": "if_opted_in", "temporality": "unspecified", "temporality_value": "", "is_negative": false, "scope": "virtual try-on users"}, {"actor": "FirstParty", "action": "sell", "modality": "PROHIBITION", "data_object": "photo", "data_text": "Your photographs", "purpose": "", "recipient": "", "condition": "unspecified", "temporality": "unspecified", "temporality_value": "", "is_negative": true, "scope": "virtual try-on users"}, {"actor": "Luna", "action": "sell", "modality": "PROHIBITION", "data_object": "photo", "data_text": "Your photographs", "purpose": "", "recipient": "", "condition": "unspecified", "temporality": "unspecified", "temporality_value": "", "is_negative": true, "scope": "virtual try-on users"}]
+
+Clause: "If you opt in to receive SMS or voice communications from us, your telephone number will be used to send you recurring text and/or voice messages, which may include promotional offers, program updates, and cart reminder messages for items left in your shopping cart."
+Output: [{"actor": "FirstParty", "action": "use", "modality": "COMMITMENT", "data_object": "phone number", "data_text": "your telephone number", "purpose": "marketing", "recipient": "", "condition": "if_opted_in", "temporality": "unspecified", "temporality_value": "", "is_negative": false, "scope": "global"}]
+
+Clause: "When you visit the Website, we automatically receive and record information on our server logs from your browser, for example, your IP address (your computer’s location on the Internet) and our cookie information (if installed)."
+Output: [{"actor": "FirstParty", "action": "collect", "modality": "COMMITMENT", "data_object": "ip address", "data_text": "your IP address", "purpose": "", "recipient": "", "condition": "by_default", "temporality": "unspecified", "temporality_value": "", "is_negative": false, "scope": "global"}, {"actor": "FirstParty", "action": "collect", "modality": "COMMITMENT", "data_object": "cookie id", "data_text": "our cookie information", "purpose": "", "recipient": "", "condition": "by_default", "temporality": "unspecified", "temporality_value": "", "is_negative": false, "scope": "global"}]
+
+Clause: "In connection with advertising and analytics, we may “sell” or “share” Personal Information as defined by certain state laws; you can opt out as described below, and we honor browser-based opt-out signals where required."
+Output: [{"actor": "FirstParty", "action": "sell", "modality": "PERMISSION", "data_object": "personal data", "data_text": "Personal Information", "purpose": "advertising", "recipient": "", "condition": "unless_opted_out", "temporality": "unspecified", "temporality_value": "", "is_negative": false, "scope": "global"}, {"actor": "FirstParty", "action": "share", "modality": "PERMISSION", "data_object": "personal data", "data_text": "Personal Information", "purpose": "advertising", "recipient": "", "condition": "unless_opted_out", "temporality": "unspecified", "temporality_value": "", "is_negative": false, "scope": "global"}]
+
+Section: {section}
+Clause: {clause}

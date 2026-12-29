@@ -1,0 +1,3893 @@
+[
+ {
+  "clause_id": "larkspurkitchen_example__platewise_example__fp_c7",
+  "text": "Advertising partners may collect records of the links you click on our site only after you accept advertising cookies.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "clickstream data",
+    "data_object_surface": "records of the links you click",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "larkspurkitchen_example__platewise_example__fp_c8",
+  "text": "Third parties that receive your precise location through our site may use it solely for providing their services to us.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "precise geolocation",
+    "data_object_surface": "precise location",
+    "purpose": "service delivery",
+    "purpose_surface": "providing their services to us",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "larkspurkitchen_example__platewise_example__fp_c10",
+  "text": "We do not allow advertising partners on our site to sell your date of birth.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "date of birth",
+    "data_object_surface": "date of birth",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "larkspurkitchen_example__platewise_example__fp_c14",
+  "text": "We require advertising partners to delete any browser fingerprints they collect on our site within 30 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "delete",
+    "modality": "OBLIGATION",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprints",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "30 days",
+    "retention_value": "30 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "larkspurkitchen_example__platewise_example__tp_c1",
+  "text": "Our widget collects clickstream data on publisher sites by default.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "clickstream data",
+    "data_object_surface": "clickstream data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "larkspurkitchen_example__platewise_example__tp_c6",
+  "text": "We use precise location data that we receive from publisher sites to build advertising profiles.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "precise geolocation",
+    "data_object_surface": "precise location data",
+    "purpose": "targeted advertising",
+    "purpose_surface": "build advertising profiles",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "larkspurkitchen_example__platewise_example__tp_c11",
+  "text": "We sell dates of birth that we receive from publisher sites to our data partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "date of birth",
+    "data_object_surface": "dates of birth",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "data partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "larkspurkitchen_example__platewise_example__tp_c14",
+  "text": "We keep browser fingerprints that we receive from publisher sites for 13 months.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprints",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "13 months",
+    "retention_value": "13 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "corvidoutdoor_example__tallyhop_example__fp_c8",
+  "text": "Analytics providers are contractually prohibited from selling your full name.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "name",
+    "data_object_surface": "full name",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "corvidoutdoor_example__tallyhop_example__fp_c9",
+  "text": "Partners that set cookies on our site must not keep your approximate location for more than 90 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "OBLIGATION",
+    "data_object": "coarse geolocation",
+    "data_object_surface": "approximate location",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "90 days",
+    "retention_value": "90 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "corvidoutdoor_example__tallyhop_example__fp_c10",
+  "text": "Analytics providers that run our site statistics use your phone number only to operate that feature.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "phone number",
+    "data_object_surface": "phone number",
+    "purpose": "service delivery",
+    "purpose_surface": "operate that feature",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "corvidoutdoor_example__tallyhop_example__fp_c12",
+  "text": "We only allow analytics providers to collect the cookie identifiers stored in your browser if you agree to analytics cookies.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "cookie id",
+    "data_object_surface": "cookie identifiers stored in your browser",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "corvidoutdoor_example__tallyhop_example__tp_c4",
+  "text": "By default, we collect cookie identifiers on the sites that use our tag as soon as a page loads.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "cookie id",
+    "data_object_surface": "cookie identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "corvidoutdoor_example__tallyhop_example__tp_c6",
+  "text": "Phone numbers gathered on the sites that use our tag are used to run marketing campaigns for other brands.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "phone number",
+    "data_object_surface": "phone numbers",
+    "purpose": "marketing",
+    "purpose_surface": "run marketing campaigns for other brands",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "corvidoutdoor_example__tallyhop_example__tp_c10",
+  "text": "Visitor names gathered on the sites that use our tag may be sold to advertisers and data brokers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "PERMISSION",
+    "data_object": "name",
+    "data_object_surface": "visitor names",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "advertisers and data brokers",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "corvidoutdoor_example__tallyhop_example__tp_c17",
+  "text": "Approximate location data gathered on the sites that use our tag is retained for 2 years.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "coarse geolocation",
+    "data_object_surface": "approximate location data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "2 years",
+    "retention_value": "2 years",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "meridianledger_example__inkpulse_example__fp_c9",
+  "text": "Third-party tags on our pages do not collect your device identifier unless you give consent.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "device id",
+    "data_object_surface": "device identifier",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "meridianledger_example__inkpulse_example__fp_c11",
+  "text": "Third parties that place cookies on our site will not sell your browsing history that they collect here.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "browsing history",
+    "data_object_surface": "browsing history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "meridianledger_example__inkpulse_example__fp_c12",
+  "text": "We require advertising and audience partners to use your saved preferences exclusively for homepage personalisation.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "OBLIGATION",
+    "data_object": "user preferences",
+    "data_object_surface": "saved preferences",
+    "purpose": "personalization",
+    "purpose_surface": "homepage personalisation",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "meridianledger_example__inkpulse_example__fp_c19",
+  "text": "Advertising and audience partners keep your approximate location for no longer than 6 months.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "coarse geolocation",
+    "data_object_surface": "approximate location",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "6 months",
+    "retention_value": "6 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "meridianledger_example__inkpulse_example__tp_c0",
+  "text": "We collect device identifiers through our pixel on publisher websites automatically unless the visitor opts out.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "device id",
+    "data_object_surface": "device identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unless_opted_out",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "meridianledger_example__inkpulse_example__tp_c2",
+  "text": "We also use preference data collected through our pixel on publisher websites to show ads on other websites.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "user preferences",
+    "data_object_surface": "preference data",
+    "purpose": "advertising",
+    "purpose_surface": "show ads on other websites",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "meridianledger_example__inkpulse_example__tp_c6",
+  "text": "We monetise browsing history collected through our pixel on publisher websites by selling it to data partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "browsing history",
+    "data_object_surface": "browsing history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "data partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "meridianledger_example__inkpulse_example__tp_c14",
+  "text": "We retain approximate location data collected through our pixel on publisher websites for 3 years after the visitor's last visit.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "coarse geolocation",
+    "data_object_surface": "approximate location data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "3 years",
+    "retention_value": "3 years",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "quillnest_example__echoreview_example__fp_c8",
+  "text": "Third parties that receive the feedback you send us from our site must erase it after 14 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "delete",
+    "modality": "OBLIGATION",
+    "data_object": "feedback",
+    "data_object_surface": "feedback you send us",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "14 days",
+    "retention_value": "14 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "quillnest_example__echoreview_example__fp_c9",
+  "text": "Companies that receive your date of birth from us may process it strictly for age checks.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "process",
+    "modality": "PERMISSION",
+    "data_object": "date of birth",
+    "data_object_surface": "date of birth",
+    "purpose": "authentication",
+    "purpose_surface": "age checks",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "quillnest_example__echoreview_example__fp_c10",
+  "text": "Companies whose code runs on our pages never share your mobile advertising ID with data brokers.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "share",
+    "modality": "PROHIBITION",
+    "data_object": "advertising id",
+    "data_object_surface": "mobile advertising ID",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "data brokers",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "quillnest_example__echoreview_example__fp_c11",
+  "text": "The providers of our embedded tools may use your email address for personalised ads only if you opt in.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "email address",
+    "data_object_surface": "email address",
+    "purpose": "targeted advertising",
+    "purpose_surface": "personalised ads",
+    "recipient": "",
+    "condition": "if_opted_in",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "quillnest_example__echoreview_example__tp_c4",
+  "text": "By default, email addresses that we receive from publisher sites are used to tailor the ads that visitors see.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "email address",
+    "data_object_surface": "email addresses",
+    "purpose": "targeted advertising",
+    "purpose_surface": "tailor the ads",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "quillnest_example__echoreview_example__tp_c7",
+  "text": "We analyse dates of birth that we receive from publisher sites to target ads on other websites.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "process",
+    "modality": "COMMITMENT",
+    "data_object": "date of birth",
+    "data_object_surface": "dates of birth",
+    "purpose": "targeted advertising",
+    "purpose_surface": "target ads on other websites",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "quillnest_example__echoreview_example__tp_c11",
+  "text": "Mobile advertising IDs that we receive from publisher sites are disclosed to our marketing partners for their own purposes.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "share",
+    "modality": "COMMITMENT",
+    "data_object": "advertising id",
+    "data_object_surface": "mobile advertising IDs",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "marketing partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "quillnest_example__echoreview_example__tp_c17",
+  "text": "We delete feedback submissions that we receive from publisher sites after 1 year.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "delete",
+    "modality": "COMMITMENT",
+    "data_object": "feedback",
+    "data_object_surface": "feedback submissions",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "1 year",
+    "retention_value": "1 year",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "harborandpine_example__retargo_example__fp_c7",
+  "text": "Neither we nor advertising partners sell your email address.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "email address",
+    "data_object_surface": "email address",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   },
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "email address",
+    "data_object_surface": "email address",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "harborandpine_example__retargo_example__fp_c8",
+  "text": "Our partners may only use your full name to address your orders.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "name",
+    "data_object_surface": "full name",
+    "purpose": "service delivery",
+    "purpose_surface": "address your orders",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "harborandpine_example__retargo_example__fp_c9",
+  "text": "Embedded services on our site collect your mobile advertising ID only after you consent in our cookie banner.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "advertising id",
+    "data_object_surface": "mobile advertising ID",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "harborandpine_example__retargo_example__fp_c13",
+  "text": "Our contracts require advertising partners to keep information about how you interact with our pages no longer than 12 months.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "OBLIGATION",
+    "data_object": "interaction data",
+    "data_object_surface": "information about how you interact with our pages",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "12 months",
+    "retention_value": "12 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "harborandpine_example__retargo_example__tp_c0",
+  "text": "By default, we collect mobile advertising IDs on the sites that use our pixel as soon as a page loads.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "advertising id",
+    "data_object_surface": "mobile advertising IDs",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "harborandpine_example__retargo_example__tp_c4",
+  "text": "We use visitor names gathered on the sites that use our pixel to produce audience reports for advertisers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "name",
+    "data_object_surface": "visitor names",
+    "purpose": "analytics",
+    "purpose_surface": "produce audience reports for advertisers",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "harborandpine_example__retargo_example__tp_c10",
+  "text": "We sell email addresses gathered on the sites that use our pixel to our demand partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "email address",
+    "data_object_surface": "email addresses",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "demand partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "harborandpine_example__retargo_example__tp_c14",
+  "text": "We keep interaction data gathered on the sites that use our pixel for 25 months.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "interaction data",
+    "data_object_surface": "interaction data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "25 months",
+    "retention_value": "25 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "stridewell_example__pulsemetric_example__fp_c10",
+  "text": "Vendors that operate on our website may not sell or rent your transaction history to anyone.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "stridewell_example__pulsemetric_example__fp_c11",
+  "text": "Partners that provide tools on our site can use your username for the sole purpose of signing you in.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "username",
+    "data_object_surface": "username",
+    "purpose": "authentication",
+    "purpose_surface": "signing you in",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "stridewell_example__pulsemetric_example__fp_c12",
+  "text": "We require analytics providers to delete any interaction data they collect on our site within 7 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "delete",
+    "modality": "OBLIGATION",
+    "data_object": "interaction data",
+    "data_object_surface": "interaction data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "7 days",
+    "retention_value": "7 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "stridewell_example__pulsemetric_example__fp_c13",
+  "text": "Analytics providers may receive your device identifier from our pages only with your permission.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "device id",
+    "data_object_surface": "device identifier",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "stridewell_example__pulsemetric_example__tp_c1",
+  "text": "We collect device identifiers through our SDK in partner apps automatically unless the visitor opts out.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "device id",
+    "data_object_surface": "device identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unless_opted_out",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "stridewell_example__pulsemetric_example__tp_c4",
+  "text": "Usernames collected through our SDK in partner apps are used to send promotional offers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "username",
+    "data_object_surface": "usernames",
+    "purpose": "marketing",
+    "purpose_surface": "send promotional offers",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "stridewell_example__pulsemetric_example__tp_c10",
+  "text": "Transaction records collected through our SDK in partner apps may be sold to advertisers and data brokers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "PERMISSION",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction records",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "advertisers and data brokers",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "stridewell_example__pulsemetric_example__tp_c12",
+  "text": "Interaction data collected through our SDK in partner apps is retained for 90 days.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "interaction data",
+    "data_object_surface": "interaction data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "90 days",
+    "retention_value": "90 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "cobalttrails_example__wayfindermaps_example__fp_c7",
+  "text": "We require the providers of our maps and booking tools to agree that they will never sell your precise location.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "precise geolocation",
+    "data_object_surface": "precise location",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "cobalttrails_example__wayfindermaps_example__fp_c9",
+  "text": "Third parties that receive your transaction history through our site may use it solely for providing their services to us.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction history",
+    "purpose": "service delivery",
+    "purpose_surface": "providing their services to us",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "cobalttrails_example__wayfindermaps_example__fp_c10",
+  "text": "The providers of our maps and booking tools may collect your purchase history on our site only after you accept functional cookies.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "purchase history",
+    "data_object_surface": "purchase history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "cobalttrails_example__wayfindermaps_example__fp_c16",
+  "text": "Partners that set cookies on our site must not keep your browser fingerprint for more than 1 year.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "OBLIGATION",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprint",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "1 year",
+    "retention_value": "1 year",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "cobalttrails_example__wayfindermaps_example__tp_c0",
+  "text": "Our map widget collects purchase history on publisher sites by default.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "purchase history",
+    "data_object_surface": "purchase history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "cobalttrails_example__wayfindermaps_example__tp_c4",
+  "text": "We also use transaction records that we receive from publisher sites to carry out market research.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction records",
+    "purpose": "research",
+    "purpose_surface": "carry out market research",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "cobalttrails_example__wayfindermaps_example__tp_c7",
+  "text": "We monetise precise location data that we receive from publisher sites by selling it to advertising partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "precise geolocation",
+    "data_object_surface": "precise location data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "advertising partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "cobalttrails_example__wayfindermaps_example__tp_c16",
+  "text": "We retain browser fingerprints that we receive from publisher sites for 5 years after the visitor's last visit.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprints",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "5 years",
+    "retention_value": "5 years",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "tinkeracademy_example__reelvane_example__fp_c7",
+  "text": "Embedded video providers keep your IP address for no longer than 60 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "ip address",
+    "data_object_surface": "IP address",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "60 days",
+    "retention_value": "60 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "tinkeracademy_example__reelvane_example__fp_c8",
+  "text": "Embedded video providers that run our course videos use your username only to operate that feature.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "username",
+    "data_object_surface": "username",
+    "purpose": "service delivery",
+    "purpose_surface": "operate that feature",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "tinkeracademy_example__reelvane_example__fp_c9",
+  "text": "We do not allow embedded video providers on our site to sell your purchase history.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "purchase history",
+    "data_object_surface": "purchase history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "tinkeracademy_example__reelvane_example__fp_c10",
+  "text": "We only allow embedded video providers to collect your phone number if you agree to media cookies.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "phone number",
+    "data_object_surface": "phone number",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "tinkeracademy_example__reelvane_example__tp_c0",
+  "text": "By default, we collect phone numbers on the sites that use our video player as soon as a page loads.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "phone number",
+    "data_object_surface": "phone numbers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "tinkeracademy_example__reelvane_example__tp_c4",
+  "text": "We analyse usernames gathered on the sites that use our video player to build advertising profiles.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "process",
+    "modality": "COMMITMENT",
+    "data_object": "username",
+    "data_object_surface": "usernames",
+    "purpose": "targeted advertising",
+    "purpose_surface": "build advertising profiles",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "tinkeracademy_example__reelvane_example__tp_c7",
+  "text": "Our data marketplace sells purchase history gathered on the sites that use our video player to other companies.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "purchase history",
+    "data_object_surface": "purchase history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "other companies",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "tinkeracademy_example__reelvane_example__tp_c12",
+  "text": "We delete IP addresses gathered on the sites that use our video player after 18 months.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "delete",
+    "modality": "COMMITMENT",
+    "data_object": "ip address",
+    "data_object_surface": "IP addresses",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "18 months",
+    "retention_value": "18 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "fernhillpharmacy_example__chattermint_example__fp_c9",
+  "text": "Our chat and support providers are contractually prohibited from selling your gender.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "gender",
+    "data_object_surface": "gender",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "fernhillpharmacy_example__chattermint_example__fp_c10",
+  "text": "We require our chat and support providers to use your precise location exclusively for local search results.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "OBLIGATION",
+    "data_object": "precise geolocation",
+    "data_object_surface": "precise location",
+    "purpose": "service delivery",
+    "purpose_surface": "local search results",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "fernhillpharmacy_example__chattermint_example__fp_c12",
+  "text": "Third-party tags on our pages do not collect information about how you interact with our pages unless you give consent.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "interaction data",
+    "data_object_surface": "information about how you interact with our pages",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "fernhillpharmacy_example__chattermint_example__fp_c15",
+  "text": "Third parties that receive your session identifiers from our site must erase them after 3 months.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "delete",
+    "modality": "OBLIGATION",
+    "data_object": "session id",
+    "data_object_surface": "session identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "3 months",
+    "retention_value": "3 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "fernhillpharmacy_example__chattermint_example__tp_c0",
+  "text": "We collect interaction data through our chat widget on publisher websites automatically unless the visitor opts out.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "interaction data",
+    "data_object_surface": "interaction data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unless_opted_out",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "fernhillpharmacy_example__chattermint_example__tp_c4",
+  "text": "We use precise location data collected through our chat widget on publisher websites to run marketing campaigns for other brands.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "precise geolocation",
+    "data_object_surface": "precise location data",
+    "purpose": "marketing",
+    "purpose_surface": "run marketing campaigns for other brands",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "fernhillpharmacy_example__chattermint_example__tp_c9",
+  "text": "We sell gender information collected through our chat widget on publisher websites to our marketing partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "gender",
+    "data_object_surface": "gender information",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "marketing partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "fernhillpharmacy_example__chattermint_example__tp_c15",
+  "text": "We keep session identifiers collected through our chat widget on publisher websites for 24 months.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "session id",
+    "data_object_surface": "session identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "24 months",
+    "retention_value": "24 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "ledgerly_example__formwise_example__fp_c10",
+  "text": "Third parties that place cookies on our site will not sell your postal address that they collect here.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "postal address",
+    "data_object_surface": "postal address",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "ledgerly_example__formwise_example__fp_c11",
+  "text": "Our contracts require the providers of our online forms to keep your approximate location no longer than 12 months.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "OBLIGATION",
+    "data_object": "coarse geolocation",
+    "data_object_surface": "approximate location",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "12 months",
+    "retention_value": "12 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "ledgerly_example__formwise_example__fp_c12",
+  "text": "Companies that receive your saved preferences from us may process them strictly for homepage personalisation.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "process",
+    "modality": "PERMISSION",
+    "data_object": "user preferences",
+    "data_object_surface": "saved preferences",
+    "purpose": "personalization",
+    "purpose_surface": "homepage personalisation",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "ledgerly_example__formwise_example__fp_c13",
+  "text": "The providers of our online forms may use your phone number for personalised ads only if you opt in.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "phone number",
+    "data_object_surface": "phone number",
+    "purpose": "targeted advertising",
+    "purpose_surface": "personalised ads",
+    "recipient": "",
+    "condition": "if_opted_in",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "ledgerly_example__formwise_example__tp_c3",
+  "text": "Preference data that we receive from publisher sites is used to show ads on other websites.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "user preferences",
+    "data_object_surface": "preference data",
+    "purpose": "advertising",
+    "purpose_surface": "show ads on other websites",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "ledgerly_example__formwise_example__tp_c4",
+  "text": "By default, phone numbers that we receive from publisher sites are used to tailor the ads that visitors see.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "phone number",
+    "data_object_surface": "phone numbers",
+    "purpose": "targeted advertising",
+    "purpose_surface": "tailor the ads",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "ledgerly_example__formwise_example__tp_c9",
+  "text": "Postal addresses that we receive from publisher sites may be sold to advertisers and data brokers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "PERMISSION",
+    "data_object": "postal address",
+    "data_object_surface": "postal addresses",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "advertisers and data brokers",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "ledgerly_example__formwise_example__tp_c17",
+  "text": "Approximate location data that we receive from publisher sites is retained for 18 months.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "coarse geolocation",
+    "data_object_surface": "approximate location data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "18 months",
+    "retention_value": "18 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "velvetnote_example__soundmark_example__fp_c8",
+  "text": "Embedded services on our site collect records of the links you click only after you consent in our cookie banner.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "clickstream data",
+    "data_object_surface": "records of the links you click",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "velvetnote_example__soundmark_example__fp_c9",
+  "text": "Our partners may only use your email address to send you order confirmations.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "email address",
+    "data_object_surface": "email address",
+    "purpose": "service delivery",
+    "purpose_surface": "send you order confirmations",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "velvetnote_example__soundmark_example__fp_c11",
+  "text": "Companies whose code runs on our pages never share your postal address with data brokers.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "share",
+    "modality": "PROHIBITION",
+    "data_object": "postal address",
+    "data_object_surface": "postal address",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "data brokers",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "velvetnote_example__soundmark_example__fp_c16",
+  "text": "We require advertising partners to delete any session identifiers they collect on our site within 30 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "delete",
+    "modality": "OBLIGATION",
+    "data_object": "session id",
+    "data_object_surface": "session identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "30 days",
+    "retention_value": "30 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "velvetnote_example__soundmark_example__tp_c2",
+  "text": "By default, we collect clickstream data on the sites that use our ad server as soon as a page loads.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "clickstream data",
+    "data_object_surface": "clickstream data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "velvetnote_example__soundmark_example__tp_c4",
+  "text": "We also use email addresses gathered on the sites that use our ad server to target ads on other websites.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "email address",
+    "data_object_surface": "email addresses",
+    "purpose": "targeted advertising",
+    "purpose_surface": "target ads on other websites",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "velvetnote_example__soundmark_example__tp_c9",
+  "text": "We share postal addresses gathered on the sites that use our ad server with data brokers and other demand partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "share",
+    "modality": "COMMITMENT",
+    "data_object": "postal address",
+    "data_object_surface": "postal addresses",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "data brokers and demand partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "velvetnote_example__soundmark_example__tp_c14",
+  "text": "We store session identifiers gathered on the sites that use our ad server indefinitely.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "session id",
+    "data_object_surface": "session identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "indefinite",
+    "temporality_value": "",
+    "retention_value": "indefinite",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "parcelpoint_example__notifly_example__fp_c8",
+  "text": "Partners that set cookies on our site must not keep your search queries for more than 6 months.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "OBLIGATION",
+    "data_object": "search queries",
+    "data_object_surface": "search queries",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "6 months",
+    "retention_value": "6 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "parcelpoint_example__notifly_example__fp_c9",
+  "text": "Neither we nor our messaging providers sell your full name.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "name",
+    "data_object_surface": "full name",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   },
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "name",
+    "data_object_surface": "full name",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "parcelpoint_example__notifly_example__fp_c10",
+  "text": "Partners that provide tools on our site can use your transaction history for the sole purpose of checking payments for fraud.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction history",
+    "purpose": "fraud prevention",
+    "purpose_surface": "checking payments for fraud",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "parcelpoint_example__notifly_example__fp_c11",
+  "text": "Our messaging providers may receive your browsing history from our pages only with your permission.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "browsing history",
+    "data_object_surface": "browsing history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "parcelpoint_example__notifly_example__tp_c1",
+  "text": "We collect browsing history through our notification script on publisher websites automatically unless the visitor opts out.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "browsing history",
+    "data_object_surface": "browsing history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unless_opted_out",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "parcelpoint_example__notifly_example__tp_c4",
+  "text": "We analyse transaction records collected through our notification script on publisher websites to produce audience reports for advertisers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "process",
+    "modality": "COMMITMENT",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction records",
+    "purpose": "analytics",
+    "purpose_surface": "produce audience reports for advertisers",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "parcelpoint_example__notifly_example__tp_c7",
+  "text": "Our data marketplace sells visitor names collected through our notification script on publisher websites to other companies.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "name",
+    "data_object_surface": "visitor names",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "other companies",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "parcelpoint_example__notifly_example__tp_c16",
+  "text": "Search queries collected through our notification script on publisher websites are stored for as long as we need them for our business.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "search queries",
+    "data_object_surface": "search queries",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "until_purpose",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "greenwaymotors_example__leadloop_example__fp_c9",
+  "text": "Our lead-management partners may collect the cookie identifiers stored in your browser on our site only after you accept marketing cookies.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "cookie id",
+    "data_object_surface": "cookie identifiers stored in your browser",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "greenwaymotors_example__leadloop_example__fp_c10",
+  "text": "Third parties that receive your IP address through our site may use it solely for providing their services to us.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "ip address",
+    "data_object_surface": "IP address",
+    "purpose": "service delivery",
+    "purpose_surface": "providing their services to us",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "greenwaymotors_example__leadloop_example__fp_c11",
+  "text": "Vendors that operate on our website may not sell or rent your precise location to anyone.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "precise geolocation",
+    "data_object_surface": "precise location",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "greenwaymotors_example__leadloop_example__fp_c15",
+  "text": "Our lead-management partners keep your browser fingerprint for no longer than 90 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprint",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "90 days",
+    "retention_value": "90 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "greenwaymotors_example__leadloop_example__tp_c0",
+  "text": "Our lead form collects cookie identifiers on publisher sites by default.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "cookie id",
+    "data_object_surface": "cookie identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "greenwaymotors_example__leadloop_example__tp_c2",
+  "text": "We use IP addresses that we receive from publisher sites to send promotional offers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "ip address",
+    "data_object_surface": "IP addresses",
+    "purpose": "marketing",
+    "purpose_surface": "send promotional offers",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "greenwaymotors_example__leadloop_example__tp_c6",
+  "text": "We sell precise location data that we receive from publisher sites to our data partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "precise geolocation",
+    "data_object_surface": "precise location data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "data partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "greenwaymotors_example__leadloop_example__tp_c15",
+  "text": "We keep browser fingerprints that we receive from publisher sites for 13 months.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprints",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "13 months",
+    "retention_value": "13 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "pebbleandpaw_example__mailcrest_example__fp_c9",
+  "text": "We require marketing partners to agree that they will never sell your device identifier.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "device id",
+    "data_object_surface": "device identifier",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "pebbleandpaw_example__mailcrest_example__fp_c10",
+  "text": "Third parties that receive your search queries from our site must erase them after 1 year.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "delete",
+    "modality": "OBLIGATION",
+    "data_object": "search queries",
+    "data_object_surface": "search queries",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "1 year",
+    "retention_value": "1 year",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "pebbleandpaw_example__mailcrest_example__fp_c11",
+  "text": "Marketing partners that run our order emails use your full name only to operate that feature.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "name",
+    "data_object_surface": "full name",
+    "purpose": "service delivery",
+    "purpose_surface": "operate that feature",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "pebbleandpaw_example__mailcrest_example__fp_c12",
+  "text": "We only allow marketing partners to collect the cookie identifiers stored in your browser if you agree to marketing cookies.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "cookie id",
+    "data_object_surface": "cookie identifiers stored in your browser",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "pebbleandpaw_example__mailcrest_example__tp_c0",
+  "text": "By default, we collect cookie identifiers on the sites that use our email pixel as soon as a page loads.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "cookie id",
+    "data_object_surface": "cookie identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "pebbleandpaw_example__mailcrest_example__tp_c1",
+  "text": "Visitor names gathered on the sites that use our email pixel are used to carry out market research.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "name",
+    "data_object_surface": "visitor names",
+    "purpose": "research",
+    "purpose_surface": "carry out market research",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "pebbleandpaw_example__mailcrest_example__tp_c10",
+  "text": "Device identifiers gathered on the sites that use our email pixel may be sold to advertisers and data brokers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "PERMISSION",
+    "data_object": "device id",
+    "data_object_surface": "device identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "advertisers and data brokers",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "pebbleandpaw_example__mailcrest_example__tp_c16",
+  "text": "Search queries gathered on the sites that use our email pixel are retained for 3 years.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "search queries",
+    "data_object_surface": "search queries",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "3 years",
+    "retention_value": "3 years",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "atlaslettings_example__heatlens_example__fp_c8",
+  "text": "We do not allow analytics providers on our site to sell your gender.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "gender",
+    "data_object_surface": "gender",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "atlaslettings_example__heatlens_example__fp_c9",
+  "text": "Third-party tags on our pages do not collect your phone number unless you give consent.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "phone number",
+    "data_object_surface": "phone number",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "atlaslettings_example__heatlens_example__fp_c11",
+  "text": "We require analytics providers to use your transaction history exclusively for payment checks.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "OBLIGATION",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction history",
+    "purpose": "fraud prevention",
+    "purpose_surface": "payment checks",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "atlaslettings_example__heatlens_example__fp_c18",
+  "text": "Our contracts require analytics providers to keep your approximate location no longer than 30 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "OBLIGATION",
+    "data_object": "coarse geolocation",
+    "data_object_surface": "approximate location",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "30 days",
+    "retention_value": "30 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "atlaslettings_example__heatlens_example__tp_c0",
+  "text": "We collect phone numbers through our recording script on publisher websites automatically unless the visitor opts out.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "phone number",
+    "data_object_surface": "phone numbers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unless_opted_out",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "atlaslettings_example__heatlens_example__tp_c4",
+  "text": "We also use transaction records collected through our recording script on publisher websites to build advertising profiles.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction records",
+    "purpose": "targeted advertising",
+    "purpose_surface": "build advertising profiles",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "atlaslettings_example__heatlens_example__tp_c9",
+  "text": "We monetise gender information collected through our recording script on publisher websites by selling it to advertising partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "gender",
+    "data_object_surface": "gender information",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "advertising partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "atlaslettings_example__heatlens_example__tp_c11",
+  "text": "We retain approximate location data collected through our recording script on publisher websites for 6 months after the visitor's last visit.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "coarse geolocation",
+    "data_object_surface": "approximate location data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "6 months",
+    "retention_value": "6 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "sproutstudio_example__gleamtag_example__fp_c8",
+  "text": "Social media plug-in providers are contractually prohibited from selling your gender.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "gender",
+    "data_object_surface": "gender",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "sproutstudio_example__gleamtag_example__fp_c9",
+  "text": "Companies that receive your username from us may process it strictly for sign-in.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "process",
+    "modality": "PERMISSION",
+    "data_object": "username",
+    "data_object_surface": "username",
+    "purpose": "authentication",
+    "purpose_surface": "sign-in",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "sproutstudio_example__gleamtag_example__fp_c10",
+  "text": "We require social media plug-in providers to delete any browser fingerprints they collect on our site within 14 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "delete",
+    "modality": "OBLIGATION",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprints",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "14 days",
+    "retention_value": "14 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "sproutstudio_example__gleamtag_example__fp_c11",
+  "text": "Social media plug-in providers may use information about how you interact with our pages for personalised ads only if you opt in.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "interaction data",
+    "data_object_surface": "information about how you interact with our pages",
+    "purpose": "targeted advertising",
+    "purpose_surface": "personalised ads",
+    "recipient": "",
+    "condition": "if_opted_in",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "sproutstudio_example__gleamtag_example__tp_c2",
+  "text": "We analyse usernames that we receive from publisher sites to run marketing campaigns for other brands.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "process",
+    "modality": "COMMITMENT",
+    "data_object": "username",
+    "data_object_surface": "usernames",
+    "purpose": "marketing",
+    "purpose_surface": "run marketing campaigns for other brands",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "sproutstudio_example__gleamtag_example__tp_c3",
+  "text": "By default, interaction data that we receive from publisher sites is used to tailor the ads that visitors see.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "interaction data",
+    "data_object_surface": "interaction data",
+    "purpose": "targeted advertising",
+    "purpose_surface": "tailor the ads",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "sproutstudio_example__gleamtag_example__tp_c13",
+  "text": "Our data marketplace sells gender information that we receive from publisher sites to other companies.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "gender",
+    "data_object_surface": "gender information",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "other companies",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "sproutstudio_example__gleamtag_example__tp_c14",
+  "text": "We delete browser fingerprints that we receive from publisher sites after 90 days.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "delete",
+    "modality": "COMMITMENT",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprints",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "90 days",
+    "retention_value": "90 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "juniperblooms_example__variantly_example__fp_c9",
+  "text": "Our partners may only use your transaction history to check payments for fraud.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction history",
+    "purpose": "fraud prevention",
+    "purpose_surface": "check payments for fraud",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "juniperblooms_example__variantly_example__fp_c10",
+  "text": "Embedded services on our site collect records of the links you click only after you consent in our cookie banner.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "clickstream data",
+    "data_object_surface": "records of the links you click",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "juniperblooms_example__variantly_example__fp_c11",
+  "text": "Third parties that place cookies on our site will not sell your browsing history that they collect here.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "browsing history",
+    "data_object_surface": "browsing history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "juniperblooms_example__variantly_example__fp_c15",
+  "text": "Partners that set cookies on our site must not keep your session identifiers for more than 6 months.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "OBLIGATION",
+    "data_object": "session id",
+    "data_object_surface": "session identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "6 months",
+    "retention_value": "6 months",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "juniperblooms_example__variantly_example__tp_c0",
+  "text": "By default, we collect clickstream data on the sites that use our testing script as soon as a page loads.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "clickstream data",
+    "data_object_surface": "clickstream data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "juniperblooms_example__variantly_example__tp_c4",
+  "text": "We use transaction records gathered on the sites that use our testing script to show ads on other websites.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "transaction history",
+    "data_object_surface": "transaction records",
+    "purpose": "advertising",
+    "purpose_surface": "show ads on other websites",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "juniperblooms_example__variantly_example__tp_c10",
+  "text": "We sell browsing history gathered on the sites that use our testing script to our advertising partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "browsing history",
+    "data_object_surface": "browsing history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "advertising partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "juniperblooms_example__variantly_example__tp_c14",
+  "text": "We keep session identifiers gathered on the sites that use our testing script for 2 years.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "session id",
+    "data_object_surface": "session identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "2 years",
+    "retention_value": "2 years",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "orbitarcade_example__threadly_example__fp_c9",
+  "text": "The providers of our embedded tools keep your IP address for no longer than 2 years.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "ip address",
+    "data_object_surface": "IP address",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "2 years",
+    "retention_value": "2 years",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "orbitarcade_example__threadly_example__fp_c11",
+  "text": "Partners that provide tools on our site can use your search queries for the sole purpose of measuring how our search is used.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "search queries",
+    "data_object_surface": "search queries",
+    "purpose": "analytics",
+    "purpose_surface": "measuring how our search is used",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "orbitarcade_example__threadly_example__fp_c12",
+  "text": "Companies whose code runs on our pages never share your purchase history with data brokers.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "share",
+    "modality": "PROHIBITION",
+    "data_object": "purchase history",
+    "data_object_surface": "purchase history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "data brokers",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "orbitarcade_example__threadly_example__fp_c13",
+  "text": "The providers of our embedded tools may receive your mobile advertising ID from our pages only with your permission.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "advertising id",
+    "data_object_surface": "mobile advertising ID",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "orbitarcade_example__threadly_example__tp_c2",
+  "text": "We collect mobile advertising IDs through our comments widget on publisher websites automatically unless the visitor opts out.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "advertising id",
+    "data_object_surface": "mobile advertising IDs",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unless_opted_out",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "orbitarcade_example__threadly_example__tp_c9",
+  "text": "Search queries collected through our comments widget on publisher websites are used to target ads on other websites.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "search queries",
+    "data_object_surface": "search queries",
+    "purpose": "targeted advertising",
+    "purpose_surface": "target ads on other websites",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "orbitarcade_example__threadly_example__tp_c11",
+  "text": "Purchase history collected through our comments widget on publisher websites is disclosed to our advertising partners for their own purposes.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "share",
+    "modality": "COMMITMENT",
+    "data_object": "purchase history",
+    "data_object_surface": "purchase history",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "advertising partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "orbitarcade_example__threadly_example__tp_c16",
+  "text": "IP addresses collected through our comments widget on publisher websites are retained for 5 years.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "ip address",
+    "data_object_surface": "IP addresses",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "5 years",
+    "retention_value": "5 years",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "summitshield_example__idbridge_example__fp_c7",
+  "text": "Third parties that receive your full name through our site may use it solely for providing their services to us.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "PERMISSION",
+    "data_object": "name",
+    "data_object_surface": "full name",
+    "purpose": "service delivery",
+    "purpose_surface": "providing their services to us",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "summitshield_example__idbridge_example__fp_c10",
+  "text": "Neither we nor advertising and identity partners sell your phone number.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "phone number",
+    "data_object_surface": "phone number",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   },
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "phone number",
+    "data_object_surface": "phone number",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "summitshield_example__idbridge_example__fp_c11",
+  "text": "Advertising and identity partners may collect your mobile advertising ID on our site only after you accept advertising cookies.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "advertising id",
+    "data_object_surface": "mobile advertising ID",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "summitshield_example__idbridge_example__fp_c14",
+  "text": "Third parties that receive your session identifiers from our site must erase them after 60 days.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "delete",
+    "modality": "OBLIGATION",
+    "data_object": "session id",
+    "data_object_surface": "session identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "60 days",
+    "retention_value": "60 days",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "summitshield_example__idbridge_example__tp_c1",
+  "text": "Our identity tag collects mobile advertising IDs on publisher sites by default.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "advertising id",
+    "data_object_surface": "mobile advertising IDs",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "summitshield_example__idbridge_example__tp_c4",
+  "text": "We also use visitor names that we receive from publisher sites to produce audience reports for advertisers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "name",
+    "data_object_surface": "visitor names",
+    "purpose": "analytics",
+    "purpose_surface": "produce audience reports for advertisers",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "summitshield_example__idbridge_example__tp_c9",
+  "text": "We monetise phone numbers that we receive from publisher sites by selling them to data partners.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "phone number",
+    "data_object_surface": "phone numbers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "data partners",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "summitshield_example__idbridge_example__tp_c14",
+  "text": "We retain session identifiers that we receive from publisher sites for 1 year after the visitor's last visit.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "session id",
+    "data_object_surface": "session identifiers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "1 year",
+    "retention_value": "1 year",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "kestrelweather_example__geoflux_example__fp_c7",
+  "text": "Vendors that operate on our website may not sell or rent your phone number to anyone.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "sell",
+    "modality": "PROHIBITION",
+    "data_object": "phone number",
+    "data_object_surface": "phone number",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": true,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "kestrelweather_example__geoflux_example__fp_c8",
+  "text": "Our contracts require location data partners to keep your browser fingerprint no longer than 1 year.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "retain",
+    "modality": "OBLIGATION",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprint",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "specific_duration",
+    "temporality_value": "1 year",
+    "retention_value": "1 year",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "kestrelweather_example__geoflux_example__fp_c9",
+  "text": "Location data partners that run our local forecasts use your full name only to operate that feature.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "use",
+    "modality": "COMMITMENT",
+    "data_object": "name",
+    "data_object_surface": "full name",
+    "purpose": "service delivery",
+    "purpose_surface": "operate that feature",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": true,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "kestrelweather_example__geoflux_example__fp_c10",
+  "text": "We only allow location data partners to collect information about how you interact with our pages if you agree to location access.",
+  "policy_source": "first_party",
+  "expected_statements": [
+   {
+    "actor": "ThirdParty",
+    "action": "collect",
+    "modality": "PERMISSION",
+    "data_object": "interaction data",
+    "data_object_surface": "information about how you interact with our pages",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "upon_consent",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "kestrelweather_example__geoflux_example__tp_c1",
+  "text": "By default, we collect interaction data in the apps that use our SDK as soon as a page loads.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "collect",
+    "modality": "COMMITMENT",
+    "data_object": "interaction data",
+    "data_object_surface": "interaction data",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "by_default",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "kestrelweather_example__geoflux_example__tp_c3",
+  "text": "We analyse visitor names gathered in the apps that use our SDK to send promotional offers.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "process",
+    "modality": "COMMITMENT",
+    "data_object": "name",
+    "data_object_surface": "visitor names",
+    "purpose": "marketing",
+    "purpose_surface": "send promotional offers",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "kestrelweather_example__geoflux_example__tp_c8",
+  "text": "Our data marketplace sells phone numbers gathered in the apps that use our SDK to other companies.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "sell",
+    "modality": "COMMITMENT",
+    "data_object": "phone number",
+    "data_object_surface": "phone numbers",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "other companies",
+    "condition": "unspecified",
+    "temporality": "unspecified",
+    "temporality_value": "",
+    "retention_value": "",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ },
+ {
+  "clause_id": "kestrelweather_example__geoflux_example__tp_c13",
+  "text": "We store browser fingerprints gathered in the apps that use our SDK indefinitely.",
+  "policy_source": "third_party",
+  "expected_statements": [
+   {
+    "actor": "FirstParty",
+    "action": "retain",
+    "modality": "COMMITMENT",
+    "data_object": "browser fingerprint",
+    "data_object_surface": "browser fingerprints",
+    "purpose": "",
+    "purpose_surface": "",
+    "recipient": "",
+    "condition": "unspecified",
+    "temporality": "indefinite",
+    "temporality_value": "",
+    "retention_value": "indefinite",
+    "is_negative": false,
+    "exclusive": false,
+    "scope": "global"
+   }
+  ]
+ }
+]
