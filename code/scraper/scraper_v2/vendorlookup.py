@@ -1,9 +1,9 @@
 """
-scraper_v2.vendorlookup — vendor-coverage floor (P1-5, closes F18 + F52).
+scraper_v2.vendorlookup - vendor-coverage floor (P1-5, closes F18 + F52).
 
 WHY this exists
 ---------------
-v1 left 70.7% of unique third-party domains with NO policy_url at all (F18) — they were
+v1 left 70.7% of unique third-party domains with NO policy_url at all (F18) - they were
 simply unpairable, so every contradiction-detection pass silently dropped them. And the
 Tracker Radar / TrackerDB indexes that drove the mappings carried NO version/commit/date
 provenance (F52): a stale index could not even be detected, let alone refreshed.
@@ -16,7 +16,7 @@ This module adds, on top of the verified P0-1 substrate, three capabilities:
      discovery reusing companions.py. Every candidate URL is fetched through the SHARED
      fetch_document unit (HTML+PDF, P0-6), VALIDATED by docvalidate (is it even a privacy
      policy?) AND by vendormap entity alignment (does its controller govern the domain?)
-     before acceptance. A vendor with no findable, validated policy stays UNMAPPED — the
+     before acceptance. A vendor with no findable, validated policy stays UNMAPPED - the
      census records WHY (no_policy_found / unreachable / validation_failed / infra). The
      full candidate trail (every URL tried, score, reject reason) is persisted (F59).
 
@@ -27,8 +27,8 @@ This module adds, on top of the verified P0-1 substrate, three capabilities:
      (to a DIFFERENT entity), and parked-domain pages.
 
   3. INDEX PROVENANCE (``index_provenance`` / ``refresh_index_provenance``). Reads the
-     tracker indexes, records what provenance EXISTS (and the F52 absence), and — when the
-     vantage can reach the upstream source — records the CURRENT upstream commit/date so
+     tracker indexes, records what provenance EXISTS (and the F52 absence), and - when the
+     vantage can reach the upstream source - records the CURRENT upstream commit/date so
      the run manifest carries OLD and NEW provenance. The refresh is evidence, never silent.
 
 GENERALIZATION (binding)
@@ -63,7 +63,7 @@ MS_LIVE_VALID = "live_valid"                       # url re-fetched + still a va
 MS_DEAD = "dead"                                   # 404/410, redirect-to-home, parked
 MS_REDIRECTED_REVALIDATED = "redirected_revalidated"  # redirected, final target still valid + same entity
 MS_REDIRECTED_INVALID = "redirected_invalid"       # redirected to a non-policy or different entity
-MS_UNREACHABLE = "unreachable"                     # conn/timeout/DNS — no verdict possible
+MS_UNREACHABLE = "unreachable"                     # conn/timeout/DNS - no verdict possible
 MS_UNMAPPED = "unmapped"                            # no mapping existed (lookup target)
 
 MAPPING_STATUS_VALUES = (
@@ -85,10 +85,10 @@ LOOKUP_OUTCOME_VALUES = (
 
 # --------------------------------------------------------------------------- #
 # GENERIC common-policy paths. These are STRUCTURAL URL leaves that hold for ANY
-# domain — there is NO vendor identity here. Ordered by prior probability of being
+# domain - there is NO vendor identity here. Ordered by prior probability of being
 # the canonical privacy policy. Multilingual leaves included (a non-EN vendor's own
 # policy lives at /datenschutz, /confidentialite, /privacidad). The budget cap means
-# we never try all of them — the footer-discovered links usually win first.
+# we never try all of them - the footer-discovered links usually win first.
 # --------------------------------------------------------------------------- #
 COMMON_POLICY_PATHS: Tuple[str, ...] = (
     "/privacy", "/privacy-policy", "/privacy-policy/", "/privacypolicy",
@@ -124,12 +124,12 @@ def _etld1(host: str) -> str:
 class LookupConfig:
     """Bounded-discovery budgets for own-domain vendor-policy lookup.
 
-      * ``max_common_paths``  — at most this many GENERIC common-policy URLs probed.
-      * ``max_footer_links``  — at most this many footer-discovered policy candidates fetched.
-      * ``max_total_fetches`` — hard ceiling on document fetches per vendor (politeness).
-      * ``try_homepage``      — fetch the homepage to mine footer links (companions).
-      * ``min_align_conf``    — minimum vendormap confidence to ACCEPT a mapping.
-      * ``accept_parent_corporate`` — accept an aligned parent_corporate own-domain doc
+      * ``max_common_paths``  - at most this many GENERIC common-policy URLs probed.
+      * ``max_footer_links``  - at most this many footer-discovered policy candidates fetched.
+      * ``max_total_fetches`` - hard ceiling on document fetches per vendor (politeness).
+      * ``try_homepage``      - fetch the homepage to mine footer links (companions).
+      * ``min_align_conf``    - minimum vendormap confidence to ACCEPT a mapping.
+      * ``accept_parent_corporate`` - accept an aligned parent_corporate own-domain doc
                                  (it is THAT vendor's real policy, just entity-wide). True:
                                  an own-eTLD+1 corporate privacy policy is a legitimate
                                  mapping (governs_service=parent_corporate, honestly flagged).
@@ -148,7 +148,7 @@ DEFAULT_LOOKUP_CONFIG = LookupConfig()
 
 # --------------------------------------------------------------------------- #
 # Parked-domain / for-sale detection (revalidation: a once-valid policy_url whose
-# domain is now parked is DEAD). Structural markers only — generic parking-page prose.
+# domain is now parked is DEAD). Structural markers only - generic parking-page prose.
 # --------------------------------------------------------------------------- #
 import re  # noqa: E402
 
@@ -201,7 +201,7 @@ class LookupResult:
 
 
 # --------------------------------------------------------------------------- #
-# 1. LIVE LOOKUP — bounded own-domain discovery + validation.
+# 1. LIVE LOOKUP - bounded own-domain discovery + validation.
 # --------------------------------------------------------------------------- #
 def lookup_vendor_policy(
     tp_domain: str,
@@ -220,7 +220,7 @@ def lookup_vendor_policy(
     Strategy (bounded, generic, no vendor keys):
       A. INFRA short-circuit. If the host is pure infrastructure (CDN/static/object-store)
          with no tracking category, it is a legitimate non-recipient: outcome=infra, no
-         fabricated policy. (vendormap.looks_infrastructure — the same generic signal.)
+         fabricated policy. (vendormap.looks_infrastructure - the same generic signal.)
       B. Mine the homepage footer (companions.fetch_html + discover_companions) for
          policy_secondary / cookie candidate links on the vendor's OWN eTLD+1.
       C. Probe a small set of GENERIC common-policy paths on the canonical host.
@@ -443,7 +443,7 @@ def lookup_vendor_policy(
 
 
 # --------------------------------------------------------------------------- #
-# 2. REVALIDATION — re-fetch an existing mapping + classify mapping_status.
+# 2. REVALIDATION - re-fetch an existing mapping + classify mapping_status.
 # --------------------------------------------------------------------------- #
 @dataclass
 class RevalResult:
@@ -473,12 +473,12 @@ def revalidate_mapping(
     """Re-fetch an existing mapping's policy_url; follow redirects; re-validate the FINAL
     target; classify mapping_status (criterion 2).
 
-      * live_valid              — 200, no offsite redirect, still a privacy policy.
-      * redirected_revalidated  — redirected, final still a privacy policy AND same entity.
-      * redirected_invalid      — redirected to a non-policy OR a DIFFERENT entity, OR
+      * live_valid              - 200, no offsite redirect, still a privacy policy.
+      * redirected_revalidated  - redirected, final still a privacy policy AND same entity.
+      * redirected_invalid      - redirected to a non-policy OR a DIFFERENT entity, OR
                                   redirect-to-home (final path is the bare homepage).
-      * dead                    — 404/410, a parked-domain page, or redirect-to-home.
-      * unreachable             — conn/timeout/DNS, OR a wall/JS-shell/empty stub verdict
+      * dead                    - 404/410, a parked-domain page, or redirect-to-home.
+      * unreachable             - conn/timeout/DNS, OR a wall/JS-shell/empty stub verdict
                                   (we could not validate; NOT a confirmed-gone signal).
     """
     t0 = time.monotonic()
@@ -671,7 +671,7 @@ def refresh_index_provenance(
 
     ``github_api_fn(owner_repo) -> {"sha":..., "date":...}`` is injectable (pytest /
     real). When the vantage cannot reach GitHub, refresh_status=unreachable and the OLD
-    provenance still stands — the failure is recorded, never silent.
+    provenance still stands - the failure is recorded, never silent.
     """
     src = prov.upstream_source or "duckduckgo/tracker-radar"
     fn = github_api_fn or _default_github_latest_commit
@@ -696,11 +696,11 @@ class _DocWithExcerpt:
     """Read-only proxy that carries a visible-text ``_excerpt`` alongside a DocumentRecord.
 
     ``schema.DocumentRecord`` is a slotted ``msgspec.Struct`` (forbid_unknown_fields), so an
-    attribute CANNOT be set on it directly — ``doc._excerpt = ...`` raises AttributeError. The
+    attribute CANNOT be set on it directly - ``doc._excerpt = ...`` raises AttributeError. The
     revalidation path needs an excerpt (parked-page / cross-host-controller mining) as a
     read-only SIDE-CHANNEL that never touches the verdict/record. This thin proxy delegates
-    EVERY attribute to the wrapped record (so all existing readers — doc_verdict, url_final,
-    http_status, status, doc_type — work unchanged) and exposes ``_excerpt`` additionally."""
+    EVERY attribute to the wrapped record (so all existing readers - doc_verdict, url_final,
+    http_status, status, doc_type - work unchanged) and exposes ``_excerpt`` additionally."""
     __slots__ = ("_doc", "_excerpt")
 
     def __init__(self, doc, excerpt):
@@ -718,8 +718,8 @@ def _default_fetch_document(url: str, role: str, engine_cfg, want_excerpt: bool 
     DocumentRecord does not store the cleaned text (it is archive-re-derivable). When
     ``want_excerpt`` (revalidation needs it for parked detection / cross-host controller
     mining), we attach a best-effort visible-text excerpt as a read-only SIDE-CHANNEL via a
-    thin proxy (``_DocWithExcerpt._excerpt``) — the record itself is a slotted msgspec Struct
-    and cannot carry the attribute — from ONE cheap static raw-HTML grab. For own-domain
+    thin proxy (``_DocWithExcerpt._excerpt``) - the record itself is a slotted msgspec Struct
+    and cannot carry the attribute - from ONE cheap static raw-HTML grab. For own-domain
     LOOKUP, alignment is host-decisive (own eTLD+1), so the excerpt is skipped to avoid a
     second fetch per candidate. The excerpt is read-only context; it NEVER changes the
     verdict / record.

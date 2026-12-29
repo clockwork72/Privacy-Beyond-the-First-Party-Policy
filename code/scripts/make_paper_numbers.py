@@ -11,7 +11,7 @@ out = ["# Paper checks", "",
        "Computed rows use per-record data. Anchored rows use saved summaries or rates derived from those summaries.",
        "The checks cover selected claims and experiment coverage. See [limitations](ARTIFACT-APPENDIX.md#limitations) for scope.", ""]
 sections = list(dict.fromkeys(row[1] for row in rows.rows))
-out += ["", " · ".join(f"[{s.split(' — ')[0]}](#section-{i})" for i, s in enumerate(sections))]
+out += ["", " · ".join(f"[{s.split(' · ')[0]}](#section-{i})" for i, s in enumerate(sections))]
 last = None
 for kind, section, name, paper, got, ok in rows.rows:
     if section != last:

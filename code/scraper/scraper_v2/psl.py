@@ -1,5 +1,5 @@
 """
-scraper_v2.psl — the SINGLE, pinned, fail-loud eTLD+1 reducer (P2-2 / F65).
+scraper_v2.psl - the SINGLE, pinned, fail-loud eTLD+1 reducer (P2-2 / F65).
 
 WHY THIS EXISTS
 ---------------
@@ -13,19 +13,19 @@ corrupts classification, entity merging, and Pi8 pairing.
 
 v2 (this module) fixes F65 structurally:
 
-  * a REAL Public Suffix List is COMMITTED in ``data/public_suffix_list.dat`` (the pin —
+  * a REAL Public Suffix List is COMMITTED in ``data/public_suffix_list.dat`` (the pin -
     version + commit + sha256 are recorded; see ``psl_provenance()``);
   * a correct PSL algorithm (ICANN + PRIVATE rules, wildcards ``*.`` and exceptions ``!``,
     IDNA/punycode) reduces every host to its registrable domain;
   * the PSL MUST load. If the committed list is missing/empty, ``etld1`` RAISES
-    (``PSLUnavailableError``) — it NEVER degrades to a naive split. Fail-loud is honesty.
+    (``PSLUnavailableError``) - it NEVER degrades to a naive split. Fail-loud is honesty.
 
 This is the MECHANISM: there are NO per-suffix special cases in the code. Every rule lives
 in the committed ``.dat`` file. ALL eTLD+1 computation across the package routes through
 ``etld1`` / ``registrable_domain`` here (capture, vendormap, companions, jurisdiction,
 discovery all delegate to this module).
 
-ALGORITHM (https://publicsuffix.org/list/ — the canonical algorithm)
+ALGORITHM (https://publicsuffix.org/list/ - the canonical algorithm)
 --------------------------------------------------------------------
   1. Lowercase the host; split into labels on ``.``.
   2. A *matching rule* is one whose labels are a suffix of the host's labels, where a ``*``
@@ -35,10 +35,10 @@ ALGORITHM (https://publicsuffix.org/list/ — the canonical algorithm)
   4. If the prevailing rule is an exception, drop its leftmost label -> the public suffix.
      Otherwise the public suffix is the rule's labels.
   5. If NO rule matches, the prevailing rule is the implicit ``*`` (public suffix = the
-     host's rightmost label) — per the spec's default rule.
+     host's rightmost label) - per the spec's default rule.
   6. The registrable domain (eTLD+1) = the public suffix PLUS one more label to its left.
      If the host has no label beyond the public suffix, the eTLD+1 is the host itself (it
-     IS a public suffix, e.g. ``co.uk``) — we return it unchanged rather than raising.
+     IS a public suffix, e.g. ``co.uk``) - we return it unchanged rather than raising.
 
 DETERMINISM
 -----------
@@ -87,7 +87,7 @@ def _read_psl_text() -> str:
     if not _PSL_PATH.exists():
         raise PSLUnavailableError(
             f"pinned Public Suffix List not found at {_PSL_PATH}; refusing to compute "
-            f"eTLD+1 (v2 never degrades to a naive last-two-labels split — F65)"
+            f"eTLD+1 (v2 never degrades to a naive last-two-labels split - F65)"
         )
     try:
         text = _PSL_PATH.read_text(encoding="utf-8")
@@ -332,7 +332,7 @@ def registrable_domain(host: str) -> str:
 
 
 def etld1(host: str) -> str:
-    """Canonical eTLD+1 reducer — THE single function every call site routes through.
+    """Canonical eTLD+1 reducer - THE single function every call site routes through.
 
     Delegates to ``registrable_domain``. FAIL-LOUD on a missing PSL.
     """

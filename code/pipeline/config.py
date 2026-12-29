@@ -42,7 +42,7 @@ OLLAMA_PRO_API_KEY = os.environ.get("OLLAMA_PRO_API_KEY", "")
 OLLAMA_PRO_BASE_URL = os.environ.get("OLLAMA_PRO_BASE_URL", "https://ollama.com/v1")
 OLLAMA_PRO_MODEL = os.environ.get("OLLAMA_PRO_MODEL", "qwen3-next:80b")
 
-# Verifier config — defaults to Qwen2.5-14B-Instruct on its own llama-server.
+# Verifier config - defaults to Qwen2.5-14B-Instruct on its own llama-server.
 # Qwen2.5-14B won the in-house verification benchmark (87% acc, balanced F1
 # across hard_contradiction / soft_tension / non_conflict); see
 # data/benchmarks/eval_verification_qwen14b_v2.json. Non-reasoning per project
@@ -58,7 +58,7 @@ EXTRACTION_MAX_TOKENS = 4096
 # Pattern feature flags (ablation switches)
 # ─────────────────────────────────────────────────────────────────────────
 
-# P4: when True, Π₈'s pair check allows "same-group" action fall-through —
+# P4: when True, Π₈'s pair check allows "same-group" action fall-through -
 # pairs like (share, transfer) or (collect, use) proceed to evaluation even
 # when strict subsumption does not hold. Rationale: extractors occasionally
 # pick "transfer" for a clause a policy author would call "share".
@@ -98,8 +98,8 @@ EXTRACTION_PROMPT_VERSION = "2026-04-18-a"
 # simplified, `different_contexts` FP category folded into `scope_mismatch`
 # (rule 2 renamed to PRODUCT/AUDIENCE MISMATCH).
 # Bumped 2026-04-24 (b): empirical-rate lines removed from the skepticism
-# block — only MODERATE default / HIGH when ambiguous remains.
-# Bumped 2026-04-24 (c): verdict vocabulary collapsed to three labels —
+# block - only MODERATE default / HIGH when ambiguous remains.
+# Bumped 2026-04-24 (c): verdict vocabulary collapsed to three labels -
 # the LLM now emits one of {inconsistent, unspecified, non_conflict}
 # directly. The previous hard_contradiction / soft_tension split is
 # gone; Stage-2 cluster verification is gone entirely (see
@@ -149,8 +149,8 @@ BUILD_PPS_VERSION = "2026-04-19-a"
 # dict into every <pair_id>_results.json, so a bump on Π₃ alone
 # invalidates exactly the pairs whose recorded pi3 version differs,
 # while pi1/pi2/pi4 findings on unchanged pairs stay valid. Verifier
-# per-call cache (data/cache/verify_*.json) is orthogonal — its key
-# is (VERIFIER_PROMPT_VERSION, model, pattern_id, s1_id, s2_id) —
+# per-call cache (data/cache/verify_*.json) is orthogonal - its key
+# is (VERIFIER_PROMPT_VERSION, model, pattern_id, s1_id, s2_id) -
 # so pattern re-runs re-use verdicts for candidates we've already
 # adjudicated and only pay the LLM cost on genuinely new candidates.
 PATTERN_VERSIONS = {
@@ -158,7 +158,7 @@ PATTERN_VERSIONS = {
     "pi2": "2026-04-24-a",
     # pi3: -c restores subsumption-aware data gate (-b dropped it), keeps
     # PI4_STRICTNESS_GAP_MIN=4, and populates subsume_path on findings so
-    # the verifier's DATA TYPE RELATIONSHIP block renders — paired with
+    # the verifier's DATA TYPE RELATIONSHIP block renders - paired with
     # VERIFIER_PROMPT_VERSION -d which teaches the verifier about the
     # ontology.
     "pi3": "2026-04-24-c",
@@ -176,7 +176,7 @@ INITIAL_BACKOFF = 1.0         # seconds, doubles on each retry
 # Extraction
 MAX_CLAUSE_LENGTH = 2000      # characters per clause
 
-# Iterative reflection (PoliGrapher-LM style) — always enabled, integral to pipeline quality
+# Iterative reflection (PoliGrapher-LM style) - always enabled, integral to pipeline quality
 EXTRACTION_REFLECTION_ROUNDS = int(os.environ.get("EXTRACTION_REFLECTION_ROUNDS", "3"))
-EXTRACTION_REFLECTION_ENABLED = True  # Mandatory — do not disable
+EXTRACTION_REFLECTION_ENABLED = True  # Mandatory - do not disable
 MIN_CLAUSE_LENGTH = 20        # skip very short clauses

@@ -71,7 +71,7 @@ Expect 60 files to pass the manifest check and a final true value for `passed`. 
 
 Run all experiments with `python code/scripts/verify.py --notebooks`. The following commands isolate individual steps after setup. They use one CPU process and require no interaction. A nonzero exit indicates a failed check.
 
-#### Experiment 1 — Measurement and evaluation tables
+#### Experiment 1. Measurement and evaluation tables
 
 ```bash
 python code/scripts/compute_numbers.py
@@ -80,7 +80,7 @@ python code/scripts/check_numbers.py
 
 Allow 10 seconds. Look for 196 matches, broken down in [PAPER_NUMBERS.md](PAPER_NUMBERS.md). The script calculates the pattern, direction, action and category counts from individual records. Recipient percentages, Table 4, model performance and timing use saved aggregates. The two coverage counts for the longest inputs document how Table 2 was computed. The [data dictionary](data/README.md) explains the evidence for each table.
 
-#### Experiment 2 — Figures and notebooks
+#### Experiment 2. Figures and notebooks
 
 ```bash
 python code/scripts/make_figures.py
@@ -89,7 +89,7 @@ python -m nbconvert --to notebook --execute --output-dir out/notebooks notebooks
 
 Allow 30 seconds after experiment 1. Open both PDFs in `out/figures` and the three executed notebooks under `out/notebooks`. The object chart should show 3,710 mismatches involving personal data. In the category heatmap, the News & Media and Analytics cell is 57.7%. Font rendering may vary.
 
-#### Experiment 3 — Synthetic pipeline and interfaces
+#### Experiment 3. Synthetic pipeline and interfaces
 
 ```bash
 python code/prompts/unified_prompts.py
@@ -99,7 +99,7 @@ python -m unittest discover -s tests -v
 
 Allow 10 seconds after extracting the data. The program checks the domain resolver, segments the 40 invented policies, builds graphs from the supplied statements, checks data-type alignment and runs all four cross-policy patterns. Expect 20 pairs and 820 clauses. Before verification the four pattern counts are 161, 35, 23 and 63. These counts describe this fixture. Table 2 used model-extracted statements and a separate evaluation configuration. The four tests check rejection of corrupted data, the verifier interface, direct-model retries and missing-pair sensitivity.
 
-#### Experiment 4 — Pattern thresholds (§4.4.1)
+#### Experiment 4. Pattern thresholds (§4.4.1)
 
 ```bash
 python code/scripts/thresholds.py

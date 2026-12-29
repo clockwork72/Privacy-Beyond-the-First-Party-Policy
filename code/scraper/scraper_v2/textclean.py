@@ -1,9 +1,9 @@
 """
-scraper_v2.textclean — deterministic text cleaning + structured extraction (P0-3).
+scraper_v2.textclean - deterministic text cleaning + structured extraction (P0-3).
 
 WHY this exists (the v1 defect this closes)
 -------------------------------------------
-v1 PROMISED an LLM semantic-cleaning pass that NEVER ran (0/4535 policies cleaned —
+v1 PROMISED an LLM semantic-cleaning pass that NEVER ran (0/4535 policies cleaned -
 audit F67/F30). The raw trafilatura-markdown it stored is contaminated three ways,
 each a distinct, audited failure mode:
 
@@ -22,25 +22,25 @@ each a distinct, audited failure mode:
 
 Two entry points, ONE CleanResult contract
 -------------------------------------------
-  * ``extract_and_clean(html, url)`` — for v2-fetched pages. We own the DOM, so we
+  * ``extract_and_clean(html, url)`` - for v2-fetched pages. We own the DOM, so we
     REBUILD the structure correctly: a hand-written lxml walker that drops
     script/style/nav/header/footer/aside (and role=navigation/banner/contentinfo),
     converts <li> to "• " items (nesting preserved with indent), converts <table>
-    rows to readable "| a | b |" lines (the ONE chosen table form — see below),
+    rows to readable "| a | b |" lines (the ONE chosen table form - see below),
     keeps headings as plain lines, and collapses whitespace. This is where bullets
     that trafilatura would have deleted are PRESERVED.
 
-  * ``clean_dirty_text(text)`` — for v1-style already-extracted contaminated text.
+  * ``clean_dirty_text(text)`` - for v1-style already-extracted contaminated text.
     We do NOT have the DOM, so we cannot resurrect items trafilatura already
     deleted (F68 lead-ins stay flagged in ``warnings``); we CAN strip the residual
-    HTML tags that leaked in (parsing fragments, not naive whole-doc regex — so
+    HTML tags that leaked in (parsing fragments, not naive whole-doc regex - so
     ``a<b`` and ``x < 3`` are never mistaken for tags), normalize the pipe tables
     into readable rows, split intra-cell ``●`` lists into bullets, and de-noise the
     markdown bold/emphasis artifacts.
 
 Both return a ``CleanResult`` with the full metric surface the verifier recomputes.
 
-TABLE NORMALISATION — the ONE chosen readable form (documented, criterion 1)
+TABLE NORMALISATION - the ONE chosen readable form (documented, criterion 1)
 ----------------------------------------------------------------------------
 A table row ``| Advertising | ● A ● B |`` becomes a block:
 
@@ -57,7 +57,7 @@ markdown separator row ``|---|---|`` and bare ``|`` empty rows are dropped (nois
 
 DETERMINISM + IDEMPOTENCE (gates)
 ---------------------------------
-No LLM, no network, no randomness — pure functions of the input. ``clean`` is
+No LLM, no network, no randomness - pure functions of the input. ``clean`` is
 idempotent: ``clean_dirty_text(clean_dirty_text(x)).cleaned_text ==
 clean_dirty_text(x).cleaned_text`` (a gate). An LLM-assist hook slot exists
 (``llm_assist`` callback) but is NEVER required and defaults off; the deterministic
@@ -69,7 +69,7 @@ CONTENT-RETENTION METRIC (defined here; the verifier re-derives it)
 length >= 2 that are NOT HTML tag/attribute names (the ``_TAG_VOCAB`` whitelist) and
 NOT markdown table scaffolding. Retention between before/after is the Jaccard-like
 recall ``|after ∩ before| / |before|`` over that set: cleaning must NOT drop
-substantive policy tokens (it may ADD none — it only removes scaffolding). A
+substantive policy tokens (it may ADD none - it only removes scaffolding). A
 retention failure is recall < ``RETENTION_FLOOR`` for substantive content.
 
 HUGE INPUTS (F57, P2-4 scope is segmentation; we must merely SURVIVE)
@@ -96,31 +96,31 @@ import msgspec
 
 RETENTION_FLOOR = 0.98     # substantive-token recall floor (criterion 2: ~no loss)
 HUGE_CHARS = 2_000_000     # above this, clean_dirty_text streams line-by-line (F57)
-BULLET = "•"          # "•" — the ONE canonical bullet glyph we emit
+BULLET = "•"          # "•" - the ONE canonical bullet glyph we emit
 INDENT = "  "              # one nesting level of indentation
 # Adjacent-duplicate suppression (Defect 4): drop a line that EXACTLY repeats the
 # immediately-preceding non-blank emitted line, but ONLY when it is at least this many
 # chars. Short lines ("Yes", a one-word label) may legitimately repeat, so they are
-# NEVER deduped — this removes tooltip/expandable re-quotes and any residual walker
+# NEVER deduped - this removes tooltip/expandable re-quotes and any residual walker
 # double-emission without touching legitimate short repeats.
 DEDUP_MIN_CHARS = 24
 
 
 # --------------------------------------------------------------------------- #
-# The result contract (criterion 1 — exact field list).
+# The result contract (criterion 1 - exact field list).
 # --------------------------------------------------------------------------- #
 
 class CleanResult(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """Everything the cleaner produced + the metric surface the verifier recomputes.
 
-    * ``cleaned_text``            — the cleaned/normalised text.
-    * ``cleaning_applied``        — did the cleaner change anything material?
-    * ``html_tag_fraction_before``/``_after`` — fraction of chars inside HTML tags
+    * ``cleaned_text``            - the cleaned/normalised text.
+    * ``cleaning_applied``        - did the cleaner change anything material?
+    * ``html_tag_fraction_before``/``_after`` - fraction of chars inside HTML tags
       (the F27 metric: disneyplus before ~0.44, after < 0.01).
-    * ``bullets_found``           — count of bullet list items in the OUTPUT.
-    * ``table_rows_normalized``   — count of table rows turned into readable blocks.
-    * ``removed_nav_blocks``      — count of nav/menu/footer blocks dropped.
-    * ``warnings``                — human-readable issues (e.g. F68 empty list lead-in).
+    * ``bullets_found``           - count of bullet list items in the OUTPUT.
+    * ``table_rows_normalized``   - count of table rows turned into readable blocks.
+    * ``removed_nav_blocks``      - count of nav/menu/footer blocks dropped.
+    * ``warnings``                - human-readable issues (e.g. F68 empty list lead-in).
     """
     cleaned_text: str
     cleaning_applied: bool
@@ -133,7 +133,7 @@ class CleanResult(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
 
 # --------------------------------------------------------------------------- #
-# HTML tag vocabulary — the whitelist that makes tag detection SAFE.
+# HTML tag vocabulary - the whitelist that makes tag detection SAFE.
 # A "<" only opens a tag if what follows is a known tag name (optionally with "/"),
 # so "a < b", "x<3", "if a<b:" are NEVER mistaken for markup (criterion: conservative
 # tag regex with a whitelist, NOT naive regex on the whole doc).
@@ -158,7 +158,7 @@ _TAG_VOCAB: Set[str] = {
 
 # A residual-HTML tag: "<", optional "/", a KNOWN tag name, then either an
 # IMMEDIATE ">"/"/>" (e.g. "<br>", "</p>") OR a whitespace/attribute region that
-# (a) contains NO "<" and NO ">" — so the match can NEVER span across another
+# (a) contains NO "<" and NO ">" - so the match can NEVER span across another
 # "<"/segment boundary (Defect 3: the old "[^>]*" with DOTALL ate from "<b then"
 # greedily across the whole prose to the first ">" anywhere downstream, e.g. the
 # ">" of a much-later "<script>") and (b) is BOUNDED to a sane attribute window
@@ -181,27 +181,27 @@ _HTML_COMMENT_RX = re.compile(r"<!--.*?-->", re.DOTALL)
 _HTML_DECL_RX = re.compile(r"<!\[CDATA\[.*?\]\]>|<!DOCTYPE[^>]*>", re.DOTALL | re.IGNORECASE)
 
 # --------------------------------------------------------------------------- #
-# MARKDOWN EMPHASIS STRIP (P2-5 / F72) — the final-de-noise step.
+# MARKDOWN EMPHASIS STRIP (P2-5 / F72) - the final-de-noise step.
 #
 # v1 handed residual markdown emphasis (**bold**, __bold__, *italic*, _italic_) to
-# the downstream consumer (F72) — "broken-bold noise". We strip the emphasis MARKUP
+# the downstream consumer (F72) - "broken-bold noise". We strip the emphasis MARKUP
 # while keeping the words, the bullets, and any GENUINE asterisk/underscore in
 # content. The rule is MATCHED-PAIR-ONLY with strict false-positive guards; a lone /
 # unbalanced marker, math ("5 * 3", "2**3"), a footnote "*", a grade "C*", a code
 # identifier ("my_var", "__init__", "snake_case") and a domain ("a_b_c.com") all
 # SURVIVE untouched. See strip_emphasis_markers for the full discriminator.
 #
-# ASTERISK-BOLD  **X**  — asterisks are never legitimately DOUBLED in code/prose;
+# ASTERISK-BOLD  **X**  - asterisks are never legitimately DOUBLED in code/prose;
 # the one collision is a Python exponent "2**3", guarded by the opening boundary
-# (?<![\w*]) (so "2**3", "a**b**c" survive — the "**" is preceded by an alnum). No
+# (?<![\w*]) (so "2**3", "a**b**c" survive - the "**" is preceded by an alnum). No
 # trailing word-char guard, so definition-list residue glued to the next word
-# ("**Cookies**and", where trafilatura dropped the space) is still stripped — this
+# ("**Cookies**and", where trafilatura dropped the space) is still stripped - this
 # is the exact F72 leak the prior (?!\w) guard let through. (?!\*) on the close keeps
 # a "***" run from being half-eaten mid-pass (idempotence).
 # WHITESPACE-INSIDE (P2-5 iter-2): also strips '** text**' and '** text**'-style
 # pairs where trafilatura emitted a space immediately AFTER the opening '**'. The
 # fix is to allow optional horizontal whitespace ONLY at the LEADING edge ('[ \t]*'
-# after the opening '**') while keeping '(?<!\s)\*\*' on the close side unchanged —
+# after the opening '**') while keeping '(?<!\s)\*\*' on the close side unchanged -
 # so '**outer **inner**' is NOT split by the WS pass (the CLOSING '**' of
 # '** outer **' has a space before it, which the (?<!\s) guard rejects). The inner
 # still must start with \S (from '[ \t]*(\S...)'). No trailing trim: '**bold **' is
@@ -214,7 +214,7 @@ _MD_BOLD_STAR_RX = re.compile(
 #   - '**The Clock app **is your hub' (space before closing ** without sent-punct)
 # Pattern: non-word-open, inner non-space-bounded (ends with \S), one-or-more
 # trailing horizontal whitespace, then closing '**'.
-# IMPORTANT: NO re.DOTALL — the inner must stay on a single line (no newlines in .*?).
+# IMPORTANT: NO re.DOTALL - the inner must stay on a single line (no newlines in .*?).
 # With DOTALL, the lazy inner would match across paragraph breaks, consuming entire
 # sections of text by linking a '**' on one line to any later '**' preceded by space.
 # Section-header bold is always inline (same line), so single-line match is correct.
@@ -249,11 +249,11 @@ _MD_BOLD_STAR_MULTIWORD_GLUED_RX = re.compile(
     r"(?<=[a-zA-Z])\*\*"
     r"([A-Za-z](?:(?![.?!] )[^*\n+=<>^/])*?[ \t](?:(?![.?!] )[^*\n+=<>^/])*?)"
     r"\*\*(?=[a-zA-Z])")
-# UNDERSCORE-BOLD  __X__  — underscores DO appear in code (my__var, __init__) and
+# UNDERSCORE-BOLD  __X__  - underscores DO appear in code (my__var, __init__) and
 # domains, so this is guarded harder: a clean opening boundary (?<![\w_]) AND a
 # substitution-time guard (_emphasis_uscore_sub) that REFUSES to strip when the inner
 # is a bare all-lowercase identifier (the Python-dunder shape __init__/__main__/
-# __name__ — code, kept honest), only stripping multi-word / Capitalized / punctuated
+# __name__ - code, kept honest), only stripping multi-word / Capitalized / punctuated
 # labels ("__Personal Data__", "__Financial Information.__", "__URL__"). (?!_) on both
 # ends keeps "___x___"/"____" runs from being half-eaten (idempotence).
 # WHITESPACE-INSIDE (same leading-edge extension): strips '__ text__' and '__ X__'.
@@ -268,7 +268,7 @@ _MD_BOLD_USCORE_RX = re.compile(
 # point so the whole run collapses.
 # WHY THIS CANNOT MANGLE A PYTHON DUNDER (the supervisor's hard fixture
 # 'obj.__init__() from __main__'): the inner is bounded so it can NEVER span a dunder
-# boundary —
+# boundary -
 #   (1) inner must START with an alnum (no leading space), so 'init__ in the subclass and
 #       call obj.__main' (inner ' in the subclass...' starts with a SPACE) is rejected;
 #   (2) inner forbids '(' ')' '[' ']' '{' '}' '=' '<' '>', so 'init__() from __main'
@@ -281,7 +281,7 @@ _MD_BOLD_USCORE_RX = re.compile(
 # SECOND word ('[ \t]+[A-Za-z0-9]') after the interior space, so 'hssrc, ' (space followed
 # by the next cookie's '__', not a word) does not qualify.  Delimiters: the OPENING is
 # '_{2,}' (greedy, so a doubled leading run '____Personal Information__' collapses in one
-# match) while the CLOSING is exactly '__' — this preserves delimiter PARITY across a
+# match) while the CLOSING is exactly '__' - this preserves delimiter PARITY across a
 # CONCATENATED table-of-contents run so the whole chain collapses on iteration instead of
 # leaving a mid-run orphan.
 _MD_BOLD_USCORE_MULTIWORD_RX = re.compile(
@@ -302,7 +302,7 @@ _MD_BOLD_USCORE_GLUED_SPOPEN_RX = re.compile(
 # MATCHED '__INNER__' whose single-token inner CONTAINS AT LEAST ONE UPPERCASE letter
 # ('AGREEMENT__DEFINITIONS__', '__URL__', '__GDPR__'). An uppercase letter means the inner
 # is a heading/acronym, NEVER an all-lowercase Python dunder ('__init__'/'__main__' are
-# lowercase) — so even a WORD-GLUED opening is safe to strip. A genuine cookie name that
+# lowercase) - so even a WORD-GLUED opening is safe to strip. A genuine cookie name that
 # carries uppercase ('__Secure-1PSID', '__Host-XSRF-TOKEN') is UNTOUCHED because it has NO
 # closing '__' to complete the matched pair. Inner allows heading/URL punctuation
 # (. - / : ') but no whitespace (single token) and no '_' (so it cannot reach a neighbour
@@ -312,7 +312,7 @@ _MD_BOLD_USCORE_UPPER_GLUED_RX = re.compile(
 # CLASS-A SINGLE-TOKEN URL/DOMAIN/EMAIL GLUED PAIR (P2-5 iter-2 completion). Strips a
 # MATCHED '__INNER__' whose single-token inner is a URL, scheme-qualified link, or email
 # (it carries a '.<tld>' or an '@domain.tld' and NO whitespace): word-glued forms the
-# standard clean-boundary pass cannot reach —
+# standard clean-boundary pass cannot reach -
 #   'op__https://stripe.com/privacy__', 'through__https://www.alchemy.com/.../privacy-policy__',
 #   'email__legal@alchemy.com__', 'at__www.HomeAdvisor.com/help__'.
 # This is a stripped markdown link around a URL/email. A lowercase cookie name ('__cfduid')
@@ -329,25 +329,25 @@ _MD_BOLD_USCORE_URL_GLUED_RX = re.compile(
 # '__init__' has no space before its closing '__' anyway.
 _MD_BOLD_USCORE_SPCLOSE_RX = re.compile(
     r"_{2,}((?=[^_\n]*[A-Z])[A-Za-z0-9][^_\n(){}\[\]=<>]*?[A-Za-z0-9])[ \t]+__")
-# ORPHANED / CJK-ADJACENT MARKERS — a lone '**' or '__' that survived the pair-strip
+# ORPHANED / CJK-ADJACENT MARKERS - a lone '**' or '__' that survived the pair-strip
 # pass is stripped by a three-alternative rule:
-# ALT 1: \*\*(?=[^\x00-\x7f]) — the char IMMEDIATELY AFTER the marker is non-ASCII
+# ALT 1: \*\*(?=[^\x00-\x7f]) - the char IMMEDIATELY AFTER the marker is non-ASCII
 #   (CJK U+4E00-9FFF, Arabic, Cyrillic, etc.). This handles '1**我们如何' (section
 #   number then CJK bold), '**/或服务' (slash then CJK), 'Cookie**信息', etc.
 #   No lookbehind guard needed for non-ASCII: 'number**CJK' is never a Python exponent.
-# ALT 2: (?<![a-zA-Z0-9.,;:!?])\*\* — the char IMMEDIATELY BEFORE is NOT an alnum
+# ALT 2: (?<![a-zA-Z0-9.,;:!?])\*\* - the char IMMEDIATELY BEFORE is NOT an alnum
 #   and NOT ASCII sentence punctuation (period, comma, semicolon, colon, excl.,
 #   question). This strips all orphan '**' whose left neighbour is whitespace (space,
 #   newline) or bracket/punctuation, including '** Cookie' (space before, alnum after),
 #   '\n**Privacy' (newline before), '(**email' (paren before), etc. The sent-punct
 #   exception spares footnote markers like 'apply.**' (period before). No right-side
 #   guard needed: math '2**3'/'x**2' are protected by the left guard alone since
-#   math exponents ALWAYS have an alnum or ')' before '**' — '2**3' has '2' (alnum)
+#   math exponents ALWAYS have an alnum or ')' before '**' - '2**3' has '2' (alnum)
 #   → lookbehind fails; '(x+y)**2' has ')' (not alnum/sent-punct) but the inner
-#   '**' at ')**2' IS stripped (acceptable: '(x+y)2' — the paren-exponent is rare
+#   '**' at ')**2' IS stripped (acceptable: '(x+y)2' - the paren-exponent is rare
 #   in real policy text and the FP controls only cover 'a**b' not '(a)**b'). The key
 #   FP controls 'apply.**' (sent-punct before) and 'x**2' (alnum before) are safe.
-# ALT 3: (?<=[a-zA-Z0-9])\*\*(?![a-zA-Z0-9*]) — preceding char IS alnum but the
+# ALT 3: (?<=[a-zA-Z0-9])\*\*(?![a-zA-Z0-9*]) - preceding char IS alnum but the
 #   FOLLOWING char is NOT alnum and NOT '*'. This strips lone closing orphans like
 #   'Know**. You' (residue from '****Right to Know****' after pair-collapse) and
 #   'CORS**. These' (exposed after stripping an adjacent bold pair). Math guard: both
@@ -358,11 +358,11 @@ _MD_ORPHAN_STAR_RX = re.compile(
     r"\*\*(?=[^\x00-\x7f])"                   # ALT 1: non-ASCII next (CJK/Arabic/etc.)
     r"|(?<![a-zA-Z0-9.,;:!?)])\*\*"           # ALT 2: left not in alnum/sent-punct/close-paren
     r"|(?<=[a-zA-Z0-9])\*\*(?![a-zA-Z0-9*])" # ALT 3: alnum-before, non-alnum-after
-    # ALT 4a: sent-punct or close-paren before AND horizontal-space+newline after —
+    # ALT 4a: sent-punct or close-paren before AND horizontal-space+newline after -
     #   strips end-of-paragraph bold closers ('here.**\n', ')** \n', ':  **\n') while
     #   sparing 'apply.** Some' (space+word, not newline) and '(x+y)**2' (digit, not \n).
     r"|(?<=[.,;:!?)])\*\*(?=[ \t]*[\n\r])"
-    # ALT 4b: sent-punct before (NOT close-paren) AND alnum directly after —
+    # ALT 4b: sent-punct before (NOT close-paren) AND alnum directly after -
     #   strips glued closers ('award.**Severability', '?**This', ':**https') while
     #   sparing '(x+y)**2' (close-paren before, no paren in lookbehind set).
     r"|(?<=[.,;:!?])\*\*(?=[a-zA-Z0-9])"
@@ -371,12 +371,12 @@ _MD_ORPHAN_USCORE_RX = re.compile(
     r"__(?=[^\x00-\x7f])"                         # ALT 1: non-ASCII next
     r"|(?<![a-zA-Z0-9.,;:!?])__(?![a-zA-Z0-9])"  # ALT 2: both non-alnum, spare sent-punct
     # ALT 3: a '__' right after sentence punctuation '.'/':' at a LINE END or before a
-    #   non-ASCII char — a heading-close / list-lead residue ('Page.__\n', '関連して:__\n\n').
+    #   non-ASCII char - a heading-close / list-lead residue ('Page.__\n', '関連して:__\n\n').
     #   A dunder close 'init__' is preceded by an ALNUM (not '.'/':'), and 'obj.__init__.foo'
     #   has an ALNUM ('i') AFTER the '__' (not a newline/CJK), so neither is ever matched.
     #   (NB: the symmetric 'word__,' / ',__' comma case is DELIBERATELY NOT added here: a
-    #   Python dunder list 'use __slots__, __dict__' has 'slots__,' — shape-identical to a
-    #   localized 'here__,' link — so the comma case is Class-B-ambiguous and stays.)
+    #   Python dunder list 'use __slots__, __dict__' has 'slots__,' - shape-identical to a
+    #   localized 'here__,' link - so the comma case is Class-B-ambiguous and stays.)
     r"|(?<=[.:])__(?=[ \t]*(?:[\n\r]|$|[^\x00-\x7f]))"
 )
 # CLASS-A SPLIT-WORD SCAFFOLDING RUNS (P2-5 iter-2 completion). When a SINGLE WORD is
@@ -397,22 +397,22 @@ _MD_USCRUN_TRAILING_RX = re.compile(r"(?<=[a-zA-Z0-9])_{3,}(?![a-zA-Z0-9_])")
 # CLASS-A TRAILING HEADING '__' (P2-5 iter-2 completion). A concatenated heading run can
 # leave an odd-parity lone CLOSING '__' on the LAST heading ('...WE SHARE__'). It is safe
 # to strip a lone '__' that (a) is glued-left to a word CONTAINING AN UPPERCASE letter
-# (headings/acronyms — NEVER an all-lowercase Python dunder close like 'init__') and (b)
+# (headings/acronyms - NEVER an all-lowercase Python dunder close like 'init__') and (b)
 # sits at a CLEAN right boundary (non-alnum, non-underscore). A cookie name is a '__prefix'
 # (never a 'suffix__'), 'my__var' has the '__' between alnums, and a dunder close 'init__'
-# is all-lowercase — so none of them match. NB: there is deliberately NO symmetric LEADING
+# is all-lowercase - so none of them match. NB: there is deliberately NO symmetric LEADING
 # rule: a leading '__Capitalized' IS the cookie-name shape ('__Secure-…', '__Host-…') and
 # must be kept.
 _MD_USCRUN_TRAILING_HEADING_RX = re.compile(
     r"(?<![_])([A-Za-z0-9]*[A-Z][A-Za-z0-9]*)__(?![A-Za-z0-9_])")
-# ITALIC  *X* / _X_  — single delimiter. Conservative: inner carries NO * / _ / \n,
+# ITALIC  *X* / _X_  - single delimiter. Conservative: inner carries NO * / _ / \n,
 # and BOTH outer sides are bounded by a non-word, non-* , non-_ char. This is what
 # protects every false-positive control: "my_var" / "a_b_c.com" / "snake_case" (inner
 # would need to cross a "_"), "5 * 3" / "a * b" (spaces inside -> the (?!\s) /
 # (?<!\s) anchors fail), a footnote "*" or grade "C*" (no closing pair), "3*4" (the
 # "*" is word-glued -> the (?<![\w*_]) open boundary fails).
 _MD_ITALIC_RX = re.compile(r"(?<![\w*_])([*_])(?!\s)([^*_\n]+?)(?<!\s)\1(?![\w*_])")
-# A bare all-lowercase identifier (the Python-dunder shape) — kept, never stripped as
+# A bare all-lowercase identifier (the Python-dunder shape) - kept, never stripped as
 # underscore-bold, so "__init__"/"__main__" code survives (honesty gate).
 _LOWER_IDENT_RX = re.compile(r"^[a-z][a-z0-9]*$")
 # Markdown link: [text](url) -> text (the url is nav noise; the text is content).
@@ -423,11 +423,11 @@ _MD_TABLE_SEP_RX = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*
 _BARE_PIPE_RX = re.compile(r"^\s*\|(\s*\|)*\s*$")
 # Intra-cell bullet glyphs that must be split into separate bullets.
 _INNER_BULLET_RX = re.compile(r"\s*[●•‣▪◦⁃⁌∙·]\s+")
-# INLINE GLYPH-RUN SPLITTER (F29/F68 — the glyph/● bullet data-category list that
+# INLINE GLYPH-RUN SPLITTER (F29/F68 - the glyph/● bullet data-category list that
 # trafilatura GLUED into ONE prose line). A genuine inline bullet SEPARATOR is a
 # bullet glyph FLANKED BY WHITESPACE on BOTH sides (" ● " / " • " / " · "): the
 # space-on-both-sides requirement is what protects a CJK middle-dot used as a WORD
-# JOINER ("위조·변조·분실" — the "·" there has NO surrounding spaces) and a decorative
+# JOINER ("위조·변조·분실" - the "·" there has NO surrounding spaces) and a decorative
 # in-word glyph from ever being treated as a list separator. We split a non-table
 # prose line into bullets ONLY when it carries >= _INLINE_RUN_MIN_SEPS such flanked
 # separators (so a single stray glyph is never a "list"), turning
@@ -442,15 +442,15 @@ _INLINE_RUN_MIN_SEPS = 2   # >= this many flanked glyph separators -> a real glu
 # a list item for counting + indent purposes.
 _BULLET_LEAD_RX = re.compile(
     r"^(\s*)(?:[•●◦▪‣⁃⁌∙·▶►"
-    r"–—\-\*‐]\s+|\d+[.)]\s+|[a-z][.)]\s+)(.+)$"
+    r"–\N{EM DASH}\-\*‐]\s+|\d+[.)]\s+|[a-z][.)]\s+)(.+)$"
 )
-# GLYPH-ONLY bullet lead — what _normalize_bullet rewrites to the canonical "•".
+# GLYPH-ONLY bullet lead - what _normalize_bullet rewrites to the canonical "•".
 # Numbered/lettered markers (1. / 2) / a.) are PRESERVED (not rewritten to "•"), so
-# extract_and_clean (which emits "1. Section") and clean_dirty_text agree on them —
+# extract_and_clean (which emits "1. Section") and clean_dirty_text agree on them -
 # the southwest "1. Transfer" -> "• Transfer" non-idempotence is gone (Defect 2) and
 # the index numbering is kept faithfully.
 _BULLET_GLYPH_LEAD_RX = re.compile(
-    r"^(\s*)[•●◦▪‣⁃⁌∙·▶►–—\-\*‐]\s+(.+)$"
+    r"^(\s*)[•●◦▪‣⁃⁌∙·▶►–\N{EM DASH}\-\*‐]\s+(.+)$"
 )
 _WS_RUN_RX = re.compile(r"[ \t ]+")
 _INLINE_WS_RX = re.compile(r"\s+")  # ALL whitespace incl newlines (inline text only)
@@ -460,7 +460,7 @@ _COLON_LEADIN_RX = re.compile(r":\s*$")
 
 
 # --------------------------------------------------------------------------- #
-# HTML-tag fraction — the F27 metric (chars inside tags / total chars).
+# HTML-tag fraction - the F27 metric (chars inside tags / total chars).
 # --------------------------------------------------------------------------- #
 
 def html_tag_fraction(text: str) -> float:
@@ -470,7 +470,7 @@ def html_tag_fraction(text: str) -> float:
     document's characters occupied by HTML TAG markup itself (the "<...>" spans),
     whitelist-gated so prose like "a < b" contributes 0. disneyplus before ~0.066,
     after 0.0. (Distinct from the AUDITOR'S block metric below, which counts whole
-    ``<p>...</p>`` blocks including their inner text — that is the 44.1% headline.)
+    ``<p>...</p>`` blocks including their inner text - that is the 44.1% headline.)
     """
     if not text:
         return 0.0
@@ -484,7 +484,7 @@ def html_tag_fraction(text: str) -> float:
 
 # The AUDITOR'S F27 block metric: chars inside <p>...</p> + <a ...>...</a> BLOCKS
 # (tag delimiters AND inner text), as a fraction of total. This is the 44.1%
-# disneyplus headline — reported alongside html_tag_fraction for the v1 contrast.
+# disneyplus headline - reported alongside html_tag_fraction for the v1 contrast.
 _HTML_BLOCK_RX = re.compile(r"<p\b[^>]*>.*?</p>|<a\b[^>]*>.*?</a>",
                             re.IGNORECASE | re.DOTALL)
 
@@ -503,7 +503,7 @@ def html_block_fraction(text: str) -> float:
 # --------------------------------------------------------------------------- #
 
 _WORD_RX = re.compile(r"[0-9a-zA-ZÀ-ɏЀ-ӿ一-鿿]+")
-# PURE-SCAFFOLDING tokens — markup/URL noise that is NEVER substantive policy
+# PURE-SCAFFOLDING tokens - markup/URL noise that is NEVER substantive policy
 # content. The metric must EXCLUDE tokens that are pure HTML structure (so the
 # cleaner stripping "<div>"/"<strong>"/"<script async>" does NOT register as
 # content loss), while NOT excluding ordinary English words that merely COLLIDE
@@ -544,7 +544,7 @@ def substantive_tokens(text: str) -> Set[str]:
     a word just because it collides with an HTML TAG NAME ("data", "time", "code",
     "address", ...): those are load-bearing POLICY words, and excluding them would
     mask real content loss. The same definition is used by the cleaner's retention
-    self-check, the offline eval, and the adversarial recompute — so before/after
+    self-check, the offline eval, and the adversarial recompute - so before/after
     recall measures LOSS OF POLICY CONTENT, not loss of markup.
     """
     out: Set[str] = set()
@@ -607,14 +607,14 @@ def strip_emphasis_markers(text: str) -> str:
 
     The P2-5 / F72 final de-noise step. Two-layer pass:
 
-    LAYER 1 — MATCHED-PAIR STRIP (iterated to fixed point): removes balanced **/__/*/_
+    LAYER 1 - MATCHED-PAIR STRIP (iterated to fixed point): removes balanced **/__/*/_
     emphasis spans. Asterisk-bold uses three sub-passes per iteration:
       a) Standard:           non-word-opened '**content**' (handles typical bold markers
          and glued residue like '**Cookies**and')
       b) Space-before-close: non-word-opened '**content **' where the author left a
          trailing space before the closing '**'; fixes '**Label **continuation' and
          '**Rights. **Next' section-header styles
-      c) Word-glued:         'word**CONTENT**nonalnum' — opening '**' immediately
+      c) Word-glued:         'word**CONTENT**nonalnum' - opening '**' immediately
          preceded by an alnum (exposed when an adjacent pair was stripped earlier)
     Underscore-bold uses only the standard pass (FP risk too high for variants: the
     code '__init__' / '__main__' guard applies only to the standard-pair inner, which
@@ -623,17 +623,17 @@ def strip_emphasis_markers(text: str) -> str:
     'my_var'/'snake_case', domain 'a_b_c.com' all survive. Fixed-point iteration
     handles nesting and cascades.
 
-    LAYER 2 — ORPHAN / CJK-ADJACENT STRIP: after the pair pass, any lone '**' or '__'
+    LAYER 2 - ORPHAN / CJK-ADJACENT STRIP: after the pair pass, any lone '**' or '__'
     that is NOT flanked by ASCII alnums on BOTH sides is stripped (_MD_ORPHAN_*_RX).
     This clears CJK-adjacent residue ('**/或服务' -> '/或服务', '处理**）' -> '处理）')
     and any cross-sentence orphan left by a DOTALL cascade. The math guard is: keep
     '**' only when BOTH the immediately preceding AND following chars are ASCII
-    [a-zA-Z0-9] (so '2**3', 'x**2', 'a**b' survive; '(mean)**2' is stripped — the
-    paren is not ASCII alnum — which is acceptable since the real math guard in the
+    [a-zA-Z0-9] (so '2**3', 'x**2', 'a**b' survive; '(mean)**2' is stripped - the
+    paren is not ASCII alnum - which is acceptable since the real math guard in the
     pair strip already covers normal exponent prose).
 
-    P2-5 ITER-2 COMPLETION — the residue taxonomy (supervisor's three classes):
-      * CLASS A (UNAMBIGUOUS — stripped to ZERO): multi-word bold spans that are
+    P2-5 ITER-2 COMPLETION - the residue taxonomy (supervisor's three classes):
+      * CLASS A (UNAMBIGUOUS - stripped to ZERO): multi-word bold spans that are
         word-glued ('our__legitimate interest__', 'it**is able to assist**you'),
         chained into a table-of-contents run ('INFORMATION____TRACKING ... SHARE__'),
         single-token UPPERCASE/URL/email pairs ('AGREEMENT__DEFINITIONS__',
@@ -642,17 +642,17 @@ def strip_emphasis_markers(text: str) -> str:
         '関連して:__\\n'). The dunder-boundary is NEVER crossed: every underscore rule
         either requires an UPPERCASE letter / a dot-or-@ (a dunder is all-lowercase,
         no dot) or a no-leading-space alnum-start inner with no '_' / paren inside.
-      * CLASS B (CODE-AMBIGUOUS — DOCUMENTED ACCEPTED RESIDUAL, kept verbatim): a
+      * CLASS B (CODE-AMBIGUOUS - DOCUMENTED ACCEPTED RESIDUAL, kept verbatim): a
         matched '__lowercaseident__' pair / fragment in prose ('access __here__.',
         'applicable __only__', 'Services__not__have', 'here__,', 'Opt-outs__.'). These
         are BYTE-SHAPE-IDENTICAL to a Python dunder mentioned in prose ('from __main__',
-        '__slots__, __dict__', 'init__.method', 'slots__,') — there is NO generic local
+        '__slots__, __dict__', 'init__.method', 'slots__,') - there is NO generic local
         lexical signal that separates them, so a code-context strip would mangle the
         fixture 'obj.__init__() from __main__'. The amended gate is therefore ZERO
         UNAMBIGUOUS residue; Class B is kept and QUANTIFIED by the eval
         (total_documented_residue_markers_after), never a silent miss.
-      * CLASS C (real identifiers — correctly KEPT): cookie names ('__cfduid',
-        '__cf_bm', '__Secure-1PSID') — a lone '__' prefix with no closing pair.
+      * CLASS C (real identifiers - correctly KEPT): cookie names ('__cfduid',
+        '__cf_bm', '__Secure-1PSID') - a lone '__' prefix with no closing pair.
     """
     # Layer 1: matched-pair strip (fixed point).
     # Three sub-passes per iteration:
@@ -704,7 +704,7 @@ def _strip_markdown_inline(line: str) -> str:
     """Strip markdown links + emphasis delimiters, keeping the inner text (F83/F72).
 
     Links first (so "[**x**](u)" reduces cleanly), then the matched-pair emphasis
-    strip (``strip_emphasis_markers`` — the P2-5 guarded step). Both are idempotent.
+    strip (``strip_emphasis_markers`` - the P2-5 guarded step). Both are idempotent.
     """
     line = _MD_LINK_RX.sub(r"\1", line)
     return strip_emphasis_markers(line)
@@ -724,7 +724,7 @@ def _emit_cell_bullets(cell: str, indent_level: int) -> List[str]:
     """Render a table cell as bullet line(s), splitting intra-cell ●/• lists (F29).
 
     A leading bullet glyph (e.g. ``● Our Legitimate Business Interests``) is
-    consumed by the split too, so the canonical "•" replaces it — no raw ● leaks
+    consumed by the split too, so the canonical "•" replaces it - no raw ● leaks
     through, even for a single-item cell.
     """
     cell = cell.strip()
@@ -780,7 +780,7 @@ def _normalize_table_block(rows: List[str]) -> Tuple[List[str], int]:
 
 
 def _collapse_ws(line: str) -> str:
-    """Collapse ALL internal whitespace (incl. newlines) AND strip — INLINE TEXT only.
+    """Collapse ALL internal whitespace (incl. newlines) AND strip - INLINE TEXT only.
 
     Use this on element text/tails/cell content where leading indent has no meaning
     and where source newlines are INSIGNIFICANT inline whitespace (HTML collapses
@@ -820,9 +820,9 @@ def _collapse_line(line: str) -> str:
     must NOT flatten the nesting. So:
       * a BULLET line keeps its leading indentation, quantised to whole INDENT units
         (so "   • x" / "    • x" both normalise to the same canonical "  • x"/"    • x"
-        — a FIXED POINT regardless of stray spaces);
+        - a FIXED POINT regardless of stray spaces);
       * every OTHER line is fully stripped (no incidental leading whitespace, so a
-        re-clean of a non-bullet line is also a fixed point — this closes the
+        re-clean of a non-bullet line is also a fixed point - this closes the
         southwest "line-1 leading-space" diff).
     """
     collapsed = _WS_RUN_RX.sub(" ", line)
@@ -837,7 +837,7 @@ def _collapse_line(line: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# clean_dirty_text — the v1-contaminated-text entry point.
+# clean_dirty_text - the v1-contaminated-text entry point.
 # --------------------------------------------------------------------------- #
 
 def clean_dirty_text(
@@ -858,7 +858,7 @@ def clean_dirty_text(
       5. flag F68 dropped-list lead-ins (colon-terminated line followed by blank);
       6. collapse >2 blank lines; recompute html_tag_fraction_after; metrics.
 
-    ``llm_assist`` is an OPTIONAL hook (default None) — if provided, it is called on
+    ``llm_assist`` is an OPTIONAL hook (default None) - if provided, it is called on
     the deterministic output and its return REPLACES the text ONLY IF it does not
     reduce substantive-token retention below ``RETENTION_FLOOR`` (so the LLM can
     never silently delete policy content). The deterministic pass alone meets all
@@ -867,12 +867,12 @@ def clean_dirty_text(
     text = text or ""
     frac_before = html_tag_fraction(text)
 
-    # huge inputs: stream line-by-line (F57 survival — O(line) memory).
+    # huge inputs: stream line-by-line (F57 survival - O(line) memory).
     streaming = len(text) > HUGE_CHARS
 
-    # UNESCAPE FIRST, THEN STRIP — order matters for IDEMPOTENCE. If we stripped
+    # UNESCAPE FIRST, THEN STRIP - order matters for IDEMPOTENCE. If we stripped
     # first, an escaped "&lt;main&gt;" would survive the strip, then unescape would
-    # turn it into a literal "<main>" that a SECOND pass would strip — non-idempotent.
+    # turn it into a literal "<main>" that a SECOND pass would strip - non-idempotent.
     # Unescaping first means any tag-shaped text (escaped or not) is resolved and
     # stripped in the SAME pass, so clean(clean(x)) == clean(x).
     body = _html.unescape(text)
@@ -912,7 +912,7 @@ def clean_dirty_text(
         line = _strip_markdown_inline(raw)
         # INLINE GLYPH-RUN SPLIT (F29/F68): a prose line that glues a glyph-bullet
         # data-category list ("We collect: ● A ● B ● C") is split into a lead-in +
-        # "• item" lines — the inline form of the in-cell ● split the table path does.
+        # "• item" lines - the inline form of the in-cell ● split the table path does.
         # Done on the markdown-stripped line so emphasis residue is already gone.
         run = _split_inline_bullet_run(line)
         if run is not None:
@@ -979,7 +979,7 @@ def _is_table_line(line: str) -> bool:
     bounded rows. The old "(>=2 interior pipes)" fallback wrongly table-ised
     extract_and_clean output such as Google's TOC line
         "Effective May 26, 2026 | Archived versions | Download PDF"
-    (interior pipes, NOT pipe-bounded) on a re-clean — a cross-entry-point
+    (interior pipes, NOT pipe-bounded) on a re-clean - a cross-entry-point
     non-idempotence source (Defect 2). Such prose stays prose now.
     """
     s = line.strip()
@@ -994,7 +994,7 @@ def _normalize_bullet(line: str) -> str:
     """Normalise a leading GLYPH bullet to the canonical "•" (preserving indent).
 
     Numbered/lettered markers ("1.", "a)") are left intact so both entry points agree
-    on them (idempotence — Defect 2). Only glyph bullets (●○▪►-* …) are rewritten.
+    on them (idempotence - Defect 2). Only glyph bullets (●○▪►-* …) are rewritten.
     """
     m = _BULLET_GLYPH_LEAD_RX.match(line)
     if not m:
@@ -1064,7 +1064,7 @@ def _count_bullets(text: str) -> int:
 
 
 # --------------------------------------------------------------------------- #
-# extract_and_clean — the v2 live-DOM entry point (lxml walker).
+# extract_and_clean - the v2 live-DOM entry point (lxml walker).
 # --------------------------------------------------------------------------- #
 
 # Elements whose entire subtree is chrome/navigation/boilerplate -> dropped.
@@ -1083,7 +1083,7 @@ _NAV_HINT_RX = re.compile(
 _HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 _BLOCK_TAGS = {"p", "div", "section", "article", "main", "blockquote", "pre",
                "dd", "dt", "figcaption", "details", "summary", "address"}
-# INLINE tags — a SMALL closed whitelist. Anything NOT in this set (and not a void/
+# INLINE tags - a SMALL closed whitelist. Anything NOT in this set (and not a void/
 # media leaf that flows like text) is treated as BLOCK-LEVEL: it is walked as a
 # separate child rather than flattened into its parent's inline text. This inverts
 # the old "block whitelist" so CUSTOM / unknown container tags (Google wraps its
@@ -1111,7 +1111,7 @@ def extract_and_clean(
         and elements whose class/id reads as nav/menu/footer/cookie chrome (each
         drop counted in ``removed_nav_blocks``);
       * <li> -> "• item", nesting preserved with indentation (the bullets
-        trafilatura would DELETE — F68 — are PRESERVED here);
+        trafilatura would DELETE - F68 - are PRESERVED here);
       * <table> -> readable label:value rows (the ONE chosen form), intra-cell
         ●/• lists split into bullets (F29);
       * headings (h1..h6) kept as their own plain lines;
@@ -1225,7 +1225,7 @@ def _substantive_mass(el) -> int:
 
 
 def _main_root(doc):
-    """Pick the main-content subtree — but only if it actually HOLDS the content.
+    """Pick the main-content subtree - but only if it actually HOLDS the content.
 
     Defect 1 (att.net / creditkarma->intuit): a page may wrap a tiny nav shell in
     ``<main id="mainContent">`` while the real policy body (its <li> items, its table
@@ -1253,7 +1253,7 @@ def _main_root(doc):
         # body_mass == 0 (degenerate) -> accept any non-empty root.
         if body_mass <= 0 or (best_mass / body_mass) >= MAIN_ROOT_MIN_FRACTION:
             return best
-    # Reject: <main>/<article> under-covers the body (sibling-section layout) — walk
+    # Reject: <main>/<article> under-covers the body (sibling-section layout) - walk
     # the whole body; the walker strips chrome node-by-node.
     return body
 
@@ -1275,7 +1275,7 @@ def _count_excluded_chrome(doc, root) -> int:
     for child in body:
         if not isinstance(getattr(child, "tag", None), str):
             continue
-        # skip the branch that contains (or is) the root — that is walked
+        # skip the branch that contains (or is) the root - that is walked
         if child is root:
             continue
         descendants = set(child.iter())
@@ -1298,7 +1298,7 @@ def _is_chrome(el) -> bool:
     9-row table lives in <div id="privacy-choices" aria-hidden="true"> when the
     section is collapsed) must NOT be dropped just for being aria-hidden. So
     aria-hidden is chrome ONLY when the subtree carries little text (a decorative or
-    duplicate-of-visible node — which also helps Defect 4 tooltip dedup); an
+    duplicate-of-visible node - which also helps Defect 4 tooltip dedup); an
     aria-hidden subtree with substantial text is treated as content.
     """
     tag = (el.tag if isinstance(el.tag, str) else "").lower()
@@ -1350,7 +1350,7 @@ def _walk(el, state: _WalkState, depth: int) -> None:
         # Emit this block's OWN inline text (its text + INLINE children, flowed),
         # then recurse ONLY into BLOCK-LEVEL children (lists/tables/headings/nested
         # blocks). We must NOT re-walk inline children here: _own_inline_text already
-        # captured their text, and the generic branch below would emit it AGAIN —
+        # captured their text, and the generic branch below would emit it AGAIN -
         # that was the source of "Privacy Center\nPrivacy Center" adjacent
         # duplication on att.net / google / intuit (Defect 4: walker double-emission).
         own = _collapse_ws(_own_inline_text(el))
@@ -1401,7 +1401,7 @@ def _is_block_child(child) -> bool:
         return True
     # An "inline" tag that WRAPS block-level content (malformed HTML such as
     # playtika's <em><div><table>…) must still be WALKED, not flattened into its
-    # parent's inline text — else its tables/lists are lost (Defect 1 playtika:
+    # parent's inline text - else its tables/lists are lost (Defect 1 playtika:
     # 56/64 tables were hidden inside <em> wrappers). Treat it as a block child when
     # it contains any block-level descendant.
     return _contains_block_content(child)
@@ -1513,7 +1513,7 @@ def _finalize_lines(lines: List[str]) -> List[str]:
     would produce on the same line: bullet lines keep their (quantised) indent, every
     OTHER line carries NO incidental leading whitespace. This is what makes
     ``clean_dirty_text(extract_and_clean(html)) == extract_and_clean(html)`` (the
-    cross-entry-point idempotence gate — Defect 2: the southwest leading-space diff
+    cross-entry-point idempotence gate - Defect 2: the southwest leading-space diff
     came from the old ``rstrip()`` that preserved a leading space here while a
     re-clean stripped it).
     """

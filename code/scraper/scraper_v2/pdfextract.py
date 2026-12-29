@@ -1,10 +1,10 @@
 """
-scraper_v2.pdfextract — PDF detection + text extraction (P0-6).
+scraper_v2.pdfextract - PDF detection + text extraction (P0-6).
 
-WHY this exists (the v1 defect this closes — F12 / F-PDF)
+WHY this exists (the v1 defect this closes - F12 / F-PDF)
 --------------------------------------------------------
 v1 had NO PDF handling ANYWHERE. Its fetcher rejected any non-HTML response, so
-0/4535 captured policies were PDFs — systematically excluding banks, insurers,
+0/4535 captured policies were PDFs - systematically excluding banks, insurers,
 universities, government and EU SMEs that publish their privacy policy as a PDF,
 and biasing the dataset away from regulated sectors. This module makes the v2
 pipeline ABLE to capture+extract a PDF policy when it encounters one, on BOTH the
@@ -13,13 +13,13 @@ module owns detection + extraction).
 
 WHAT this module does (and does NOT do)
 ---------------------------------------
-  * detect_pdf(response) / detect_pdf_bytes(body, content_type) — is this a PDF?
+  * detect_pdf(response) / detect_pdf_bytes(body, content_type) - is this a PDF?
     Magic bytes (``%PDF-``) WIN over a mislabeled content-type, both directions:
       - a URL/header that says HTML but whose body starts ``%PDF-`` -> PDF (extract);
       - a ``.pdf`` URL whose body is actually HTML (no ``%PDF-`` magic) -> NOT a PDF
         (route to the normal HTML path). content_type is only a HINT; the bytes rule.
-  * extract(pdf_bytes, url) -> PdfExtractResult — pull text out with the chosen
-    library (pdfminer.six — see the bake-off in evidence/P0-6/libbake), route it
+  * extract(pdf_bytes, url) -> PdfExtractResult - pull text out with the chosen
+    library (pdfminer.six - see the bake-off in evidence/P0-6/libbake), route it
     through the P0-3 cleaning conventions (bullet glyphs -> "•", readable lines),
     and report structure (headings_found, bullets_found, table_like_lines) plus the
     honesty flags the gate names: needs_ocr (scanned / image-only), is_encrypted,
@@ -41,19 +41,19 @@ PDF pdfminer chokes on but pypdf can read still yields text). Both are PINNED
 manifest for the recorded pins.
 
 CLEANING: extracted text is run through ``textclean.clean_dirty_text`` (the
-already-extracted-text entry point — we have no DOM for a PDF). That gives the same
+already-extracted-text entry point - we have no DOM for a PDF). That gives the same
 bullet-glyph normalization (●/▪/- -> "•") and readable structure the HTML path
 produces, so doc_verdict (P0-4) and downstream consumers see ONE consistent text
 convention regardless of source format.
 
-needs_ocr HEURISTIC (documented floor — criterion 1)
+needs_ocr HEURISTIC (documented floor - criterion 1)
 ----------------------------------------------------
 A born-digital text PDF yields hundreds-to-thousands of alphanumeric chars per
 page. A scanned/image-only PDF yields ~0 (the page is one big image; the text
 layer is empty). So: ``needs_ocr = (n_pages > 0) AND (alnum_chars / n_pages <
 OCR_CHARS_PER_PAGE_FLOOR)``. The floor is OCR_CHARS_PER_PAGE_FLOOR = 12: a genuine
 policy page has >> 12 alnum chars; an image-only page has 0 (or a stray page-number
-/ header). This is deliberately conservative — a near-empty cover page in an
+/ header). This is deliberately conservative - a near-empty cover page in an
 otherwise-rich PDF does not trip it because the metric is averaged over ALL pages.
 Whenever needs_ocr fires we KEEP whatever sparse text we got (it may be a partial
 text layer) but we never present an empty/garbage extraction as a real policy.
@@ -79,7 +79,7 @@ except ImportError:  # pragma: no cover - in-tree fallback
 
 
 # --------------------------------------------------------------------------- #
-# Tunables — named so the verifier reads them, not magic numbers in the body.
+# Tunables - named so the verifier reads them, not magic numbers in the body.
 # --------------------------------------------------------------------------- #
 
 PDF_MAGIC = b"%PDF-"                 # the PDF file signature (first 5 bytes)
@@ -96,27 +96,27 @@ PDF_FAIL_EXTRACT = "pdf_extract_error" # parsed but extraction raised in both li
 
 
 # --------------------------------------------------------------------------- #
-# The result contract (criterion 1 — exact field list).
+# The result contract (criterion 1 - exact field list).
 # --------------------------------------------------------------------------- #
 
 class PdfExtractResult(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """Everything PDF extraction produced + the honesty flags the gate names.
 
-    * ``text``              — cleaned extracted text (P0-3 conventions). EMPTY for a
+    * ``text``              - cleaned extracted text (P0-3 conventions). EMPTY for a
                               scanned/encrypted/corrupt PDF (never garbage).
-    * ``n_pages``           — page count (0 if unparseable).
-    * ``extractor``         — which library produced the text (pdfminer.six | pypdf |
+    * ``n_pages``           - page count (0 if unparseable).
+    * ``extractor``         - which library produced the text (pdfminer.six | pypdf |
                               none).
-    * ``needs_ocr``         — True when the PDF has pages but ~no extractable text
+    * ``needs_ocr``         - True when the PDF has pages but ~no extractable text
                               (scanned/image-only). OCR itself is out of scope.
-    * ``is_encrypted``      — True when the PDF is password-protected / encrypted.
-    * ``headings_found``    — count of heading-like lines in the cleaned text.
-    * ``bullets_found``     — count of bullet list items in the cleaned text.
-    * ``table_like_lines``  — count of multi-column (table-shaped) lines.
-    * ``raw_chars``         — chars in the RAW (pre-clean) extraction (for the floor).
-    * ``alnum_chars``       — alphanumeric chars in the raw extraction (OCR floor).
-    * ``warnings``          — human-readable issues (per-page errors, fallbacks, …).
-    * ``failure_class``     — set ONLY on graceful failure (encrypted/corrupt/empty/
+    * ``is_encrypted``      - True when the PDF is password-protected / encrypted.
+    * ``headings_found``    - count of heading-like lines in the cleaned text.
+    * ``bullets_found``     - count of bullet list items in the cleaned text.
+    * ``table_like_lines``  - count of multi-column (table-shaped) lines.
+    * ``raw_chars``         - chars in the RAW (pre-clean) extraction (for the floor).
+    * ``alnum_chars``       - alphanumeric chars in the raw extraction (OCR floor).
+    * ``warnings``          - human-readable issues (per-page errors, fallbacks, …).
+    * ``failure_class``     - set ONLY on graceful failure (encrypted/corrupt/empty/
                               extract_error); None on success.
     """
     text: str = ""
@@ -134,7 +134,7 @@ class PdfExtractResult(msgspec.Struct, forbid_unknown_fields=True, kw_only=True)
 
 
 # --------------------------------------------------------------------------- #
-# Detection — magic bytes WIN over content-type (both directions).
+# Detection - magic bytes WIN over content-type (both directions).
 # --------------------------------------------------------------------------- #
 
 def _looks_like_html(body: bytes) -> bool:
@@ -166,7 +166,7 @@ def detect_pdf_bytes(body: Optional[bytes], content_type: Optional[str] = None) 
     or stray whitespace), so when the first 5 bytes miss we scan the first 1KB for
     the signature before giving up. A polyglot HTML/PDF whose HTML comes first but
     which contains ``%PDF-`` within the first 1KB is treated as a PDF (the bytes are
-    a valid PDF); if the %PDF is buried past 1KB it routes to HTML — documented bound.
+    a valid PDF); if the %PDF is buried past 1KB it routes to HTML - documented bound.
     """
     if not body:
         return False
@@ -207,7 +207,7 @@ def _response_content_type(response) -> str:
 
 
 def detect_pdf(response) -> bool:
-    """Is this Scrapling/requests-like response a PDF? (magic wins — criterion 1)."""
+    """Is this Scrapling/requests-like response a PDF? (magic wins - criterion 1)."""
     return detect_pdf_bytes(_response_bytes(response), _response_content_type(response))
 
 
@@ -244,7 +244,7 @@ def _table_like_count(text: str) -> int:
 
 
 # --------------------------------------------------------------------------- #
-# Extraction — pdfminer.six primary, pypdf fallback, both PINNED.
+# Extraction - pdfminer.six primary, pypdf fallback, both PINNED.
 # --------------------------------------------------------------------------- #
 
 def _is_encrypted_pdf(pdf_bytes: bytes) -> bool:
@@ -326,7 +326,7 @@ def extract(pdf_bytes: bytes, url: Optional[str] = None) -> PdfExtractResult:
         # caller handed us non-PDF bytes (mislabeled). Fail gracefully; the pipeline
         # should not route this here, but we never crash if it does.
         return PdfExtractResult(failure_class=PDF_FAIL_EMPTY,
-                                warnings=["no %PDF magic — not a PDF"])
+                                warnings=["no %PDF magic - not a PDF"])
 
     # ---- (2) encryption detection (graceful) ------------------------------ #
     encrypted = _is_encrypted_pdf(pdf_bytes)
@@ -372,11 +372,11 @@ def extract(pdf_bytes: bytes, url: Optional[str] = None) -> PdfExtractResult:
         needs_ocr = True
         warnings.append(
             f"needs_ocr: {alnum} alnum chars over {n_pages} pages "
-            f"(< {OCR_CHARS_PER_PAGE_FLOOR}/page floor) — scanned/image-only PDF")
+            f"(< {OCR_CHARS_PER_PAGE_FLOOR}/page floor) - scanned/image-only PDF")
     elif n_pages == 0 and alnum < OCR_CHARS_PER_PAGE_FLOOR:
         # unknown page count AND almost no text -> treat as needing OCR, not garbage.
         needs_ocr = True
-        warnings.append("needs_ocr: no pages resolved and ~no text — image-only?")
+        warnings.append("needs_ocr: no pages resolved and ~no text - image-only?")
 
     # ---- (5) clean through P0-3 conventions (no DOM -> clean_dirty_text) --- #
     # A scanned PDF's sparse text is kept but flagged; we do NOT fabricate content.

@@ -1,5 +1,5 @@
 """
-scraper_v2.recipient — recipient_class tagging for observed TP hosts (P1-2 / F48).
+scraper_v2.recipient - recipient_class tagging for observed TP hosts (P1-2 / F48).
 
 WHY THIS EXISTS
 ---------------
@@ -13,21 +13,21 @@ sharing user data with a recipient the way ``doubleclick.net`` or
 WHAT THIS DOES (criterion 4)
 ----------------------------
 Every observed TP host (the union across all phases + interior pages + static) gets
-exactly ONE ``recipient_class`` from GENERIC signals — METADATA only, nothing is
+exactly ONE ``recipient_class`` from GENERIC signals - METADATA only, nothing is
 dropped from the observation:
 
-  * ``infrastructure`` — a pure CDN / static-asset / object-store host with NO
-    tracking category (reuses vendormap.looks_infrastructure — the SAME P0-1 generic
+  * ``infrastructure`` - a pure CDN / static-asset / object-store host with NO
+    tracking category (reuses vendormap.looks_infrastructure - the SAME P0-1 generic
     infra-host-shape + category detector, not a duplicated list).
-  * ``cmp``            — a consent-management-platform host (the P0-2 CMP markers,
+  * ``cmp``            - a consent-management-platform host (the P0-2 CMP markers,
     detected by a GENERIC host-shape regex over the known CMP product families'
     SERVICE host words, never a domain allowlist).
-  * ``data_recipient`` — a host with a tracking category (advertising / analytics /
+  * ``data_recipient`` - a host with a tracking category (advertising / analytics /
     social / tag-manager / audience-measurement / session-replay / data-broker) OR a
     host that SET A THIRD-PARTY COOKIE (cookie-setting is itself a recipient act).
-  * ``dual``           — both infrastructure-shape AND a recipient signal fire (an ad
+  * ``dual``           - both infrastructure-shape AND a recipient signal fire (an ad
     CDN like 2mdn: CDN-shaped but advertising-categorised; a CMP that also profiles).
-  * ``unknown``        — no decisive generic signal either way (an opaque TP host with
+  * ``unknown``        - no decisive generic signal either way (an opaque TP host with
     no category, no cookie, no infra/CMP shape). HONEST absence, not a guess.
 
 THE GENERALIZATION RULE (binding)
@@ -38,7 +38,7 @@ All signals are GENERIC:
     request-type signals + the cookie-setting act.
   * cmp = a host-SHAPE regex over CMP SERVICE words (onetrust/cookiebot/didomi/
     usercentrics/quantcast/trustarc/cookieyes/cookielaw/...), matched as a delimited
-    host LABEL — exactly the consent vendors P0-2 detects by their JS, here by their
+    host LABEL - exactly the consent vendors P0-2 detects by their JS, here by their
     asset host shape. This is a structural marker set (the CMP product vocabulary), not
     a per-site allowlist; any host serving one of these CMP products is recognised.
 
@@ -63,7 +63,7 @@ except ImportError:  # pragma: no cover
 # CMP SERVICE host words: the consent-management-platform product families P0-2 detects
 # by their in-page JS, recognised HERE by the host LABEL their assets/SDK are served on.
 # These are CMP PRODUCT names (a structural marker class), matched as delimited host
-# labels — NOT a per-site allowlist. A host whose registrable/sub label IS one of these
+# labels - NOT a per-site allowlist. A host whose registrable/sub label IS one of these
 # CMP products is a consent-management host (it serves the banner, it is not a data
 # recipient in the ad/analytics sense, though a few CMPs also profile -> dual).
 _CMP_WORDS = (
@@ -126,7 +126,7 @@ def classify_recipient(
     is_cmp = _is_cmp_host(tp_host)
 
     # recipient signal: a TRACKING category, OR the host set a third-party cookie
-    # (a cookie-setting third party is participating in a data practice — recipient act).
+    # (a cookie-setting third party is participating in a data practice - recipient act).
     cat_lower = {c.strip().lower() for c in cats}
     tracking_cats = sorted(cat_lower & vendormap._TRACKING_CATEGORIES)
     has_tracking = bool(tracking_cats)

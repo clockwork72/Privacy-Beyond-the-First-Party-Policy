@@ -1,5 +1,5 @@
 """
-scraper_v2.jurisdiction — CONTENT + STRUCTURE jurisdiction-scope detection (P0-7).
+scraper_v2.jurisdiction - CONTENT + STRUCTURE jurisdiction-scope detection (P0-7).
 
 WHY this exists (F25-F28)
 -------------------------
@@ -16,7 +16,7 @@ WHAT detect_jurisdiction DOES (criterion 1)
 Given a document's cleaned text, its URL, the HTTP headers seen, and a language
 hint, it returns a ``JurisdictionScope``:
 
-  scopes      a LIST of the regulatory regimes the document addresses — any of
+  scopes      a LIST of the regulatory regimes the document addresses - any of
               {eu, uk, us, us-ca, us-va, us-co, us-ct, us-ut, ... other states,
                br, ca, ch, global, unknown}. A document is COMMONLY multi-scope:
               a global corporate policy with a California addendum and an EU/GDPR
@@ -25,16 +25,16 @@ hint, it returns a ``JurisdictionScope``:
   primary     the single most load-bearing scope (highest-weighted signal), for a
               quick one-line summary. Never used to discard the other scopes.
   confidence  0..1, margin-based: how strongly the evidence supports the scope set.
-  signals     ordered, human-readable evidence for the adversarial recompute — every
+  signals     ordered, human-readable evidence for the adversarial recompute - every
               fired marker with WHERE it came from (content vs URL vs header).
 
-THE GENERALIZATION RULE (binding — the mandate, learned the hard way in P0-1)
+THE GENERALIZATION RULE (binding - the mandate, learned the hard way in P0-1)
 ----------------------------------------------------------------------------
 Detection keys ONLY on document CONTENT + URL/host STRUCTURE, NEVER on site
 identity. There is NO map of "site X -> jurisdiction Y" anywhere. The only literals
 here are (a) the public-suffix multi-label set (shared convention), (b) ccTLD ->
 region (a GENERAL property of the TLD, not of any site), (c) statute/regulation
-NAME patterns (GDPR, CCPA, LGPD, ... — content markers that any document of that
+NAME patterns (GDPR, CCPA, LGPD, ... - content markers that any document of that
 regime carries), and (d) US-state names tied to a privacy-act context. A source
 grep for any manifest/site domain finds ZERO site-keyed branches.
 
@@ -67,7 +67,7 @@ MULTI-SCOPE IS THE COMMON CASE. The detector ACCUMULATES every region whose
 markers fire; it does not pick one and drop the rest.
 
 No new dependencies: stdlib ``re`` + ``msgspec`` only (parity with docvalidate.py /
-vendormap.py). No import of schema.py — JurisdictionScope is consumed by schema via
+vendormap.py). No import of schema.py - JurisdictionScope is consumed by schema via
 the same decoupled pattern as DocVerdict / VendorMapping (no import cycle).
 """
 from __future__ import annotations
@@ -100,7 +100,7 @@ US_STATE_SCOPES = {
     "fl": "us-fl",
 }
 
-# All US-scoped values (the generic us + every state) — used by the mismatch logic.
+# All US-scoped values (the generic us + every state) - used by the mismatch logic.
 US_FAMILY = frozenset({SCOPE_US, SCOPE_US_CA} | set(US_STATE_SCOPES.values()))
 # EU family: the EU bloc + Switzerland share the GDPR/adequacy framing closely
 # enough that they are NOT disjoint for the conservative mismatch test (criterion 4).
@@ -115,15 +115,15 @@ ALL_SCOPES = (
 class JurisdictionScope(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """The jurisdiction decision for ONE document (criterion 1 output shape).
 
-      * ``scopes``      — the LIST of regulatory regimes the document addresses
+      * ``scopes``      - the LIST of regulatory regimes the document addresses
                           (multi-scope is the common case; never a forced single tag).
-      * ``primary``     — the single most load-bearing scope (highest evidence weight).
-      * ``confidence``  — 0..1, margin-based.
-      * ``signals``     — ordered, human-readable evidence for the adversarial recompute.
-      * ``content_scopes`` / ``url_scopes`` — the scopes that came from CONTENT vs from
+      * ``primary``     - the single most load-bearing scope (highest evidence weight).
+      * ``confidence``  - 0..1, margin-based.
+      * ``signals``     - ordered, human-readable evidence for the adversarial recompute.
+      * ``content_scopes`` / ``url_scopes`` - the scopes that came from CONTENT vs from
                           URL/host STRUCTURE (so an auditor can see which signal carried
-                          the decision — content is the trusted one, URL corroborates).
-      * ``language_hint`` — best-effort language; corroborates, never decides alone.
+                          the decision - content is the trusted one, URL corroborates).
+      * ``language_hint`` - best-effort language; corroborates, never decides alone.
     """
     scopes: List[str] = msgspec.field(default_factory=list)
     primary: str = SCOPE_UNKNOWN
@@ -184,7 +184,7 @@ def _tld(host: str) -> str:
 
 # --------------------------------------------------------------------------- #
 # CONTENT markers. Each regime is a set of regexes; the regime fires if ANY match.
-# These are statute / authority NAMES and regime-specific phrasing — properties of
+# These are statute / authority NAMES and regime-specific phrasing - properties of
 # any document under that regime, never a site identity. Multilingual where the
 # regime is non-English.
 # --------------------------------------------------------------------------- #
@@ -194,7 +194,7 @@ def _rx(*alts: str) -> re.Pattern:
 
 
 # --- EU / GDPR ------------------------------------------------------------- #
-# STRONG: a NAMED GDPR statute/regulation — decisive on its own (eu).
+# STRONG: a NAMED GDPR statute/regulation - decisive on its own (eu).
 EU_GDPR_STRONG = _rx(
     r"\bgeneral data protection regulation\b",
     r"\bgdpr\b",
@@ -208,11 +208,11 @@ EU_GDPR_STRONG = _rx(
 )
 # SOFT: GDPR-specific machinery vocabulary. A LONE soft marker is not enough to call
 # a doc eu (a US policy may mention "data protection officer" once); we require >=2
-# soft markers (or any strong/authority marker) to add the eu scope — mirrors the
+# soft markers (or any strong/authority marker) to add the eu scope - mirrors the
 # independent gold-labeling rule so the gate measures agreement, not co-tuning.
 # SOFT markers as NAMED, DISTINCT concept groups: each group is ONE soft signal no
-# matter how many of its synonyms appear (so "EEA" + "European Economic Area" — the
-# same concept — count ONCE, not twice). This prevents a US doc that mentions the EEA
+# matter how many of its synonyms appear (so "EEA" + "European Economic Area" - the
+# same concept - count ONCE, not twice). This prevents a US doc that mentions the EEA
 # in passing from accruing a spurious 2-soft EU score. Aligned with the independent
 # gold EU_SOFT concepts so the gate measures agreement, not co-tuning.
 EU_SOFT_GROUPS = {
@@ -237,7 +237,7 @@ EU_AUTHORITY = _rx(
 # --- UK (UK-GDPR / DPA 2018 / ICO) ----------------------------------------- #
 UK_MARK = _rx(
     r"\buk gdpr\b", r"\buk[- ]gdpr\b", r"\bdata protection act 2018\b", r"\bdpa 2018\b",
-    r"\binformation commissioner'?s?\b",   # "Information Commissioner('s Office)" — bare ok
+    r"\binformation commissioner'?s?\b",   # "Information Commissioner('s Office)" - bare ok
     r"\bthe ico\b", r"\bico\b(?![a-z])",
     r"\bunited kingdom (general data protection|data protection)\b",
     r"\bprivacy and electronic communications regulations\b", r"\bpecr\b",
@@ -245,7 +245,7 @@ UK_MARK = _rx(
 
 # --- US California (CCPA / CPRA) ------------------------------------------- #
 # NOTE the "Do Not Sell" marker: it must be the CCPA consumer-RIGHT / opt-out title
-# ("Do Not Sell or Share My Personal Information" — the link text, almost always
+# ("Do Not Sell or Share My Personal Information" - the link text, almost always
 # Title-Cased "My Personal Information"), NOT a generic negative statement like "we do
 # not sell your personal data to third parties" (which appears in EU/global policies
 # with no CCPA framing). We require the "My Personal Information" form OR an explicit
@@ -265,7 +265,7 @@ US_CA_MARK = _rx(
 
 # --- generic US framing (no specific state act) ---------------------------- #
 # NOTE on "u.s.": the trailing "." is not a word char, so a closing \b after it does
-# not exist before a space — we anchor on a preceding boundary + the literal "u.s."
+# not exist before a space - we anchor on a preceding boundary + the literal "u.s."
 # (matches the gold substring), not a trailing \b.
 US_GENERIC = _rx(
     r"\bunited states\b", r"(?<![a-z])u\.s\.", r"\bunited states of america\b",
@@ -302,7 +302,7 @@ BR_MARK = _rx(
     r"\btitular dos dados\b",
 )
 # --- Canada (PIPEDA) ------------------------------------------------------- #
-# Keyed on a NAMED Canadian statute/authority — bare "Quebec" (a province name) is
+# Keyed on a NAMED Canadian statute/authority - bare "Quebec" (a province name) is
 # NOT a scope signal (it shows up in address blocks); Quebec's "Law 25" IS concrete.
 CA_MARK = _rx(
     r"\bpipeda\b", r"\bpersonal information protection and electronic documents act\b",
@@ -312,7 +312,7 @@ CA_MARK = _rx(
 )
 # --- Switzerland (FADP/nFADP) --------------------------------------------- #
 # Keyed on a NAMED Swiss statute/authority OR an explicit Swiss-resident framing.
-# NOT a bare "Switzerland ... data protection" window — that matches data-TRANSFER
+# NOT a bare "Switzerland ... data protection" window - that matches data-TRANSFER
 # sentences that merely LIST Switzerland among destinations ("outside the EEA, UK and
 # Switzerland, these locations may have data protection laws ..."), which is not Swiss
 # jurisdictional framing (the vegoutmag/microchip false-positive class).
@@ -562,7 +562,7 @@ def detect_jurisdiction(
         add(SCOPE_CH, _W_CONTENT_STATUTE, "content:Swiss FADP/FDPIC markers -> ch")
         content_scopes.append(SCOPE_CH)
 
-    # generic US framing — only a SOFT scope, and only when NO state act already
+    # generic US framing - only a SOFT scope, and only when NO state act already
     # established a more specific us-<state> (the state act implies US too, but us-ca
     # is the load-bearing one; we still add generic us when the doc broadly frames US).
     if US_GENERIC.search(text):
@@ -595,7 +595,7 @@ def detect_jurisdiction(
             content_scopes.append(SCOPE_EU)
     elif lang == "pt" and SCOPE_BR not in content_scopes and SCOPE_EU not in content_scopes:
         # Portuguese with no statute marker: ambiguous BR vs PT(eu). Note it, no auto-scope.
-        signals.append("language(pt) ambiguous (BR vs PT/eu) — no auto-scope without statute marker")
+        signals.append("language(pt) ambiguous (BR vs PT/eu) - no auto-scope without statute marker")
 
     # ---- URL / host STRUCTURE (corroborating; the F25 mechanism) ----------- #
     url_scopes, url_signals, params_used = url_region_signals(url, http_headers)
@@ -603,7 +603,7 @@ def detect_jurisdiction(
     for sc in url_scopes:
         # URL adds full weight only when content is SILENT on it; otherwise it just
         # corroborates an existing content scope (so a .com EU-framed doc with a gl=us
-        # param does NOT get its content overwritten — both scopes coexist, multi-scope).
+        # param does NOT get its content overwritten - both scopes coexist, multi-scope).
         already = sc in content_scopes
         add(sc, _W_URL if not already else _W_URL * 0.4,
             f"url-scope({sc}) {'corroborates content' if already else 'adds (content silent)'}")
@@ -639,7 +639,7 @@ def detect_jurisdiction(
 
 
 # --------------------------------------------------------------------------- #
-# jurisdiction_mismatch — the site/vendor pair flag (criterion 4).
+# jurisdiction_mismatch - the site/vendor pair flag (criterion 4).
 # DELIBERATELY CONSERVATIVE: fire ONLY on DISJOINT scopes (eu-only vs us-only).
 # Overlapping OR global scopes never mismatch.
 # --------------------------------------------------------------------------- #
@@ -659,7 +659,7 @@ def jurisdiction_mismatch(
 ) -> Tuple[bool, str]:
     """Do a site doc and a vendor doc carry DISJOINT jurisdiction scopes? (criterion 4)
 
-    Returns (is_mismatch, reason). The flag is CONSERVATIVE — it fires ONLY when the
+    Returns (is_mismatch, reason). The flag is CONSERVATIVE - it fires ONLY when the
     two scope sets cannot both be true of the same regulatory reading, i.e. one doc is
     framed for a region family the OTHER does not address at all, AND neither side is a
     GLOBAL umbrella (a global policy governs everyone, so it never mismatches), AND
@@ -692,7 +692,7 @@ def jurisdiction_mismatch(
 
 
 # --------------------------------------------------------------------------- #
-# Region-VARIANT derivation (criterion 3) — MECHANISM-BASED, no per-site tables.
+# Region-VARIANT derivation (criterion 3) - MECHANISM-BASED, no per-site tables.
 # Where a URL EXPOSES a region/language variant mechanism (gl=/hl= params, /en-us/ vs
 # /en-gb/ locale paths, country subdomains, OR an hreflang link parsed from the page),
 # derive the sibling variant URLs for >=2 regions (US + EU minimum). A URL exposing NO
@@ -753,7 +753,7 @@ def derive_variant_urls(url: str, hreflang_links: Optional[Sequence[str]] = None
     Returns a list of {url, variant_label, variant_mechanism, region_params_used,
     scope} for the US + EU (+ UK) variants the mechanism supports. The CANONICAL url is
     NOT included (the caller fetches it separately). A no-mechanism URL returns []
-    (the caller records variant_mechanism="none"). MECHANISM-BASED — there is NO
+    (the caller records variant_mechanism="none"). MECHANISM-BASED - there is NO
     per-site variant table; the same code derives variants for any gl=/locale URL.
 
     ``hreflang_links`` (when the page exposed <link rel=alternate hreflang=...>) are used

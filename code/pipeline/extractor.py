@@ -54,7 +54,7 @@ from schema import Clause, ConditionType, GDPR_CATEGORIES, Modality, PPS, Tempor
 if EXTRACTION_TEMPERATURE > 0:
     import warnings as _w
     _w.warn(
-        f"EXTRACTION_TEMPERATURE={EXTRACTION_TEMPERATURE} > 0 — extraction is "
+        f"EXTRACTION_TEMPERATURE={EXTRACTION_TEMPERATURE} > 0 - extraction is "
         f"non-deterministic. Cached results and reproducibility metadata are "
         f"tagged, but side-by-side comparisons against other runs will drift.",
         RuntimeWarning, stacklevel=2,
@@ -74,7 +74,7 @@ _GDPR_RESULTS_FILE = Path(__file__).resolve().parent / "data" / "benchmarks" / "
 class _GDPRClassifier:
     """Singleton RoBERTa-based GDPR category classifier.
 
-    Loads lazily on first call.  Runs on CPU — 125M params, ~5ms per text.
+    Loads lazily on first call.  Runs on CPU - 125M params, ~5ms per text.
     Falls back to rule-based inference if model files are missing.
 
     Thread-safety: ``_load()`` is guarded by ``_LOAD_LOCK`` because the
@@ -100,7 +100,7 @@ class _GDPRClassifier:
         self._available = None  # None = not checked yet
 
     def _load(self) -> bool:
-        # Fast path — no lock needed once initialised.
+        # Fast path - no lock needed once initialised.
         if self._available is not None:
             return self._available
         with self._LOAD_LOCK:
@@ -114,7 +114,7 @@ class _GDPRClassifier:
         # Pre-warm transformers' lazy loader in this single-threaded
         # context before any submodule import races can happen. A first
         # attempt may still race against a concurrent un-guarded import
-        # from elsewhere in the process — retry once after a short
+        # from elsewhere in the process - retry once after a short
         # back-off if that happens.
         last_err: Exception | None = None
         for attempt in range(2):
@@ -138,7 +138,7 @@ class _GDPRClassifier:
             if not (_GDPR_MODEL_DIR / "model.safetensors").exists():
                 raise RuntimeError(
                     f"[GDPR] RoBERTa model not found at {_GDPR_MODEL_DIR}/model.safetensors. "
-                    "GDPR classification requires RoBERTa — copy the model weights to this path."
+                    "GDPR classification requires RoBERTa - copy the model weights to this path."
                 )
 
             self._tokenizer = AutoTokenizer.from_pretrained("roberta-base")
@@ -175,7 +175,7 @@ class _GDPRClassifier:
 
         Returns a possibly-empty list of 0 to ~6 categories. Empty results
         mean the classifier is not confident in any category for the input,
-        which is a legitimate multi-label signal — the statement contributes
+        which is a legitimate multi-label signal - the statement contributes
         nothing to coverage rather than being forced into a low-confidence
         bucket.
 
@@ -281,7 +281,7 @@ def compute_gdpr_completeness(statements: "list[PPS]") -> dict:
       - ``missing``         : sorted list of the 18 canonical categories
                                never emitted for this policy
       - ``per_category_count``: histogram of (category, number of statements
-                                  tagged with it) — under multi-label a
+                                  tagged with it) - under multi-label a
                                   single statement may contribute to several
                                   buckets
       - ``per_family_coverage``: coverage ratio inside each of the three
@@ -294,7 +294,7 @@ def compute_gdpr_completeness(statements: "list[PPS]") -> dict:
                                          were classifier-rejected)
 
     Call once per policy (website + vendor separately) during pipeline
-    finalisation. Pure aggregation — no LLM calls.
+    finalisation. Pure aggregation - no LLM calls.
     """
     total = len(statements)
     per_cat: dict[str, int] = {c: 0 for c in GDPR_CATEGORIES}
@@ -341,7 +341,7 @@ def compute_clause_gdpr_coverage(policy_text: str, policy_id: str = "policy") ->
     silently dropped from the PPS-based coverage, even when RoBERTa would
     have classified it. This function classifies every segmented clause
     directly and reports the coverage that reflects the policy's disclosures
-    — not the extraction pipeline's output.
+    - not the extraction pipeline's output.
 
     The gap between this dict and the PPS-based one is the **extraction
     gap**: categories present in the policy text but missing from the PPS.
@@ -430,7 +430,7 @@ def compute_extraction_gap(pps_coverage: dict, clause_coverage: dict) -> dict:
 
     Answers: "which GDPR categories does the policy actually disclose that
     our PPS pipeline failed to surface?" The returned categories are the
-    quantitative signal for prioritising extractor improvements — a large
+    quantitative signal for prioritising extractor improvements - a large
     DSR extraction gap, for instance, means the schema/prompts are missing
     rights-language even though the policy contains it.
 
@@ -442,9 +442,9 @@ def compute_extraction_gap(pps_coverage: dict, clause_coverage: dict) -> dict:
     pps_covered    = set(pps_coverage.get("covered", []))
     clause_covered = set(clause_coverage.get("covered", []))
 
-    # Categories in the policy that never reached a PPS — the extraction gap.
+    # Categories in the policy that never reached a PPS - the extraction gap.
     gap_cats = sorted(clause_covered - pps_covered)
-    # Categories on PPS but not in clause coverage — usually empty;
+    # Categories on PPS but not in clause coverage - usually empty;
     # non-empty would point at RoBERTa inconsistency between the two passes.
     leakage = sorted(pps_covered - clause_covered)
 
@@ -467,7 +467,7 @@ def compare_gdpr_completeness(website: dict, vendor: dict) -> dict:
 
     The per-side `compute_gdpr_completeness` output is a summary. This diff
     is the *comparative* artifact: it surfaces the asymmetries between a
-    website's disclosures and its vendor's — exactly the pattern
+    website's disclosures and its vendor's - exactly the pattern
     cross-policy analysis exists to detect. A website that promises Right
     to Erase but whose vendor never discloses any DSR category creates a
     disclosure gap: the user's right is promised but the downstream
@@ -495,12 +495,12 @@ def compare_gdpr_completeness(website: dict, vendor: dict) -> dict:
         * ``dsr_gap``                    : website covers ≥75 % of DSR, vendor <50 %.
           Website promises rights the vendor's disclosures don't back up.
         * ``vendor_broader_data_handling`` : vendor covers ≥20 pp more of the
-          Data Handling family than the website — vendor discloses more
+          Data Handling family than the website - vendor discloses more
           processing context than the website told users to expect.
         * ``website_strong_legal_vendor_weak`` : website ≥75 % of Legal /
-          Organisational, vendor <50 % — governance asymmetry.
+          Organisational, vendor <50 % - governance asymmetry.
         * ``joint_blind_spot_legal``     : both sides cover <50 % of Legal /
-          Organisational — neither side discloses adequate governance.
+          Organisational - neither side discloses adequate governance.
 
     Pure aggregation, no LLM calls; safe to call from any stage.
     """
@@ -545,7 +545,7 @@ def compare_gdpr_completeness(website: dict, vendor: dict) -> dict:
             "asymmetry": asymmetry,
         }
 
-    # Asymmetry flags — the four patterns a cross-policy reviewer cares about.
+    # Asymmetry flags - the four patterns a cross-policy reviewer cares about.
     dsr = per_family_diff.get("Data Subject Rights", {})
     dh = per_family_diff.get("Data Handling", {})
     legal = per_family_diff.get("Legal / Organisational", {})
@@ -667,7 +667,7 @@ def attribute_finding_to_gdpr(
     - ``empirical_categories`` – the categories the RoBERTa classifier
       assigned to the two clauses behind this finding (union of
       ``statement_1.gdpr_categories`` and ``statement_2.gdpr_categories``
-      — the caller passes them in ``finding_gdpr_categories``).
+      - the caller passes them in ``finding_gdpr_categories``).
     - ``coverage_gap``         – True when any primary category is ALSO
       missing from at least one side's disclosure. Distinguishes an
       inconsistency where both sides disclose the category (a genuine
@@ -806,18 +806,18 @@ Rules:
 
 5. `modality` is the most important field. It must be one of: PROHIBITION, OBLIGATION, COMMITMENT, PERMISSION, POSSIBILITY, HEDGED, UNSPECIFIED.
 
-   - PROHIBITION: the company explicitly refuses to perform the action, and the refusal is (a) BLANKET — applies broadly, not limited to one feature/product/context, (b) UNCONDITIONAL — no "without consent", "except as described", "unless you opt in", and (c) ABOUT THE COMPANY'S OWN PRACTICE — not about what a third party does. Pair with `is_negative = true`.
+   - PROHIBITION: the company explicitly refuses to perform the action, and the refusal is (a) BLANKET \N{EM DASH} applies broadly, not limited to one feature/product/context, (b) UNCONDITIONAL \N{EM DASH} no "without consent", "except as described", "unless you opt in", and (c) ABOUT THE COMPANY'S OWN PRACTICE \N{EM DASH} not about what a third party does. Pair with `is_negative = true`.
 
    - COMMITMENT: the company DOES or WILL do something, including ALL of the following "negative-sounding" cases where the refusal is scoped or technical:
      * scoped negations: "We do not share X without your consent"
      * data-minimization promises: "We only collect what is necessary"
      * technical facts: "The token is not retained on our servers"
      * feature disclaimers: "In AI Chat, we do not share account data"
-     * delegation: "We do not process credit cards — we use Stripe"
+     * delegation: "We do not process credit cards \N{EM DASH} we use Stripe"
      * third-party descriptions: "Your telecom operator does not share ..."
      In all of these cases `is_negative = false`.
 
-   - PERMISSION: something is allowed but not guaranteed ("may share"). ALSO use PERMISSION for USER RIGHTS — "You have the right to delete your data" → modality=PERMISSION, action=deletion_right.
+   - PERMISSION: something is allowed but not guaranteed ("may share"). ALSO use PERMISSION for USER RIGHTS \N{EM DASH} "You have the right to delete your data" → modality=PERMISSION, action=deletion_right.
 
    - OBLIGATION: a mandatory requirement imposed on the company. "We are required by law to retain records."
 
@@ -839,10 +839,10 @@ Rules:
 6. `actor` normalization:
    - "FirstParty" for the company operating the policy ("we", "our company", the named company name)
    - "DataSubject" for the user ("you", "users", "customers", "consumers")
-   - A proper name for named third parties ("Google", "Trustpilot") — use the shortest unambiguous form
+   - A proper name for named third parties ("Google", "Trustpilot") \N{EM DASH} use the shortest unambiguous form
    - "ThirdParty" for unnamed / generic third parties ("third-party service providers", "advertising partners")
 
-7. `data_object` — use canonical types where applicable. Preferred vocabulary:
+7. `data_object` \N{EM DASH} use canonical types where applicable. Preferred vocabulary:
    personal data, contact information, email address, phone number, name, postal address,
    device information, ip address, device id, advertising id, browser type, operating system,
    device type, screen resolution, language settings, timezone,
@@ -860,15 +860,15 @@ Rules:
    communication data, call records, sms data, email content.
    If the clause names a subtype not in this list, use a short (2-4 word) normalized label. Do NOT use long verbatim phrases as `data_object` values.
 
-8. `scope` is a short (2-6 words) descriptor of WHO or WHAT the practice applies to. It gates cross-clause pattern matching — two clauses with incompatible scopes are NOT contradictions, so OVER-SCOPING silently suppresses legitimate findings downstream. **When no specific product, feature, or audience is named, return "global".**
-   - "global" — applies to all users / all data broadly (DEFAULT)
-   - "children under 13" — COPPA / children's clauses
-   - "EU residents" / "California residents" — jurisdictional carve-outs
-   - "enterprise DPA" — B2B data-processing addendum terms, not consumer policy
-   - "SwiftKey users" / "Outlook users" — product-specific clauses inside omnibus policies
-   - "advertising partners" — clauses about a specific recipient class
-   - "job applicants" — HR / recruiting clauses
-   - "account holders" — registered-user-only clauses
+8. `scope` is a short (2-6 words) descriptor of WHO or WHAT the practice applies to. It gates cross-clause pattern matching \N{EM DASH} two clauses with incompatible scopes are NOT contradictions, so OVER-SCOPING silently suppresses legitimate findings downstream. **When no specific product, feature, or audience is named, return "global".**
+   - "global" \N{EM DASH} applies to all users / all data broadly (DEFAULT)
+   - "children under 13" \N{EM DASH} COPPA / children's clauses
+   - "EU residents" / "California residents" \N{EM DASH} jurisdictional carve-outs
+   - "enterprise DPA" \N{EM DASH} B2B data-processing addendum terms, not consumer policy
+   - "SwiftKey users" / "Outlook users" \N{EM DASH} product-specific clauses inside omnibus policies
+   - "advertising partners" \N{EM DASH} clauses about a specific recipient class
+   - "job applicants" \N{EM DASH} HR / recruiting clauses
+   - "account holders" \N{EM DASH} registered-user-only clauses
    Keep scope short, lowercase. If multiple audiences apply, pick the most specific.
 
 9. Output valid JSON only. No markdown, no prose, no code fences.
@@ -916,7 +916,7 @@ _NEGATION_RE = re.compile(
     r"cannot|can['\u2019]t|shall not|shan['\u2019]t)\b",
     re.IGNORECASE,
 )
-# Contrastive split points (order matters — longer phrases first)
+# Contrastive split points (order matters - longer phrases first)
 _CONTRASTIVE_SPLIT_RE = re.compile(
     r"\s*[,;]?\s+(?:but|however|yet|though|although|while|whereas)\s+",
     re.IGNORECASE,
@@ -1174,7 +1174,7 @@ def _source_mentions_data_object(raw_data_object: str, source_text: str) -> bool
             return True
 
     # seedbench-recall round 6 (SB-1 class B: correct LLM abstractions killed
-    # because the literal token is absent): ontology-aware grounding — the
+    # because the literal token is absent): ontology-aware grounding - the
     # clause is grounding evidence for `candidate` if ANY clause n-gram (1-4)
     # normalizes to the same canonical type via the pipeline's OWN ontology.
     # No new vocabulary is introduced here; this only honors mappings
@@ -1196,7 +1196,7 @@ def _source_mentions_data_object(raw_data_object: str, source_text: str) -> bool
     if not grounding_tokens:
         # All tokens are weak (e.g. "personal data", "behavioral data").
         # These are abstract parent types the LLM was instructed to use as
-        # canonical labels — accept them when the clause contains at least one
+        # canonical labels - accept them when the clause contains at least one
         # weak token, confirming it is about data at all.
         weak_tokens = re.findall(r"[a-z0-9]+", grounding_source)
         return any(tok in source for tok in weak_tokens)
@@ -1252,7 +1252,7 @@ def _normalize_recipient(value: str) -> str:
     name.
 
     Prior to 2026-04-19 this function did ``cleaned.split(",")[-1].strip()``,
-    which kept only the suffix — "Meta Platforms, Inc." became "Inc.", and
+    which kept only the suffix - "Meta Platforms, Inc." became "Inc.", and
     multi-recipient strings like "A, B, C" collapsed to "C". See audit finding
     F13/F28. Downstream: graph.py recipient nodes, Π₈'s recipient gate, and
     evaluation.py's extraction-benchmark signature all relied on this
@@ -1302,7 +1302,7 @@ def _is_childrens_clause(source_text: str) -> bool:
 def _is_rights_clause(source_text: str) -> bool:
     """Detect data subject rights clauses (GDPR Art. 15-22, CCPA consumer rights).
 
-    These describe user rights, not company prohibitions — even when they contain
+    These describe user rights, not company prohibitions - even when they contain
     negation-like language ("right to object", "right to restrict").
     """
     _RIGHTS_PATTERNS = (
@@ -1315,7 +1315,7 @@ def _is_rights_clause(source_text: str) -> bool:
 
 
 def _infer_modality(source_text: str, is_negative: bool) -> Modality:
-    """Weak fallback modality inference — trusts the LLM and only overrides
+    """Weak fallback modality inference - trusts the LLM and only overrides
     in clear-cut structural cases. Called only when LLM returned UNSPECIFIED
     or OBLIGATION at the extraction callsite.
 
@@ -1353,7 +1353,7 @@ def _infer_modality(source_text: str, is_negative: bool) -> Modality:
     if _is_disclosure_or_definition(source_text):
         return Modality.COMMITMENT
 
-    # Only trust LLM's is_negative flag for PROHIBITION — do not re-infer from
+    # Only trust LLM's is_negative flag for PROHIBITION - do not re-infer from
     # loose negation keywords. The LLM has the context to know whether a "does
     # not" is a company prohibition, a scoped exception, or a description of a
     # deletion/opt-out process.
@@ -1393,7 +1393,7 @@ def _is_disclosure_or_definition(source_text: str) -> bool:
     """Detect CCPA category lists, legal definitions, and scope descriptions.
 
     These clauses often contain negation ("does not include") but are definitional,
-    not prohibitive — they should not receive PROHIBITION modality.
+    not prohibitive - they should not receive PROHIBITION modality.
     """
     return any(p.search(source_text) for p in _DISCLOSURE_PATTERNS)
 
@@ -1403,7 +1403,7 @@ def _is_disclosure_or_definition(source_text: str) -> bool:
 # _infer_modality fallback) assigns PROHIBITION to clauses that are actually
 # CCPA category tables, deletion/retention processes, user rights, scoped
 # negations, legal-basis statements, glossary definitions, or section headers.
-# These detectors let us downgrade PROHIBITION on any clause — whether the
+# These detectors let us downgrade PROHIBITION on any clause - whether the
 # modality came from the LLM or from the fallback.
 
 _DELETION_PROCESS_RE = re.compile(
@@ -1491,7 +1491,7 @@ def _clause_is_non_practice(source_text: str) -> tuple[bool, str]:
     retention, disclosure, scoped_negation, glossary, section_header, children.
 
     An affirmative-practice construction (``_PRACTICE_OVERRIDE_RE``) overrides
-    every category except section_header — a clause that states a data
+    every category except section_header - a clause that states a data
     practice is a practice clause no matter what section it sits in.
     """
     if _PRACTICE_OVERRIDE_RE.search(source_text) and not (
@@ -1524,7 +1524,7 @@ def _clause_is_non_practice(source_text: str) -> tuple[bool, str]:
 _SCOPING_LANGUAGE_RE = re.compile(
     # Scoping phrases that indicate the negation is conditional/limited,
     # NOT a blanket prohibition. Note: "without your consent" is intentionally
-    # EXCLUDED — that's a strong prohibition with a consent exception, not
+    # EXCLUDED - that's a strong prohibition with a consent exception, not
     # a scoped negation. The vendor violates it by processing without consent.
     r"\b(?:"
     r"unless\s+(?:you|the\s+user|they)\s+(?:specifically|explicitly|expressly)?\s*(?:sign|log|opt|agree|consent|choose|decide)"
@@ -1545,7 +1545,7 @@ def _has_explicit_negative_practice(source_text: str, action: str, purpose: str)
 
     Returns False if the negation is scoped by exceptions like 'without
     your consent', 'unless you opt in', 'except as described', etc.
-    Scoped negations are not blanket prohibitions — they coexist with
+    Scoped negations are not blanket prohibitions - they coexist with
     permitted uses and should not be forced to PROHIBITION.
     """
     source = source_text.lower()
@@ -1694,7 +1694,7 @@ def _validate_prohibition(
 
     # Step 11: Education/student scoped.
     # seedbench-recall round 7: the children/"knowingly" phrases are REMOVED
-    # from this blacklist — demoting every children-related prohibition at
+    # from this blacklist - demoting every children-related prohibition at
     # EXTRACTION destroys genuine COPPA-style conflicts (SB-1 children
     # archetype: unanimous genuine in the validity panel; G2's children trap
     # is guarded at the PATTERN layer, where age-scope belongs, and the trap
@@ -1706,7 +1706,7 @@ def _validate_prohibition(
     )):
         return Mod.COMMITMENT, False
 
-    # Passed all checks — keep as PROHIBITION
+    # Passed all checks - keep as PROHIBITION
     return modality, is_negative
 
 
@@ -1859,7 +1859,7 @@ def _infer_gdpr_categories(
 
 # seedbench-recall fix 4 helper: collection-family verbs the LLM emits that
 # sit outside VALID_ACTIONS ("gather, request, record, require, collect or
-# track" — the GOLD-005 clause enumerates them verbatim). 'receive' is
+# track" - the GOLD-005 clause enumerates them verbatim). 'receive' is
 # deliberately absent (Π₁'s vendor gate excludes receive by design).
 _COLLECT_SYNONYM_ACTIONS = {"gather", "request", "record", "require", "track", "monitor", "obtain"}
 
@@ -1893,7 +1893,7 @@ _VERB_FAMILY = {
     "share": {"share", "transfer"}, "disclose": {"share", "transfer"}, "provide": {"share"},
     "collect": {"collect"}, "gather": {"collect"}, "track": {"collect"},
     "use": {"use", "process"},
-    # round 11: 'process' is the umbrella verb — "we do not process X" covers
+    # round 11: 'process' is the umbrella verb - "we do not process X" covers
     # every processing action (matches Π₁'s process-umbrella comparability).
     "process": {"process", "use", "collect", "share", "transfer", "sell"},
     "transfer": {"transfer", "share"},
@@ -1924,10 +1924,10 @@ def _build_pps(raw: dict, clause: Clause, policy_source: str, idx: int) -> PPS |
         return None
 
     # seedbench-recall fixes 2+3 (AUTOPSY GOLD-003/008: _build_pps destroyed
-    # correct LLM prohibitions via the too-generic and grounding filters —
+    # correct LLM prohibitions via the too-generic and grounding filters -
     # 16.4% of all negative practices corpus-wide): NEGATIVE practices are
     # repaired instead of dropped. Negatives are the clause class conflicts
-    # live in, and a prohibition on generic "data" is meaningful — it is
+    # live in, and a prohibition on generic "data" is meaningful - it is
     # BROAD, which the pattern layer's subsumption guards already police.
     raw_is_negative = _coerce_bool(raw.get("is_negative", False)) or (
         str(raw.get("modality", "")).strip().upper() == "PROHIBITION")
@@ -2010,11 +2010,11 @@ def _build_pps(raw: dict, clause: Clause, policy_source: str, idx: int) -> PPS |
             clause.text, modality, is_negative, action,
         )
     elif modality in (Modality.COMMITMENT, Modality.POSSIBILITY, Modality.PERMISSION):
-        # seedbench-recall round 5 — NEGATION AUDIT (SB-1 dissection class D,
+        # seedbench-recall round 5 - NEGATION AUDIT (SB-1 dissection class D,
         # 10/39 genuine misses; RECALL-AUTOPSY GOLD-004/007/009): extractors
         # flatten explicit prohibitions into positive statements. When the
         # clause explicitly negates THIS statement's action family
-        # ("does not sell/share/collect ..."), promote to PROHIBITION —
+        # ("does not sell/share/collect ..."), promote to PROHIBITION -
         # but only if the promotion SURVIVES the full Round-11 validator
         # (negation words, scoping, feature-disclaimer, delegation,
         # third-party-description, security guards) and the clause is not
@@ -2035,7 +2035,7 @@ def _build_pps(raw: dict, clause: Clause, policy_source: str, idx: int) -> PPS |
         condition = inferred_condition
     # G2 item 4: whatever the LLM or the inference produced, a "by default" /
     # "by design" clause in a GDPR data-protection / minimisation context is a
-    # protective principle, not a weak consent condition — never let it stand as
+    # protective principle, not a weak consent condition - never let it stand as
     # BY_DEFAULT (strictness 1); force UNSPECIFIED (strictness 0).
     if condition == ConditionType.BY_DEFAULT and _is_data_protection_by_default_context(clause.text):
         condition = ConditionType.UNSPECIFIED
@@ -2119,7 +2119,7 @@ def _normalize_scope(raw_scope: str) -> str:
 def _get_cache_path(text: str) -> Path:
     # BUILD_PPS_VERSION gates the _build_pps post-processing cascade (modality
     # validation, recipient normalization, non-practice filter, GDPR reclassify).
-    # Including it in the key invalidates stale PPS when that logic evolves —
+    # Including it in the key invalidates stale PPS when that logic evolves -
     # audit F27.
     cache_identity = (
         f"{EXTRACTION_BACKEND}:{_active_model_name()}"
@@ -2133,7 +2133,7 @@ def _get_cache_path(text: str) -> Path:
 # segmented clause, plus the aggregate clause-coverage dict. Bump this
 # version when (a) the RoBERTa model is swapped or retrained, (b) per-
 # class thresholds change, or (c) segment_clauses() output changes. The
-# cache is read-only in normal pipeline code — only extract_only_batch
+# cache is read-only in normal pipeline code - only extract_only_batch
 # and any downstream tool that wants segment-level GDPR output should
 # touch it.
 GDPR_SEGMENT_CACHE_VERSION = "2026-04-22-a"
@@ -2215,7 +2215,7 @@ def _atomic_write_json(path: Path, payload) -> None:
     """Write JSON to ``path`` atomically on lustre / any POSIX filesystem.
 
     Strategy: write to a sibling temp file (same directory so ``os.rename``
-    is a true rename, not a cross-device copy) and then rename — ``rename``
+    is a true rename, not a cross-device copy) and then rename - ``rename``
     is atomic on POSIX, so no reader ever sees a half-written file even
     when multiple HPC shards are writing the same cache key concurrently.
     The first writer wins if an entry already exists (race-resilient)."""
@@ -2309,7 +2309,7 @@ def _create_extraction_client():
         return OpenAI(base_url=OLLAMA_PRO_BASE_URL, api_key=OLLAMA_PRO_API_KEY)
 
     if EXTRACTION_BACKEND == "squad":
-        # The squad needs no HTTP client — it loads DeBERTa heads locally.
+        # The squad needs no HTTP client - it loads DeBERTa heads locally.
         # Return a sentinel string so downstream _extract_one sees a truthy
         # "client" and routes to the squad adapter branch.
         return "squad"
@@ -2391,7 +2391,7 @@ def _parse_exhaustion_response(text: str) -> bool:
       2. Regex-extract the first {...} object containing "exhausted".
       3. Unparseable → conservative default: True (stop rather than loop on
          garbage). The outer loop caps at EXTRACTION_REFLECTION_ROUNDS, so
-         this default cannot cause pathological under-extraction — at worst
+         this default cannot cause pathological under-extraction - at worst
          it stops one round early on a malformed response.
     """
     content = (text or "").strip()
@@ -2441,8 +2441,8 @@ def _check_if_exhausted(client, prompt: str, raw_items: list[dict]) -> bool:
             "  - negated commitments whose affirmative counterpart (under the escape clause) is missing\n"
             "\n"
             "Return ONLY valid JSON, no markdown, no code fences, no prose:\n"
-            "  {\"exhausted\": true}   — the JSON above completely covers every data practice in the clause\n"
-            "  {\"exhausted\": false}  — at least one practice is missing\n"
+            "  {\"exhausted\": true}   \N{EM DASH} the JSON above completely covers every data practice in the clause\n"
+            "  {\"exhausted\": false}  \N{EM DASH} at least one practice is missing\n"
             "\n"
             "`exhausted` MUST be a JSON boolean (true or false), not a string, not a number."
         )},
@@ -2483,33 +2483,33 @@ def _extract_with_reflection(client, prompt: str) -> list[dict]:
                     "for these categories, which first-round extractions routinely "
                     "overlook:\n"
                     "\n"
-                    "  1. USER RIGHTS — statements like \"you may delete\", \"you can "
+                    "  1. USER RIGHTS \N{EM DASH} statements like \"you may delete\", \"you can "
                     "opt out\", \"you have the right to access/port/restrict\". These "
                     "use modality=PERMISSION with action=deletion_right / access_right "
                     "/ optout_right / portability_right.\n"
                     "\n"
-                    "  2. RETENTION WINDOWS — \"kept for N days/months\", \"until "
+                    "  2. RETENTION WINDOWS \N{EM DASH} \"kept for N days/months\", \"until "
                     "account deletion\", \"retained indefinitely for audit purposes\". "
                     "Set temporality and temporality_value accordingly.\n"
                     "\n"
-                    "  3. CONDITION VARIANTS — the SAME (actor, action, data_object) "
+                    "  3. CONDITION VARIANTS \N{EM DASH} the SAME (actor, action, data_object) "
                     "pair can appear under DIFFERENT conditions in the same clause "
                     "and count as separate statements. E.g. \"by default\" vs "
                     "\"upon_consent\" vs \"if_opted_in\" for the same data are three "
                     "distinct practices.\n"
                     "\n"
-                    "  4. THIRD-PARTY EMBEDS AND RECIPIENTS — \"we use Google "
+                    "  4. THIRD-PARTY EMBEDS AND RECIPIENTS \N{EM DASH} \"we use Google "
                     "Analytics\", \"processed by Stripe\", \"shared with advertising "
                     "partners\". Extract these as SHARE/TRANSFER statements with the "
                     "vendor in `recipient`.\n"
                     "\n"
-                    "  5. CONDITIONAL NEGATIONS — \"we do not share X without your "
+                    "  5. CONDITIONAL NEGATIONS \N{EM DASH} \"we do not share X without your "
                     "consent\" implies both (a) a PROHIBITION-like commitment on "
                     "un-consented sharing and (b) an affirmative SHARE statement "
                     "upon consent. Extract both sides when the escape clause is "
                     "explicit.\n"
                     "\n"
-                    "  6. TEMPORAL VARIANTS — a single sentence can assign different "
+                    "  6. TEMPORAL VARIANTS \N{EM DASH} a single sentence can assign different "
                     "retention windows to different data types (\"email kept for 30 "
                     "days, IP address for 14 days\"). Emit one statement per "
                     "(data_object, retention) pair.\n"
@@ -2534,7 +2534,7 @@ def _extract_with_reflection(client, prompt: str) -> list[dict]:
                 continue
             # Round 12 fix: dedup key now includes condition, temporality,
             # temporality_value, scope, is_negative. The previous 5-field key
-            # silently collapsed real variants — e.g. "collect email by_default"
+            # silently collapsed real variants - e.g. "collect email by_default"
             # and "collect email upon_consent" are distinct practices that Π₄
             # depends on, but deduped to the same key. Reflection could ask
             # the model for these variants, but dedup killed them before they
@@ -2646,7 +2646,7 @@ def extract_pps_from_policy(
     ``skip_gdpr_reclassify``: when True, the final ``_reclassify_gdpr``
     batch (RoBERTa over every PPS source_text) is skipped. Use this
     when the caller is already classifying the segmented clauses for
-    an unrelated purpose (e.g. segment-level GDPR coverage) — PPS
+    an unrelated purpose (e.g. segment-level GDPR coverage) - PPS
     source_text == clause.text in every observed case, so inheriting
     labels from the segment classification is equivalent and halves
     the RoBERTa work on fresh extractions. Cached PPS still carry
@@ -2709,7 +2709,7 @@ def extract_pps_from_policy(
             # seedbench-recall round 6 (SB-1 class C): a clause that
             # EXPLICITLY NEGATES a practice verb ("we do not knowingly
             # collect ...") is a practice clause even inside rights/children
-            # framing — send it to extraction; the Round-9 downgrade and the
+            # framing - send it to extraction; the Round-9 downgrade and the
             # Round-11 validator inside _build_pps still police modality, so
             # this only widens EXTRACTION coverage, not prohibition emission.
             if _NEGATED_VERB_RE.search(c.text):
@@ -2749,7 +2749,7 @@ def extract_pps_from_policy(
             for attempt in range(MAX_RETRIES):
                 try:
                     if EXTRACTION_BACKEND == "squad":
-                        # BERT Squad path — no network call, no reflection.
+                        # BERT Squad path - no network call, no reflection.
                         # Adapter runs all 6 DeBERTa heads on the clause and
                         # emits raw items in the same dict shape Gemma
                         # reflection produces.
@@ -2800,7 +2800,7 @@ def extract_pps_from_policy(
 
     # Re-classify GDPR categories with RoBERTa. Callers classifying the
     # same segments for a separate purpose (see extract_only_batch) can
-    # skip this — PPS source_text == clause.text, so their labels can
+    # skip this - PPS source_text == clause.text, so their labels can
     # be inherited from the segment classification instead.
     if skip_gdpr_reclassify:
         return statements

@@ -1,5 +1,5 @@
 """
-scraper_v2.capture — default-ON two-phase consent capture (P0-2).
+scraper_v2.capture - default-ON two-phase consent capture (P0-2).
 
 WHY THIS EXISTS
 ---------------
@@ -28,7 +28,7 @@ page_action hook. Rationale codified from the probe:
     installs its own resource handling; the two-phase click-in-the-middle shape
     does not fit its page_action (which runs once, after navigation).
   * We need full control of launch flags (the mandatory DoH flags from
-    ``resolver.chromium_doh_flags()`` — system DNS is broken on the cluster) and of
+    ``resolver.chromium_doh_flags()`` - system DNS is broken on the cluster) and of
     image loading (we DELIBERATELY do not block images, unlike scrapling's
     ``disable_resources`` default).
   * We need ``context.cookies()`` (all domains) read at the end of each phase.
@@ -37,11 +37,11 @@ The DoH flags are mandatory: ``chromium.launch(args=resolver.chromium_doh_flags(
 so Chromium resolves every host over DoH (the cluster's system resolver returns
 instant negatives for most public domains).
 
-METHODOLOGY CONTROLS (P0-2 criterion 4 — adversarial-proof)
+METHODOLOGY CONTROLS (P0-2 criterion 4 - adversarial-proof)
 -----------------------------------------------------------
 The "post>pre is just caching/timing" attack is defended two ways:
   * EQUAL settle windows: ``settle_window_s`` is applied identically pre AND post,
-    so extra wall-clock cannot explain the delta — only the click+scroll can.
+    so extra wall-clock cannot explain the delta - only the click+scroll can.
   * NO-CLICK CONTROL: ``capture_site(..., do_click=False)`` runs the SAME load with
     the SAME pre/post windows and scroll but SKIPS the click. If post≈pre there,
     the click is what drives the delta. Run on >=3 sites by the demo harness.
@@ -68,21 +68,21 @@ except ImportError:  # pragma: no cover
 
 
 # --------------------------------------------------------------------------- #
-# Device profiles (P1-3) — config-driven desktop/mobile context emulation (F38/F39/F67)
+# Device profiles (P1-3) - config-driven desktop/mobile context emulation (F38/F39/F67)
 # --------------------------------------------------------------------------- #
 # v1 crawled DESKTOP-ONLY with NO recorded viewport, so (a) mobile-specific third parties
 # were invisible (a mobile UA can trigger an m.* variant / different SDKs the desktop crawl
-# never sees — F38/F39) and (b) no record carried the viewport/UA actually used (F67). We
+# never sees - F38/F39) and (b) no record carried the viewport/UA actually used (F67). We
 # add a MOBILE capture profile ALONGSIDE desktop and record the EXACT device on EVERY
 # capture. These are GENERIC device classes (a desktop Chromium UA + an iPhone-class mobile
-# UA) — DATA, not site keys. The capture probe (job 7122929) PROVED context-level emulation
+# UA) - DATA, not site keys. The capture probe (job 7122929) PROVED context-level emulation
 # works on the installed Chromium: UA override, devicePixelRatio, navigator.maxTouchPoints,
 # 'ontouchstart' in window, and the responsive-meta viewport all reflect the mobile context.
 #
-# Mechanism: patchright (Playwright API) supports CONTEXT-LEVEL device emulation —
+# Mechanism: patchright (Playwright API) supports CONTEXT-LEVEL device emulation -
 # ``browser.new_context(user_agent=, viewport=, device_scale_factor=, is_mobile=,
 # has_touch=)``. We thread a DeviceProfile into the ONE seam (``new_context``) of the
-# verified capture_site — NO fork. Default is DESKTOP (the historical behaviour), so every
+# verified capture_site - NO fork. Default is DESKTOP (the historical behaviour), so every
 # existing caller keeps the same observation shape PLUS a recorded device (F67).
 
 # P2-3 / F71: the FIXED, RECORDED environment constants applied to EVERY capture context
@@ -95,7 +95,7 @@ FIXED_LOCALE = "en-GB"
 FIXED_TIMEZONE = "Europe/Paris"
 
 # The shipped desktop profile (explicit, so the desktop record ALSO carries an exact
-# viewport/UA — F67 requires the viewport on desktop captures too, not just mobile).
+# viewport/UA - F67 requires the viewport on desktop captures too, not just mobile).
 DESKTOP_PROFILE = schema.DeviceProfile(
     name=schema.DEVICE_DESKTOP,
     user_agent=("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -106,7 +106,7 @@ DESKTOP_PROFILE = schema.DeviceProfile(
 )
 
 # The shipped mobile profile (generic iPhone-class device; NO site keys). iOS Safari UA +
-# a 390x844 viewport + dsf 3 + touch — the canonical modern-smartphone shape that triggers
+# a 390x844 viewport + dsf 3 + touch - the canonical modern-smartphone shape that triggers
 # mobile site variants / mobile SDKs.
 MOBILE_PROFILE = schema.DeviceProfile(
     name=schema.DEVICE_MOBILE,
@@ -147,7 +147,7 @@ def device_context_kwargs(profile: schema.DeviceProfile) -> dict:
     pure makes the context wiring unit-testable with no browser.
 
     P2-3 / F71: when the profile carries a fixed ``locale`` / ``timezone``, they are PASSED to
-    new_context (``locale=`` / ``timezone_id=``) so the page actually emulates them — closing
+    new_context (``locale=`` / ``timezone_id=``) so the page actually emulates them - closing
     the v1 gap where the environment was at best recorded but never held constant. A profile
     with no locale/timezone (a pre-v19 profile) omits them (browser default), so the wiring is
     back-compatible.
@@ -167,13 +167,13 @@ def device_context_kwargs(profile: schema.DeviceProfile) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# eTLD+1 — the SINGLE pinned-PSL reducer (P2-2 / F65)
+# eTLD+1 - the SINGLE pinned-PSL reducer (P2-2 / F65)
 # --------------------------------------------------------------------------- #
-# v1 split off the last two labels whenever tldextract was missing — SILENTLY — which
+# v1 split off the last two labels whenever tldextract was missing - SILENTLY - which
 # mis-grouped every multi-label public suffix (co.uk -> co.uk, user.github.io -> github.io).
 # v2 routes EVERY eTLD+1 through scraper_v2.psl, backed by a COMMITTED Public Suffix List
 # (data/public_suffix_list.dat). The PSL MUST load: psl.etld1 RAISES PSLUnavailableError if
-# the committed list is missing — it NEVER degrades to a naive split. There is NO embedded
+# the committed list is missing - it NEVER degrades to a naive split. There is NO embedded
 # suffix set here anymore; the .dat file is the mechanism and the pin.
 
 from scraper_v2 import psl as _psl  # noqa: E402
@@ -216,7 +216,7 @@ CMP_SELECTORS: List[Tuple[str, str]] = [
 ]
 
 # Accept-button text terms, EN/FR/DE/ES/IT/PT/NL. Matched with EXACT-first,
-# then start-of-string + boundary (never bare substring — avoids "accept payments").
+# then start-of-string + boundary (never bare substring - avoids "accept payments").
 ACCEPT_TERMS: List[str] = [
     "accept all", "accept all cookies", "accept cookies", "accept", "agree",
     "allow all", "allow all cookies", "allow", "got it", "ok", "i agree",
@@ -246,10 +246,10 @@ def accept_terms_sorted() -> List[str]:
     return sorted({t.lower() for t in ACCEPT_TERMS}, key=len, reverse=True)
 
 
-# "Accept-all" style phrases — these are safe to match even with a trailing word
+# "Accept-all" style phrases - these are safe to match even with a trailing word
 # (e.g. "accept all cookies", "alle akzeptieren und schliessen"), because no
 # marketing button starts with them. A BARE accept verb ("accept", "agree",
-# "allow") must be the WHOLE label to count — "Accept payments" must NOT match.
+# "allow") must be the WHOLE label to count - "Accept payments" must NOT match.
 _ACCEPT_ALL_PREFIXES = (
     "accept all", "allow all", "agree to all", "accept cookies", "allow cookies",
     "tout accepter", "accepter tout", "tout autoriser",
@@ -270,7 +270,7 @@ def is_accept_text(text: str) -> bool:
       * the label STARTS WITH an explicit 'accept-all'-style phrase -> match
         ("Accept all", "Accept all cookies", "Alle akzeptieren", ...).
     A BARE accept verb followed by an unrelated word ("accept payments", "accept
-    our terms ...") does NOT match — only the exact verb or an accept-all phrase.
+    our terms ...") does NOT match - only the exact verb or an accept-all phrase.
     """
     t = (text or "").strip().lower()
     if not t or len(t) > 40:
@@ -448,7 +448,7 @@ _SHADOW_TESTID_CLICK_JS = r"""
 """
 
 
-# Programmatic CMP-API accept (no DOM click needed) — robust for CMPs whose
+# Programmatic CMP-API accept (no DOM click needed) - robust for CMPs whose
 # button lives in a CLOSED shadow root (Usercentrics v3) or renders inconsistently.
 _API_ACCEPT_JS = r"""
 () => {
@@ -613,7 +613,7 @@ def click_consent(page) -> schema.ConsentEvidence:
 # --------------------------------------------------------------------------- #
 
 # --------------------------------------------------------------------------- #
-# Interior-page crawl (P1-2 criterion 3 / F47) — GENERIC same-site link heuristics.
+# Interior-page crawl (P1-2 criterion 3 / F47) - GENERIC same-site link heuristics.
 # v1 observed the homepage ONLY (News median 18 TPs vs E-commerce 8 vs Education 7
 # proves interior pages carry materially more trackers). We crawl up to K same-site
 # interior pages chosen by a GENERIC heuristic (no site keys): prefer in-content links
@@ -719,7 +719,7 @@ def _crawl_interior(context, home_page, site_e1: str, base_url: str, *,
     """Crawl up to K same-site interior pages, one TPObservation each (browser_network).
 
     Each interior page loads in its OWN page (fresh request buffer) in the SAME browser
-    context (so cookies/consent carry over — realistic). Generic link heuristics pick the
+    context (so cookies/consent carry over - realistic). Generic link heuristics pick the
     pages from the home DOM. Per-page settle is the (smaller) interior budget.
     """
     hrefs = _collect_hrefs(home_page)
@@ -791,16 +791,16 @@ def _settle(page, seconds: float) -> None:
 # v1 fetched vendor policies WITHOUT JS render, so JS-walled AND accordion-collapsed
 # vendor pages yielded truncated stubs (3,229 vendor texts under 500 chars). When a fetch
 # is stub-suspect we render the page AND expand collapsed content with GENERIC DOM shape
-# heuristics — NO site keys, NO per-vendor selectors. The shapes (binding mandate: generic
+# heuristics - NO site keys, NO per-vendor selectors. The shapes (binding mandate: generic
 # only):
-#   * aria-expanded="false"     — the ARIA disclosure contract; click to open.
-#   * <details> without [open]  — the native HTML disclosure element; set .open=true.
-#   * show-more / read-more buttons — buttons/links whose accessible label is a generic
+#   * aria-expanded="false"     - the ARIA disclosure contract; click to open.
+#   * <details> without [open]  - the native HTML disclosure element; set .open=true.
+#   * show-more / read-more buttons - buttons/links whose accessible label is a generic
 #     "expand" verb (see _EXPAND_TERMS), in EN/FR/DE/ES/IT/PT/NL.
-#   * collapsed/accordion CLASS shapes — containers whose class/role marks them collapsed
+#   * collapsed/accordion CLASS shapes - containers whose class/role marks them collapsed
 #     (class~=collapse|accordion|expandable|toggle and NOT already shown); click their
 #     header/trigger.
-#   * hidden tab panels — role=tab triggers that reveal role=tabpanel content.
+#   * hidden tab panels - role=tab triggers that reveal role=tabpanel content.
 # We run the sweep in PASSES (expanding one shape can reveal a nested one) up to a cap, and
 # return the per-shape action counts so the expansion is auditable. Pure-string helpers
 # (term matching) are unit-tested with no browser; the JS runs in-page.
@@ -837,7 +837,7 @@ def is_expand_text(text: str) -> bool:
     The WHOLE normalized label equals an expand verb, OR it STARTS WITH one (so
     "Show more", "Read more about cookies", "Voir plus", "Mehr anzeigen" match). A bare
     "more" must be the WHOLE label (a paragraph containing "more" must NOT match). NO
-    site keys — these are generic disclosure verbs across 7 languages.
+    site keys - these are generic disclosure verbs across 7 languages.
     """
     t = (text or "").strip().lower()
     if not t or len(t) > 40:
@@ -922,7 +922,7 @@ _GENERIC_EXPAND_JS = r"""
       const label = norm(b.innerText || b.textContent || b.getAttribute('aria-label') || b.value);
       if (label && isExpand(label)) { if (safeClick(b)) push(out.show_more, label); }
     }
-    // 4) collapsed / accordion CLASS shapes — click their header/trigger
+    // 4) collapsed / accordion CLASS shapes - click their header/trigger
     let cands;
     try { cands = root.querySelectorAll('*'); } catch(x){ cands = []; }
     let scanned = 0;
@@ -949,7 +949,7 @@ _GENERIC_EXPAND_JS = r"""
       const label = norm(tgt.getAttribute && (tgt.getAttribute('aria-label')) || tgt.innerText || tgt.textContent);
       if (safeClick(tgt)) push(out.accordion_class, label || low.slice(0,30));
     }
-    // 5) hidden tab panels — click role=tab triggers to reveal tabpanels
+    // 5) hidden tab panels - click role=tab triggers to reveal tabpanels
     let tabs;
     try { tabs = root.querySelectorAll('[role=tab][aria-selected="false"]'); } catch(x){ tabs = []; }
     for (const t of tabs) {
@@ -970,7 +970,7 @@ def _run_generic_expansion(page, *, max_passes: int = 4, settle_ms: int = 700,
     Expanding one shape can reveal a nested collapsed one, so we sweep up to ``max_passes``
     times, settling between passes, and STOP early when a pass produces no new actions.
     Returns a dict kind -> {"count": int, "sample": [labels]} aggregated across passes, and
-    the total action count. NO site keys — every selector is a generic DOM shape.
+    the total action count. NO site keys - every selector is a generic DOM shape.
     """
     log = log if log is not None else []
     terms = expand_terms_sorted()
@@ -1041,11 +1041,11 @@ def _page_html(page) -> str:
 def _best_rendered_text(candidates, url, *, log=None):
     """Clean each candidate (label, html) with textclean and return the one with MORE text.
 
-    The render's text MUST be measured the SAME way the curl baseline is — via textclean's
+    The render's text MUST be measured the SAME way the curl baseline is - via textclean's
     DOM extractor (extract_and_clean), not body.innerText (which is lossy for off-screen /
     structured content). Returning the longest-cleaning candidate makes a destructive
     expansion (e.g. an accordion toggled CLOSED) provably harmless: we fall back to the
-    pre-expansion rendered markup. NO site keys — pure text-length comparison.
+    pre-expansion rendered markup. NO site keys - pure text-length comparison.
     """
     from scraper_v2 import textclean  # noqa: PLC0415
     log = log if log is not None else []
@@ -1065,7 +1065,7 @@ def _best_rendered_text(candidates, url, *, log=None):
 
 
 # --------------------------------------------------------------------------- #
-# Stub-suspect vendor render escalation (P1-9 criterion 1+2) — ONE browser session
+# Stub-suspect vendor render escalation (P1-9 criterion 1+2) - ONE browser session
 # that renders the page, clicks consent, and runs the GENERIC expansion sweep, then
 # returns the rendered+expanded text + the expansion evidence. This is the path a
 # stub-suspect vendor fetch escalates INTO. It NEVER fabricates length: on a render
@@ -1124,7 +1124,7 @@ def render_and_expand(
          vendor page reveals its body;
       4. scroll to bottom (lazy-load), settle;
       5. run the GENERIC accordion/show-more/collapsed-DOM expansion sweep
-         (:func:`_run_generic_expansion`) — heuristic shapes only, NO site keys — in passes;
+         (:func:`_run_generic_expansion`) - heuristic shapes only, NO site keys - in passes;
       6. read the rendered innerText + HTML AFTER expansion.
 
     ``do_click`` / ``do_expand`` toggle each stage for ablation/controls. The function
@@ -1184,7 +1184,7 @@ def render_and_expand(
             # ---- BASELINE rendered markup BEFORE expansion --------------------- #
             # Capturing the rendered HTML here (post-consent, pre-expansion) gives us a
             # FLOOR: the JS-rendered document as delivered. The expansion sweep can only
-            # ADD to this — and to be robust against a destructive toggle (clicking an
+            # ADD to this - and to be robust against a destructive toggle (clicking an
             # already-open accordion closed, or a button that client-side-navigates), we
             # keep whichever of {pre-expansion, post-expansion} cleans to MORE text. So the
             # render is NEVER worse than the rendered-without-expansion baseline; expansion
@@ -1241,7 +1241,7 @@ def render_and_expand(
 
 
 # --------------------------------------------------------------------------- #
-# The capture session — one browser per site, two phases
+# The capture session - one browser per site, two phases
 # --------------------------------------------------------------------------- #
 
 def _observe(rows: List[Tuple[str, str]], site_e1: str, cookies: list,
@@ -1251,7 +1251,7 @@ def _observe(rows: List[Tuple[str, str]], site_e1: str, cookies: list,
     """Build a browser-network TPObservation from request rows + a cookie snapshot.
 
     ``rows`` is a list of (host, resource_type) pairs (already phase-filtered by the
-    caller). The observation is labeled source=browser_network — it was produced by a
+    caller). The observation is labeled source=browser_network - it was produced by a
     REAL browser session observing FIRED requests. ``page_url`` / ``page_role`` carry
     the interior-page provenance (home for the primary session, interior for crawled
     pages).
@@ -1287,7 +1287,7 @@ def _observe(rows: List[Tuple[str, str]], site_e1: str, cookies: list,
 
 
 # --------------------------------------------------------------------------- #
-# Multi-load TP union (P2-3 F60) — bridge the verified captures to tpunion.py
+# Multi-load TP union (P2-3 F60) - bridge the verified captures to tpunion.py
 # --------------------------------------------------------------------------- #
 
 def rebuild_multi_load_union(cap: "schema.ConsentCapture") -> None:
@@ -1296,7 +1296,7 @@ def rebuild_multi_load_union(cap: "schema.ConsentCapture") -> None:
     ``capture_site`` builds ``cap.multi_load_union`` from the browser loads (home pre/post +
     interior) BEFORE the pipeline-level STATIC fallback is attached. When the pipeline later
     attaches ``cap.static`` (a static_html corroboration/fallback observation), the stored union's
-    per-load provenance MISSES that static load — a static-contributed TP host has wrong/absent
+    per-load provenance MISSES that static load - a static-contributed TP host has wrong/absent
     "which load saw it" attribution (the union HOST SET stays correct; only provenance was wrong).
 
     This recomputes the WITHIN-SESSION union from the cap as it stands NOW, so ``cap.static`` is
@@ -1321,7 +1321,7 @@ def build_multi_load_union(captures: List[Tuple[str, "schema.ConsentCapture"]]
     Delegates the union + per-load provenance to the PURE ``tpunion`` module (no schema dep)
     and projects the result onto the schema struct. ONE capture yields a within-session union
     (home pre/post + interior + static loads); MULTIPLE captures (desktop + mobile) yield the
-    cross-device union — a mobile-only tracker AND a desktop-post-only tracker both land in the
+    cross-device union - a mobile-only tracker AND a desktop-post-only tracker both land in the
     reported set, each attributed to the load that saw it. Pure + deterministic so the
     adversarial verifier can recompute it from the raw per-load records.
     """
@@ -1371,16 +1371,16 @@ def capture_site(
 ) -> schema.ConsentCapture:
     """Run ONE two-phase consent-capture browser session and return ConsentCapture.
 
-    ``device`` (P1-3) is the device profile to EMULATE for this session — a name
+    ``device`` (P1-3) is the device profile to EMULATE for this session - a name
     ("desktop"|"mobile"), an explicit ``schema.DeviceProfile``, or None (-> desktop, the
-    historical default). It is threaded into ``browser.new_context(...)`` (the ONE seam —
+    historical default). It is threaded into ``browser.new_context(...)`` (the ONE seam -
     NO fork) so the whole session sees the emulated UA + viewport + dsf + touch, and is
-    STAMPED on every observation + the capture record (F67 — the exact device is recorded
+    STAMPED on every observation + the capture record (F67 - the exact device is recorded
     on EVERY capture, desktop too). A mobile session that FAILS still carries
     device.name="mobile" (honest residual: never a desktop fetch mislabeled mobile).
 
     ``do_click=False`` is the no-click control (criterion 4): same load, same
-    windows, same scroll, but the consent click is skipped — the result lands in
+    windows, same scroll, but the consent click is skipped - the result lands in
     ``.noclick_control`` when merged by the caller, OR is returned standalone with
     ``consent.click_ok=False`` for an independent control load.
 
@@ -1388,14 +1388,14 @@ def capture_site(
     crawled via GENERIC link heuristics (see ``_pick_interior_links``) AFTER the home
     post-phase; each yields a browser_network TPObservation with page_role=interior, and
     the union across home+interior is recomputed below. ``interior_settle_s`` is the
-    per-interior-page settle window (smaller than the home window — budget). With
+    per-interior-page settle window (smaller than the home window - budget). With
     interior_k=0 (default) the behaviour is exactly the P0-2 homepage-only capture.
 
     ``tp_categories_by_host`` (criterion 4 / F48): optional observed tracker categories
     per eTLD+1 host (from the site_spec TP metadata) used to tag recipient_class on the
     union hosts. Absent categories => the infra/CMP/cookie signals still drive the class.
 
-    The DoH flags (resolver.chromium_doh_flags) are MANDATORY — system DNS is
+    The DoH flags (resolver.chromium_doh_flags) are MANDATORY - system DNS is
     broken on the cluster. patchright is imported lazily so this module imports without
     a browser.
     """
@@ -1413,7 +1413,7 @@ def capture_site(
                       f"has_touch={profile.has_touch}"]
 
     # Stamp the device on the capture FIRST (before any browser work), so even an error /
-    # nav-failure path carries the device that was REQUESTED — a mobile session that fails
+    # nav-failure path carries the device that was REQUESTED - a mobile session that fails
     # is honestly device.name="mobile" + an error, never a desktop fetch mislabeled mobile.
     cap = schema.ConsentCapture(
         captured=False, site_etld1=site_e1, settle_window_s=round(settle_window_s, 2),
@@ -1435,7 +1435,7 @@ def capture_site(
         try:
             browser = pw.chromium.launch(headless=headless, args=flags)
             # P1-3: device emulation at the CONTEXT level (UA+viewport+dsf+is_mobile+
-            # has_touch) — the ONE seam, no fork. Images NOT blocked (no disable_resources).
+            # has_touch) - the ONE seam, no fork. Images NOT blocked (no disable_resources).
             context = browser.new_context(**ctx_kwargs)
             page = context.new_page()
 
@@ -1497,7 +1497,7 @@ def capture_site(
             # POST = the INCREMENTAL requests that fired AFTER the click (phase=="post").
             # This is the carry-forward FIX (criterion 5): post is NOT cumulative, so
             # superset_holds and strictly_larger are recomputed on genuine post-phase
-            # evidence — pre is no longer trivially a subset of post by construction.
+            # evidence - pre is no longer trivially a subset of post by construction.
             post_rows = [(h, rt) for (h, rt, ph) in requests_log if ph == "post"]
             cap.post = _observe(post_rows, site_e1, post_cookies, settle_window_s,
                                 "noclick_control" if not do_click else "post",
@@ -1537,11 +1537,11 @@ def capture_site(
         pre_hosts = set(cap.pre.tp_request_hosts)
         # POST is now the INCREMENTAL post-phase host set. The honest "what the post phase
         # added" is post_only (incremental). superset_holds is recomputed on the CUMULATIVE
-        # observed set vs pre — but because post is incremental, the cumulative set is
+        # observed set vs pre - but because post is incremental, the cumulative set is
         # pre ∪ post_incremental, so superset_holds checks whether pre is contained in the
         # full observed footprint, which is now a real (non-trivial) check: a host seen
         # ONLY in pre (and gone post) makes superset_holds True by inclusion in pre itself,
-        # while strictly_larger uses the incremental post-phase NEW hosts — the genuine
+        # while strictly_larger uses the incremental post-phase NEW hosts - the genuine
         # "click added trackers" signal, no longer guaranteed by a cumulative buffer.
         post_incremental_hosts = set(cap.post.tp_request_hosts)
         cumulative_hosts = pre_hosts | post_incremental_hosts
@@ -1552,7 +1552,7 @@ def capture_site(
         # "strictly larger" = the post phase fired NEW third-party hosts (incremental) OR
         # added third-party cookies. Because post is incremental, a post phase that fires
         # only already-seen hosts yields new_post_hosts=∅ and (if no new cookies) NOT
-        # strictly_larger — the carry-forward can no longer fake an improvement.
+        # strictly_larger - the carry-forward can no longer fake an improvement.
         cap.strictly_larger = (
             len(new_post_hosts) > 0 or
             (cap.post.tp_cookie_count > cap.pre.tp_cookie_count)
@@ -1590,7 +1590,7 @@ def capture_site(
     # The verified substrate already produced multiple LOADS (home pre, home post, each
     # interior page, the static observation). Union them WITH per-load provenance: which load
     # saw each TP, each load's own count, and the union's gain over the best single load. This
-    # is the F60 fix — a tracker that fires on ANY load is captured + attributable.
+    # is the F60 fix - a tracker that fires on ANY load is captured + attributable.
     try:
         cap.multi_load_union = build_multi_load_union([(profile.name, cap)])
         log.append(f"multi_load_union: n_loads={cap.multi_load_union.n_loads} "
@@ -1617,7 +1617,7 @@ def capture_site(
         log.append(f"recipient_tagging raised: {type(e).__name__}: {e}")
 
     # SOURCE label (F16): browser_network ONLY when a browser session genuinely OBSERVED
-    # the page — i.e. it captured AND navigation did not hard-error. A session whose
+    # the page - i.e. it captured AND navigation did not hard-error. A session whose
     # navigation was REFUSED/timed-out (cap.error set, pre/post are empty error phases)
     # observed nothing; calling that "browser_network" would repeat the v1 sin of claiming
     # an observation that did not happen. We label it none (the static fallback, run by the
@@ -1634,16 +1634,16 @@ def capture_site(
 
 
 # --------------------------------------------------------------------------- #
-# Mobile-vs-desktop TP delta (P1-3 criterion 3 / F38/F39) — pure, testable
+# Mobile-vs-desktop TP delta (P1-3 criterion 3 / F38/F39) - pure, testable
 # --------------------------------------------------------------------------- #
 
 def _cap_tp_hosts(cap: Optional["schema.ConsentCapture"]) -> set:
     """The honest site-level TP host SET for a capture (union across all phases+pages).
 
-    Prefers ``union_tp_hosts`` (home pre/post + interior + static, deduped to eTLD+1 — the
+    Prefers ``union_tp_hosts`` (home pre/post + interior + static, deduped to eTLD+1 - the
     P1-2 honest footprint). Falls back to pre/post hosts if the union is empty (older caps).
     Returns an empty set for a None / un-captured cap (an honest mobile FAILURE contributes
-    no hosts — never fabricated).
+    no hosts - never fabricated).
     """
     if cap is None:
         return set()
@@ -1672,15 +1672,15 @@ def compute_device_tp_delta(
 
     Returns a JSON-able dict documenting mobile and desktop as DIFFERENT observations:
 
-      * ``mobile_only`` / ``desktop_only`` / ``shared`` — eTLD+1 host LISTS (sorted) and
+      * ``mobile_only`` / ``desktop_only`` / ``shared`` - eTLD+1 host LISTS (sorted) and
         their counts. ``mobile_only`` is the F38/F39 payload: third parties a MOBILE crawl
         sees that the desktop crawl never did (mobile site variants / mobile SDKs).
-      * ``desktop_total`` / ``mobile_total`` — each device's full union TP count.
+      * ``desktop_total`` / ``mobile_total`` - each device's full union TP count.
       * per-device ``captured`` / ``source`` / ``verdict_class`` / ``error`` / ``final_url``
-        / device provenance (``device_name`` + ``viewport``) — so each side's OBSERVATION is
+        / device provenance (``device_name`` + ``viewport``) - so each side's OBSERVATION is
         auditable AND an honest mobile FAILURE is visible (captured=False, error set, the
-        device still labeled mobile — never a desktop fetch mislabeled mobile).
-      * ``mobile_only_recipient_class`` / ``desktop_only_recipient_class`` — the
+        device still labeled mobile - never a desktop fetch mislabeled mobile).
+      * ``mobile_only_recipient_class`` / ``desktop_only_recipient_class`` - the
         recipient_class of each diff host (data_recipient/infrastructure/cmp/...), so a
         mobile-only DATA RECIPIENT (the strongest privacy signal) is distinguishable from a
         mobile-only CDN.

@@ -1,13 +1,13 @@
 """
-scraper_v2.replay — reconstruct a discovery DECISION purely from the persisted trail (P1-8).
+scraper_v2.replay - reconstruct a discovery DECISION purely from the persisted trail (P1-8).
 
 WHY this exists
 ---------------
 P1-8 closes F59 end-to-end: the COMPLETE discovery attempt history (every candidate, its
-source, score, selected flag, rejection reason, http status, doc verdict — winner AND every
+source, score, selected flag, rejection reason, http status, doc verdict - winner AND every
 loser) must reach the persisted record and be REPLAYABLE. The acceptance gate (criterion 3)
 is: on >=15 sites, reconstruct WHY the selected policy won + why each runner-up lost PURELY
-from the persisted trail — NO re-fetch — including >=3 sites where the FIRST candidate was
+from the persisted trail - NO re-fetch - including >=3 sites where the FIRST candidate was
 rejected and a LATER one won.
 
 This module is the replay engine. Given a decoded ``schema.SiteRecord`` (or just a doc's
@@ -15,11 +15,11 @@ This module is the replay engine. Given a decoded ``schema.SiteRecord`` (or just
 
   * lists the WINNER(s) and the precise reason each won (verdict + score + source);
   * lists every LOSER with its concrete rejection reason;
-  * flags ``first_rejected_later_won`` — the case where the first-tried candidate lost and
+  * flags ``first_rejected_later_won`` - the case where the first-tried candidate lost and
     a later candidate won (the strongest F59 proof: order-dependent, replayable);
-  * asserts COMPLETENESS — the persisted candidates_overflow makes any truncation explicit;
+  * asserts COMPLETENESS - the persisted candidates_overflow makes any truncation explicit;
   * is PURE: it touches only the persisted trail. It never fetches. If the trail does not
-    justify the recorded selection, ``justified`` is False — that is the adversarial-verifier
+    justify the recorded selection, ``justified`` is False - that is the adversarial-verifier
     hook (a selected doc whose trail does not justify selection = FAIL).
 
 It works for BOTH discovery paths:
@@ -41,7 +41,7 @@ except ImportError:  # pragma: no cover
 
 
 # --------------------------------------------------------------------------- #
-# Replay result structs (plain dataclasses — the replay is an analysis, not a record).
+# Replay result structs (plain dataclasses - the replay is an analysis, not a record).
 # --------------------------------------------------------------------------- #
 
 @dataclass
@@ -112,7 +112,7 @@ def replay_companion_trail(doc: "schema.DocumentRecord") -> DecisionReplay:
     rep = DecisionReplay(stage="companion", key=key, n_candidates=len(cands),
                          overflow=getattr(prov, "candidates_overflow", 0))
 
-    # rank by score (desc) for the "rank" annotation — ties keep discovery order.
+    # rank by score (desc) for the "rank" annotation - ties keep discovery order.
     order = sorted(range(len(cands)), key=lambda i: -(cands[i].score or 0.0))
     rank_of = {idx: r for r, idx in enumerate(order)}
 
@@ -120,7 +120,7 @@ def replay_companion_trail(doc: "schema.DocumentRecord") -> DecisionReplay:
     seen_winner_after_first_reject = False
     for i, c in enumerate(cands):
         # the home/policy seed candidate (selected, no companion role) is not a companion
-        # decision — skip it from the win/lose census but keep it counted.
+        # decision - skip it from the win/lose census but keep it counted.
         cr = CandidateReplay(
             url=c.url, role=c.role, source=c.source, score=c.score, selected=c.selected,
             http_status=c.http_status,
@@ -162,7 +162,7 @@ def replay_vendor_trail(tp: "schema.ThirdPartyRecord") -> DecisionReplay:
     The winner is the candidate the mapping chose (selected==True). Each loser carries why
     it lost (not aligned / lost the rank / not a privacy policy / infra). ``justified`` is
     False if the chosen policy_url is not among the selected candidates, or a selected
-    candidate carries a rejection reason, or a loser has no reason — the completeness/
+    candidate carries a rejection reason, or a loser has no reason - the completeness/
     consistency gate. ``first_rejected_later_won`` fires when the first candidate tried lost
     and a later one won (the F59 order-dependent case).
     """
@@ -184,7 +184,7 @@ def replay_vendor_trail(tp: "schema.ThirdPartyRecord") -> DecisionReplay:
     chosen = tp.mapping.policy_url if tp.mapping else trail.policy_url
 
     order = sorted(range(len(cands)), key=lambda i: (
-        # aligned first, then privacy-policy, then http ok — purely from persisted fields
+        # aligned first, then privacy-policy, then http ok - purely from persisted fields
         0 if cands[i].selected else 1,
         0 if cands[i].aligned else 1,
     ))

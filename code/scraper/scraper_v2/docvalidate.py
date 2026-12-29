@@ -1,5 +1,5 @@
 """
-scraper_v2.docvalidate — STRUCTURE-aware document-type validator (P0-4).
+scraper_v2.docvalidate - STRUCTURE-aware document-type validator (P0-4).
 
 WHY this exists
 ---------------
@@ -8,7 +8,7 @@ because its only gate was a keyword-count heuristic (``policy_likeliness_score``
 +1.2 per matched generic term, +6 for length). That heuristic let through:
 
   * a OneTrust cookie-consent MARKETING brochure (28 flagship sites, identical
-    11023-char text) — it mentions "privacy"/"cookie" many times (F5);
+    11023-char text) - it mentions "privacy"/"cookie" many times (F5);
   * a Portuguese religious devotional 1253 words long (F5/F10);
   * Terms-of-Service and cookie-only pages with one "privacy" token (F9);
   * homepages / sitemaps / news articles via the pandoc fallback (F10/F24);
@@ -19,7 +19,7 @@ A *privacy policy* is not "a page that says privacy a lot." It is a document wit
 a recognisable STRUCTURE: it tells the reader (1) what personal data is COLLECTED,
 (2) how it is USED, (3) with whom it is SHARED, (4) the reader's RIGHTS, plus
 usually retention, a data-controller identity / contact, and a legal basis. This
-module scores that STRUCTURE — across languages — and uses the *competing*
+module scores that STRUCTURE - across languages - and uses the *competing*
 document types (cookie / ToS / marketing / AUP / stub / homepage / nav) as
 discriminators, so a doc that is mostly-cookie-table or mostly-license-terms is
 NOT mislabelled a privacy policy even when it name-drops "privacy".
@@ -32,7 +32,7 @@ DESIGN PRINCIPLES (gate criterion 1)
   say "privacy" 40 times (OneTrust marketing) and still have 0 privacy sections.
 * LANGUAGE-AGNOSTIC for the doc TYPE. Section detection uses multilingual cue sets
   (en/fr/de/es/it/pt/nl + CJK/structural fallbacks). A non-English true policy is
-  NEVER auto-rejected — the English FILTER is P1-4's job, not ours. We expose a
+  NEVER auto-rejected - the English FILTER is P1-4's job, not ours. We expose a
   ``language_hint`` but never reject on it.
 * DISCRIMINATORS decide ties. cookie-table density, license/liability/arbitration
   dominance, marketing CTA density, prohibited-use enumeration (AUP), and stub/
@@ -72,13 +72,13 @@ DOC_CLASSES = (
 class DocVerdict(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """Verdict for one document (criterion 1).
 
-    * ``doc_class``         — best-matching class from DOC_CLASSES.
-    * ``is_privacy_policy`` — convenience bool (doc_class == privacy_policy).
-    * ``confidence``        — 0..1, margin-based; borderline ~0.5, not ~1.0.
-    * ``signals``           — ordered, human-readable evidence the auditor reads:
+    * ``doc_class``         - best-matching class from DOC_CLASSES.
+    * ``is_privacy_policy`` - convenience bool (doc_class == privacy_policy).
+    * ``confidence``        - 0..1, margin-based; borderline ~0.5, not ~1.0.
+    * ``signals``           - ordered, human-readable evidence the auditor reads:
                               every fired detector with its contribution.
-    * ``scores``            — per-class raw scores (for the adversarial recompute).
-    * ``language_hint``     — best-effort language family; NEVER a reject reason.
+    * ``scores``            - per-class raw scores (for the adversarial recompute).
+    * ``language_hint``     - best-effort language family; NEVER a reject reason.
     """
     doc_class: str
     is_privacy_policy: bool
@@ -129,7 +129,7 @@ SEC_COLLECT = _rx(
     # nl
     r"gegevens die (wij|we) verzamelen", r"welke (persoons)?gegevens",
     r"verzamelen (wij|we)",
-    # cjk (collect / personal information) — broadened
+    # cjk (collect / personal information) - broadened
     r"收集(的|您的)?(个人)?信息", r"我们(会)?收集", r"取得する個人情報", r"収集する(個人)?情報",
     r"個人情報(を|の)(収集|取得)", r"取得(する|します)", r"蒐集(個人)?(資料|資訊)", r"我們(會)?(收集|蒐集)",
     r"收集.{0,4}个人信息", r"個人資料.{0,4}收集",
@@ -199,7 +199,7 @@ SEC_USE = _rx(
     r"tratamento (dos )?(seus )?dados pessoais", r"para que (utilizamos|usamos)",
     # nl
     r"hoe (wij|we) (uw )?gegevens gebruiken", r"doeleinden", r"gebruik van (uw )?gegevens",
-    # cjk — broadened
+    # cjk - broadened
     r"如何使用", r"使用(您的)?(个人)?信息", r"利用目的", r"情報の利用", r"個人情報の(利用|使用)",
     r"利用(する|します|目的)", r"使用.{0,4}个人信息", r"如何運用",
     # ko (purpose of use / processing purpose)
@@ -223,7 +223,7 @@ SEC_USE = _rx(
 )
 
 # --- SECTION 3: SHARING / disclosure to third parties ---------------------- #
-# NOTE: kept data-centric so it does NOT fire on "third-party cookies" alone — the
+# NOTE: kept data-centric so it does NOT fire on "third-party cookies" alone - the
 # cookie-dominance gate handles cookie pages; here we require data/info disclosure.
 SEC_SHARE = _rx(
     r"\b(share|sharing|disclos\w+) (your |of |personal |the )?(data|information)\b",
@@ -234,7 +234,7 @@ SEC_SHARE = _rx(
     r"\bwith whom (we|do we) (share|disclose)\b",
     r"\brecipients of (the )?(data|personal)\b",
     # additional EN sharing/disclosure phrasings real policies use that the above miss
-    # (TIGHT — must concern PERSONAL data/information disclosure, not a bare third-party
+    # (TIGHT - must concern PERSONAL data/information disclosure, not a bare third-party
     # mention that a cookie/ToS page also carries).
     r"\bwe (do not|don'?t|never|won'?t) (share|sell|disclose|rent|trade) (your |personal |any |this )?(information|data|personal)\b",
     r"\b(share|disclose|sell|transfer) (it|them|this information|this data|your data|your information) (with|to)\b",
@@ -254,7 +254,7 @@ SEC_SHARE = _rx(
     r"compartilhamento", r"partilha de dados", r"divulgação", r"terceiros",
     # nl
     r"delen van (uw )?gegevens", r"verstrekking aan derden", r"ontvangers", r"derden",
-    # cjk — broadened
+    # cjk - broadened
     r"共享|披露|向第三方", r"第三者(へ)?(の)?提供|個人情報の提供", r"提供先", r"第三方(共享|提供)",
     r"與第三方|向第三方提供", r"委託|共同利用",
     # ko (provision to third parties / sharing)
@@ -287,7 +287,7 @@ SEC_RIGHTS = _rx(
     r"\b(user|users'?) rights\b", r"\bchoices (you have|and rights|about your)\b",
     r"\byou (have|can) (the )?(right|choices?)\b.*\b(access|delete|correct|data|information)\b",
     r"\brights (regarding|over|relating to) (your )?(personal )?(data|information)\b",
-    # additional EN rights phrasings real policies use (TIGHT — must be data-subject
+    # additional EN rights phrasings real policies use (TIGHT - must be data-subject
     # rights register, not generic "update your info"). The right to access/correct/delete
     # one's PERSONAL data, or to ask us to do so.
     r"\b(access|correct|rectify|delete|erase|review) (and \w+ )?your personal (information|data)\b",
@@ -308,7 +308,7 @@ SEC_RIGHTS = _rx(
     r"seus direitos", r"direito de (acesso|retificação|eliminação|oposição|portabilidade)",
     # nl
     r"uw rechten", r"recht op (inzage|rectificatie|verwijdering|bezwaar|overdraagbaarheid)",
-    # cjk — broadened
+    # cjk - broadened
     r"您的权利|访问.{0,4}更正.{0,4}删除", r"あなたの権利|開示.{0,2}訂正.{0,2}削除",
     r"(個人情報|本人)の(開示|訂正|削除|利用停止)", r"権利", r"用户的权利|您的權利",
     r"訪問.{0,4}更正", r"撤回(同意)?",
@@ -371,7 +371,7 @@ SEC_CONTACT = _rx(
     r"administrator danych", r"inspektor ochrony danych", r"kontakt",
 )
 
-# --- LEGAL BASIS vocabulary (GDPR/CCPA) — strong privacy-policy marker ------ #
+# --- LEGAL BASIS vocabulary (GDPR/CCPA) - strong privacy-policy marker ------ #
 LEGAL_BASIS = _rx(
     r"\b(gdpr|general data protection regulation)\b", r"\bccpa\b", r"\bcpra\b",
     r"\barticle \d+ (of (the )?gdpr|gdpr)\b", r"\blegal basis\b", r"\blegitimate interest\b",
@@ -444,7 +444,7 @@ COOKIE_TABLE = _rx(
     # generic non-English "manage/accept/reject cookies" consent verbs
     r"cookie\s*(toestemming|instellingen|beheren)",
     # Finnish (eväste) / Estonian (küpsis) / Polish (ciasteczka) / Czech (soubory cookie)
-    # native cookie-type + cookie-management register — the word for "cookie" is NATIVE
+    # native cookie-type + cookie-management register - the word for "cookie" is NATIVE
     # in these languages, so the Latin "cookie" loanword never appears (criterion 3).
     r"(välttämättöm|toiminnallis|analyysi|markkinointi|kolmansien osapuolten)\w*\s+eväste",
     r"eväste(asetukset|et|iden|illä|iden avulla)", r"hallinnoi\s+eväste",
@@ -478,7 +478,7 @@ COOKIE_WORD = _rx(
     r"クッキー", r"쿠키", r"曲奇|甜餅乾",  # native CJK cookie word (ja/ko/zh)
     r"çerez(ler(i|imiz)?)?",   # tr
     r"témoins?( de connexion)?",  # fr (Canadian)
-    r"\bkek(ler)?\b",          # (rare) — kept narrow
+    r"\bkek(ler)?\b",          # (rare) - kept narrow
     r"\bcookie-?dateien?\b",   # de compound
     r"eväste\w*",              # fi (native: eväste = cookie)
     r"küpsis\w*",              # et (native: küpsis = cookie)
@@ -512,7 +512,7 @@ TOS_TERMS = _rx(
     r"felhasználási feltételek",                                                       # hu terms
 )
 
-# ToS HARD markers — phrases that only a Terms/agreement document carries. These
+# ToS HARD markers - phrases that only a Terms/agreement document carries. These
 # are the spine of a contract between the user and the service (not a data notice).
 TOS_HARD = _rx(
     r"\bthese terms (of (use|service))?\b.*\b(govern|apply|constitute|agreement)\b",
@@ -556,7 +556,7 @@ TOS_HARD = _rx(
 )
 
 # BINDING-CONTRACT CONCEPT FAMILIES (structural fix C, language-agnostic). A Terms /
-# user-agreement / public-offer ENUMERATES a recognisable set of contract clauses —
+# user-agreement / public-offer ENUMERATES a recognisable set of contract clauses -
 # license grant, limitation of liability, arbitration / governing law, indemnification,
 # intellectual-property reservation, termination of the account, warranty disclaimer. A
 # privacy policy describes DATA practices and never enumerates this clause set. Detecting
@@ -566,7 +566,7 @@ TOS_HARD = _rx(
 # in a language whose exact acceptance phrasing we have not enumerated. Each family lists
 # the major-language roots/loanwords; "arbitration"/"license"/"indemnif" are loanwords in
 # many languages, the rest carry the local legal root. This is concept-level, not case-
-# level, vocabulary — the same families recur in every ToS.
+# level, vocabulary - the same families recur in every ToS.
 _TOS_CONCEPT_FAMILIES = [
     # license to use
     _rx(r"\blicen[sc]e\b", r"licen[çc]a", r"licencia", r"lizenz", r"licenza",
@@ -709,15 +709,15 @@ CJK_RX = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
 
 
 # --------------------------------------------------------------------------- #
-# TITLE class — a document's own self-description (heading/<title>) is a strong
+# TITLE class - a document's own self-description (heading/<title>) is a strong
 # prior. "Cookie Policy" / "Terms of Use" / "Privacy Policy" / "Acceptable Use".
 # Multilingual. Combined titles ("Privacy Policy and Terms of Use") resolve to
 # privacy IF privacy appears (a combined doc that carries privacy structure is a
-# privacy policy that also has terms — not a pure ToS).
+# privacy policy that also has terms - not a pure ToS).
 # --------------------------------------------------------------------------- #
 TITLE_PRIVACY = _rx(
     # --- English (incl. a GUARDED bare "Privacy": the WHOLE title is just
-    #     "Privacy" / "Privacy & Cookies" etc. — NOT "Privatization"/"Private").
+    #     "Privacy" / "Privacy & Cookies" etc. - NOT "Privatization"/"Private").
     r"\bprivacy (policy|notice|statement|center|centre|charter|practices|principles|commitment|promise|pledge|rules)\b",
     r"\bprivacy\b.*\bpolicy\b",
     r"\bdata protection (policy|notice|statement|declaration)\b",
@@ -809,21 +809,21 @@ TITLE_AUP = _rx(r"\bacceptable use policy\b", r"\baup\b", r"\bacceptable use\b")
 # GUARDED bare-"Privacy" path: the WHOLE title (stripped of markdown/punctuation/
 # trailing site-name) is exactly the word "privacy" (or its bare-word equivalent in
 # a handful of languages). A bare "Privacy" heading is a privacy-policy self-
-# description — but ONLY when the title is essentially nothing but that word, so
+# description - but ONLY when the title is essentially nothing but that word, so
 # "Privatization Notice" / "Private Equity" never trip it. The downstream STRUCTURE
 # GATE still has to hold; the bare title only supplies the prior.
 _BARE_PRIVACY_TITLE = re.compile(
-    r"^[\s*#>\-–—•|]*"
+    r"^[\s*#>\-–\N{EM DASH}•|]*"
     r"(privacy(\s*(policy|notice|statement|center|centre))?|"
     r"confidentialité|datenschutz|privacidad|privacidade|riservatezza|"
     r"gizlilik|απορρήτου|prywatność|конфиденциальности|"
     r"プライバシー|個人情報保護方針|隐私|隱私|개인정보|الخصوصية|privatliv|integritet|tietosuoja)"
-    r"[\s*#>\-–—•|.:,;]*$",
+    r"[\s*#>\-–\N{EM DASH}•|.:,;]*$",
     re.I,
 )
-# Strip a trailing " | SiteName" / " - SiteName" / " — SiteName" suffix so a title
+# Strip a trailing " | SiteName" / " - SiteName" / " - SiteName" suffix so a title
 # like "Privacy | Example.com" still reads as a bare privacy title.
-_TITLE_SUFFIX = re.compile(r"\s*[|\-–—:·]\s*[^|\-–—:·]{1,40}$")
+_TITLE_SUFFIX = re.compile(r"\s*[|\-–\N{EM DASH}:·]\s*[^|\-–\N{EM DASH}:·]{1,40}$")
 
 
 def _is_bare_privacy_title(title: str) -> bool:
@@ -872,7 +872,7 @@ def _word_count(text: str) -> int:
 
 
 # --------------------------------------------------------------------------- #
-# Language hint (best-effort, NEVER a reject reason — criterion 1).
+# Language hint (best-effort, NEVER a reject reason - criterion 1).
 # --------------------------------------------------------------------------- #
 _EN_STOP = {"the", "and", "of", "to", "in", "is", "you", "your", "we", "our",
             "for", "that", "this", "with", "are", "or", "may", "will", "as", "by"}
@@ -884,7 +884,7 @@ _EN_STOP = {"the", "and", "of", "to", "in", "is", "you", "your", "we", "our",
 # non-English language and routed through the non-English relaxation (criterion 2).
 _DIACRITIC_RX = re.compile(r"[À-ÖØ-öø-ÿĀ-ɏ]")
 
-# Non-English function words that are UNAMBIGUOUS — they do NOT appear in English
+# Non-English function words that are UNAMBIGUOUS - they do NOT appear in English
 # text. (We drop English-ambiguous tokens like "data"/"non"/"in"/"a" that nominalized
 # English coincidentally hits.) A run of these is positive non-English evidence even
 # when the script carries no diacritics (e.g. an umlaut-free German cookie page).
@@ -954,17 +954,17 @@ def _language_hint(text: str) -> Optional[str]:
     # fiancée) accumulates 15-25 diacritics over 3-4 KB of text yet is unmistakably
     # English. The structural discriminator is DENSITY + GENUINE non-English function
     # words, NOT a raw diacritic count:
-    #   * diacritic DENSITY per character — real non-English Latin prose runs
+    #   * diacritic DENSITY per character - real non-English Latin prose runs
     #     ~0.015-0.07 accented chars/char; borrowed-loanword English runs ~0.005, an
     #     order of magnitude lower. We require >= 0.012 (well below any real fr/es/it/
     #     tr/pl/pt/nordic policy, well above borrowed-word English).
-    #   * a run of UNAMBIGUOUS non-English function words (n_nonen) — these do NOT
+    #   * a run of UNAMBIGUOUS non-English function words (n_nonen) - these do NOT
     #     appear in English at all, so even a SINGLE-script English page with borrowed
     #     diacritics scores 0 here while real non-English prose scores many.
     # Declaring a SPECIFIC non-English language additionally REQUIRES n_nonen evidence
     # (below), so the English-ambiguous per-language counters ("per"/"con"/"non") can
     # never elect a language on their own. Without either signal Latin-script text
-    # defaults to English (the safe label — the English bar is unchanged, and a
+    # defaults to English (the safe label - the English bar is unchanged, and a
     # non-English relaxation is never granted to it).
     head_letters = text[:4000]
     n_dia = sum(1 for c in head_letters if _DIACRITIC_RX.match(c))
@@ -1010,7 +1010,7 @@ def _language_hint(text: str) -> Optional[str]:
 # GB2312/Shift-JIS/Big5/EUC body that was wrongly decoded as latin-1/cp1252
 # upstream), the privacy SECTIONS become unrecognisable and the doc is mislabelled.
 # We DETECT that mojibake signature and, when a clean UTF-8 round-trip exists,
-# SALVAGE the text before classification — a defensive net, not a replacement for
+# SALVAGE the text before classification - a defensive net, not a replacement for
 # decode.py. classify_bytes() is the bytes-first entry point that runs decode.py.
 # --------------------------------------------------------------------------- #
 # Classic UTF-8-decoded-as-latin1/cp1252 mojibake runs (Ã©, â€™, ã‚, å¤, ï¼ ...).
@@ -1200,7 +1200,7 @@ def classify(
     cookie_declared = url_is_cookie or title_starts_cookie or bool(COOKIE_TITLEY.search(title or ""))
     # COOKIE-REGISTER SATURATION (structural fix C, language-agnostic). The cookie
     # TABLE register (strictly-necessary/functional/analytics/marketing cookie TYPES,
-    # cookie-management verbs, third-party-cookie, session/persistent — localised across
+    # cookie-management verbs, third-party-cookie, session/persistent - localised across
     # languages) is the spine of a cookie-consent page; its DENSITY per 1000 words is a
     # script/loanword-independent measure of how cookie-concentrated the document is. A
     # page SATURATED with the cookie-type register whose data-practice sections all fire
@@ -1213,7 +1213,7 @@ def classify(
     # cookie-management verbs, third-party-cookie). A real short privacy policy that merely
     # mentions the word "cookie" has MODERATE word density (~20-30/1000) and LOW table
     # density; a cookie-consent page either enumerates the cookie TYPES (high table density)
-    # or is OVERWHELMINGLY cookie-worded (>=40/1000 — an order above a policy's incidental
+    # or is OVERWHELMINGLY cookie-worded (>=40/1000 - an order above a policy's incidental
     # mentions, the threshold a native-cookie-word page like Hungarian süti / Norwegian
     # informasjonskapsler reaches). The moderate word-density band (22-40) no longer trips
     # saturation, so real short policies discussing cookies stay privacy.
@@ -1245,16 +1245,16 @@ def classify(
     extreme_cookie = cookie_table_density >= 30 or cookie_word_density >= 40
     cookie_breadth_beyond = (n_sections >= 5 and core >= 3 and legal
                              and cookie_table_density < 30 and not extreme_cookie)
-    # The cookie-SATURATION escalation (Fix C) — promoting a page to cookie_dominant even when
-    # rights+legal fire — must DISCRIMINATE a real combined Privacy+Cookie policy (privacy-
-    # titled: on.com / datatables / rbc — these stay privacy) from a cookie-CONSENT page whose
+    # The cookie-SATURATION escalation (Fix C) - promoting a page to cookie_dominant even when
+    # rights+legal fire - must DISCRIMINATE a real combined Privacy+Cookie policy (privacy-
+    # titled: on.com / datatables / rbc - these stay privacy) from a cookie-CONSENT page whose
     # every data sentence is cookie copy (scania: URL /cookies.html + title "We use cookies...",
-    # cookie-declared, NOT privacy-titled — this is a cookie policy even though the broadened
+    # cookie-declared, NOT privacy-titled - this is a cookie policy even though the broadened
     # SEC_SHARE cue now also fires on its "third-party cookies share data" sentence, making the
     # structure look complete). The discriminator is COOKIE-DECLARED (URL/title says cookies)
     # AND NOT privacy-titled. For NON-ENGLISH the escalation stays broad (the localised cookie-
     # saturation FP class). For ENGLISH it fires only on a cookie-declared, non-privacy-titled
-    # page — so a real English privacy-titled combined hub is never escalated (0 English
+    # page - so a real English privacy-titled combined hub is never escalated (0 English
     # regression), while the scania-class English cookie page is still caught.
     lang_is_en = lang in (None, "en")
     cookie_saturation_applies = (not lang_is_en) or (cookie_declared and not (tclass == DC_PRIVACY))
@@ -1284,7 +1284,7 @@ def classify(
         # NOT centred on cookies, it's a full privacy policy that discusses cookies
         # -> dampen cookie_score. "Broad" = >=3 core sections incl. rights/share.
         # EXCEPTION (fix C): a cookie-SATURATED page is NOT a privacy policy that merely
-        # discusses cookies — its breadth IS the cookie register — so the dampening must
+        # discusses cookies - its breadth IS the cookie register - so the dampening must
         # not fire; otherwise the GDPR-rights paragraph that lit core/rights would shrink
         # the cookie competitor below a privacy footer.
         broad_privacy = (core >= 3 and sec_flags["rights"] and tclass != DC_COOKIE
@@ -1308,7 +1308,7 @@ def classify(
     tos_concepts = sum(1 for fam in _TOS_CONCEPT_FAMILIES if fam.search(blob))
     accept_pattern = bool(_USE_VERB.search(blob) and _AGREE_VERB.search(blob))
     # A ToS spine in ANY language: >=3 distinct contract concepts, OR >=2 concepts plus
-    # the acceptance pattern. This is the non-Latin analogue of tos_hard_hits — it marks
+    # the acceptance pattern. This is the non-Latin analogue of tos_hard_hits - it marks
     # the binding-contract register even when the exact hard-marker phrasing is absent.
     contract_register = tos_concepts >= 3 or (tos_concepts >= 2 and accept_pattern)
     tos_score = 0.0
@@ -1385,23 +1385,23 @@ def classify(
     _top_comp_class = max(_competitor_scores, key=_competitor_scores.get)
     _top_comp_score = _competitor_scores[_top_comp_class]
 
-    # privacy ACCEPTANCE gate — the VERIFIED-P0-4 gate, RESTORED for ALL languages
+    # privacy ACCEPTANCE gate - the VERIFIED-P0-4 gate, RESTORED for ALL languages
     # (supervisor decision: the two-spine genuine_breadth requirement and the low-section
-    # language-aware relaxation are REMOVED — both proved precision-unsafe and the breadth
+    # language-aware relaxation are REMOVED - both proved precision-unsafe and the breadth
     # requirement regressed 106 real English policies at population scale). A real privacy
     # policy needs structural breadth: >=3 distinct sections AND >=2 of the core-four, OR
     # (>=2 sections + legal basis + >=2 core + substantial length). This is the SAME gate
     # the verified-P0-4 baseline used; the multilingual recovery comes from the SAFE-ADDITIVE
     # side (broader TITLE_PRIVACY, enriched non-English SEC_* cues, classify_bytes decode),
     # so a real non-English policy now fires >=3 sections and clears THIS standard gate on
-    # its own — the gate is NOT relaxed.
+    # its own - the gate is NOT relaxed.
     is_non_english = lang not in (None, "en")
     privacy_qualifies = (
         (n_sections >= 3 and core >= 2)
         or (n_sections >= 2 and legal and core >= 2 and wc >= 250)
     )
     # TITLE OVERRIDE: if the doc TITLES ITSELF as a competing type (cookie/tos/aup)
-    # and NOT as a privacy policy, demand DECISIVE privacy dominance — a small
+    # and NOT as a privacy policy, demand DECISIVE privacy dominance - a small
     # privacy blurb inside a "Terms of Use" or "Cookie Policy" must NOT flip it.
     competitor_title = tclass in (DC_COOKIE, DC_TOS, DC_AUP)
     if competitor_title:
@@ -1413,7 +1413,7 @@ def classify(
             signals.append(f"title={tclass} & privacy structure NOT decisive "
                            f"(sections={n_sections} core={core} rights={sec_flags['rights']}) "
                            f"-> privacy gate CLOSED by competitor title")
-    # A doc TITLING ITSELF a privacy policy supplies a strong PRIOR — but a privacy
+    # A doc TITLING ITSELF a privacy policy supplies a strong PRIOR - but a privacy
     # title is NEVER a full override (structural fix A). The competitor-dominance
     # overrides below run REGARDLESS of the privacy title; a privacy-titled doc that is
     # dominantly a cookie / ToS / AUP page (its competitor register saturates and
@@ -1423,7 +1423,7 @@ def classify(
     # Unified MARGIN PRIOR: the top competitor exceeds privacy_score by a meaningful
     # margin => the document is dominantly that competitor (cookie/ToS/AUP/marketing),
     # whatever its title or section count. This single structural fact powers every
-    # dominance override and the title-exemption denial — so a CGU titled Confidentialité
+    # dominance override and the title-exemption denial - so a CGU titled Confidentialité
     # (tos_score 20 >> privacy 11.5) or an Оферта titled Политика (tos 11 ~ privacy 11.5)
     # is closed even though privacy_titled is true.
     competitor_dominates = _top_comp_score > privacy_score + 0.5
@@ -1433,7 +1433,7 @@ def classify(
     # arbitration) is a Terms-of-Service / user agreement even if it cross-references a
     # privacy policy and fires some privacy sections. Fires on the English hard-markers
     # (>=2) OR the language-agnostic contract register (>=3 distinct contract concepts, or
-    # >=2 + acceptance pattern) — so a non-Latin ToS whose exact phrasing we never
+    # >=2 + acceptance pattern) - so a non-Latin ToS whose exact phrasing we never
     # enumerated is still caught structurally.
     #
     # The privacy TITLE is a PRIOR, not a shield (fix A), but it IS a prior: a doc that
@@ -1444,7 +1444,7 @@ def classify(
     # ("license / termination / liability"; privacy-titled, tos_score < privacy_score) a
     # privacy policy, while a privacy-titled CGU/Оферта (tos_score >> privacy_score) is a ToS.
     # GENUINELY-COMPLETE PRIVACY STRUCTURE (the verified-P0-4 real-policy signature):
-    # an EXHAUSTIVE data-practice document — >=5 distinct sections, the load-bearing
+    # an EXHAUSTIVE data-practice document - >=5 distinct sections, the load-bearing
     # core (collect/use/share/rights) substantially present (core>=3) WITH the rights
     # spine, AND a legal basis. This is the structure a real comprehensive privacy
     # policy (Malwarebytes / Sophos / Kaggle / dictionary.com combined Terms+Privacy)
@@ -1459,8 +1459,8 @@ def classify(
     # cookie-saturated page's "completeness" IS its cookie register (handled below).
     # GENUINELY-COMPLETE = an EXHAUSTIVE legally-grounded data document: >=5 sections,
     # core>=3 WITH rights, AND a legal basis. This is a privacy policy whatever its title
-    # (real policies are sometimes captured with a junk first-line "title" — Effective
-    # Date... / **Website')... — so the privacy-title prior is absent; the verified-P0-4
+    # (real policies are sometimes captured with a junk first-line "title" - Effective
+    # Date... / **Website')... - so the privacy-title prior is absent; the verified-P0-4
     # baseline accepted them on STRUCTURE alone). A privacy TITLE additionally qualifies a
     # 4-section legal-grounded structure as complete (a combined privacy hub). The only
     # complete-structure precision case is cookie-saturated and caught by the extreme-cookie
@@ -1475,9 +1475,9 @@ def classify(
         if privacy_titled and is_non_english:
             # NON-ENGLISH privacy-titled precision improvement (Fix A): a privacy-titled
             # CGU / Оферта / Regulamin (its localised contract register dominates) is a ToS,
-            # not a privacy policy — closed UNLESS the structure is genuinely complete and the
+            # not a privacy policy - closed UNLESS the structure is genuinely complete and the
             # contract register is not overwhelming. (The English path below is the verified-
-            # P0-4 baseline — the privacy-title override never fired on English, so applying it
+            # P0-4 baseline - the privacy-title override never fired on English, so applying it
             # to English regressed real combined Terms+Privacy policies; we keep English at
             # baseline and apply this stricter override only to non-English, where the multi-
             # lingual competitor-titled-privacy FPs live.)
@@ -1490,10 +1490,10 @@ def classify(
         elif privacy_titled:
             # ENGLISH privacy-titled: near-baseline. A real English combined "Terms of Service
             # & Privacy Policy" hub (dictionary.com / thesaurus.com / providence) stays a
-            # privacy policy — the baseline ToS override never fired on privacy-titled docs. The
+            # privacy policy - the baseline ToS override never fired on privacy-titled docs. The
             # ONLY English privacy-titled doc we close is one that ENUMERATES the FULL contract
             # clause set (>=5 distinct contract-concept families: license+liability+arbitration+
-            # indemnity+IP+termination) AND is NOT a genuinely-complete privacy structure — i.e.
+            # indemnity+IP+termination) AND is NOT a genuinely-complete privacy structure - i.e.
             # a genuine ToS wearing a privacy title (en_tos_cliche: 6 concepts, no legal, no
             # share). A real combined hub carries only a FEW distinct concepts as cross-refs and/
             # or a complete structure, so it stays open (0 English regression).
@@ -1503,12 +1503,12 @@ def classify(
             # hard-markers trigger; close unless the structure is fully complete.
             close_tos = (not truly_full_privacy) and not genuinely_complete_privacy
         else:
-            # ENGLISH not-privacy-titled: VERIFIED-P0-4 BASELINE — close only on the baseline
+            # ENGLISH not-privacy-titled: VERIFIED-P0-4 BASELINE - close only on the baseline
             # hard-marker trigger (tos_hard_hits>=2), NOT the Fix-C contract_register (which
             # fires on real English policies that cross-reference a few contract concepts:
             # goodsync / dmac / asclepiuswellness). A GENUINELY-COMPLETE structure (n>=5,
             # core>=3, rights, legal) is a privacy policy even with a high tos_term count and
-            # a competitor margin — lockheedmartin: a full 5-section legal-grounded policy
+            # a competitor margin - lockheedmartin: a full 5-section legal-grounded policy
             # captured with a "Disclaimer" first-line title (no privacy-title prior) that the
             # baseline accepted; the competitor-margin must not close it.
             close_tos = (tos_hard_hits >= 2 and not truly_full_privacy
@@ -1523,7 +1523,7 @@ def classify(
     # privacy-titled, carries HEAVY terms-of-service / commercial-contract vocabulary
     # (이용약관 / Оферта / Условия / ketentuan layanan ...), and does NOT present the
     # COMPLETE privacy structure (>=4 sections incl. rights) is a Terms / user-agreement
-    # / marketplace-offer that merely contains data clauses — NOT a privacy policy. The
+    # / marketplace-offer that merely contains data clauses - NOT a privacy policy. The
     # English TOS_HARD markers don't fire on these non-Latin contracts, so this density
     # check is the non-English analogue. Privacy-TITLED docs are exempt (a privacy notice
     # may quote terms); fully-complete privacy structures are exempt (a real combined
@@ -1544,8 +1544,8 @@ def classify(
     # closing a CGU/mentions-légales page (paris.fr: 4 sections, NO legal basis).
     # A doc with the COMPLETE privacy structure is exempt: either (a) 4+ sections incl.
     # rights AND a legal basis (a legally-grounded combined hub), OR (b) 5+ sections incl.
-    # rights (an exhaustive data-practice document — collect/use/share/rights/retention/
-    # contact — which is a privacy policy whatever its legal-vocab surface). A CGU /
+    # rights (an exhaustive data-practice document - collect/use/share/rights/retention/
+    # contact - which is a privacy policy whatever its legal-vocab surface). A CGU /
     # mentions-légales page that merely includes a data section fires <=4 sections and
     # lacks both the legal spine and the 5-section breadth, so it is still closed.
     tos_dense = tos_hits >= 8 and tos_score >= 2.0
@@ -1566,39 +1566,39 @@ def classify(
           and not genuinely_complete_privacy):
         # even a (4-section) full structure is closed when the ToS competitor MASSIVELY
         # dominates (the document is fundamentally a contract that embeds a complete data
-        # section) — UNLESS the structure is GENUINELY COMPLETE (n>=5, core>=3, rights,
+        # section) - UNLESS the structure is GENUINELY COMPLETE (n>=5, core>=3, rights,
         # legal). A genuinely-complete exhaustive policy is a privacy policy even when it is
         # a giant multilingual legal hub whose raw ToS term count is high (honeywell /
         # playtika / lockheedmartin: 6-section legal-grounded policies that lang-detect as a
-        # non-English language because of embedded multilingual content — the baseline
+        # non-English language because of embedded multilingual content - the baseline
         # accepted them; closing them was a regression).
         privacy_qualifies = False
         signals.append(f"tos_terms_density={tos_hits} (tos_score={tos_score:.2f}) DOMINATES "
                        f"privacy({privacy_score:.2f}) -> privacy gate CLOSED (ToS dominance, margin)")
     # COOKIE-DOMINANCE OVERRIDE (fix A + C): a cookie-saturated / cookie-shallow page is
-    # a cookie policy, not a privacy policy — RUNS EVEN WHEN privacy_titled. A cookie page
+    # a cookie policy, not a privacy policy - RUNS EVEN WHEN privacy_titled. A cookie page
     # titled Integritetspolicy / Privacyverklaring / Tietosuoja whose data sections all
     # fire in cookie context (cookie_saturated) is still a cookie policy; a single GDPR-
     # rights paragraph does not immunise it.
     #
     # EXEMPTION (0-English-regression): a privacy-titled GENUINELY-COMPLETE policy
-    # (n>=5, core>=3, rights, legal) — a real combined "Privacy & Cookie Policy" hub
+    # (n>=5, core>=3, rights, legal) - a real combined "Privacy & Cookie Policy" hub
     # (on.com / bootstrapmade-class), whose data sentences are in real data-subject
-    # framing PLUS a cookie SECTION — is NOT a cookie policy. The verified-P0-4 baseline
+    # framing PLUS a cookie SECTION - is NOT a cookie policy. The verified-P0-4 baseline
     # accepted these. The ONE cookie case that still overrides a complete structure is
     # an EXTREME cookie page where EVERY sentence is cookie copy (cookie_word_density >= 80,
-    # the level a fully-cookie-concentrated page like a Korean 쿠키 page reaches — its
+    # the level a fully-cookie-concentrated page like a Korean 쿠키 page reaches - its
     # "5 sections" all fire from "we collect data THROUGH cookies" sentences). A real
     # combined hub's overall cookie_word_density stays well below that because its data
     # paragraphs are non-cookie prose.
-    # ENGLISH privacy-titled: VERIFIED-P0-4 BASELINE — the cookie override did NOT fire on a
+    # ENGLISH privacy-titled: VERIFIED-P0-4 BASELINE - the cookie override did NOT fire on a
     # privacy-titled doc in the baseline (cookie_dominant required not-privacy-titled), so a
     # real English "Privacy & Cookie Policy" hub (on.com / bootstrapmade) stays privacy. The
     # cookie-saturation override (Fix C) applies only to NON-ENGLISH privacy-titled docs, plus
     # any NON-privacy-titled doc in any language (the untitled cookie page). A complete English
     # combined privacy+cookie policy must NOT regress (0-English-regression mandate).
     # The genuinely-complete exemption from the cookie override does NOT apply when the page
-    # is COOKIE-DECLARED (its URL path leaf or title literally says cookies — scania:
+    # is COOKIE-DECLARED (its URL path leaf or title literally says cookies - scania:
     # /cookies.html, "We use cookies..."): such a page IS a cookie policy whose data sentences
     # all fire in cookie context, however many SEC_* sections the broadened cues trip. The
     # exemption protects a PRIVACY-titled combined hub (on.com) that merely contains a cookie
@@ -1635,7 +1635,7 @@ def classify(
     # A genuinely-COMPLETE privacy-titled policy (n>=5, core>=3, rights, legal) is EXEMPT
     # from the AUP override: a real comprehensive privacy policy from a SECURITY vendor
     # (Malwarebytes / Sophos / CleanTalk) legitimately NAMES spam / malware / illegal-
-    # content as data it processes to protect users, firing several AUP cues — but it is
+    # content as data it processes to protect users, firing several AUP cues - but it is
     # still a privacy policy, not an Acceptable-Use Policy. The verified-P0-4 baseline
     # accepted these (it had no AUP override); exempting the complete structure restores
     # that (0 English regression). A genuine AUP titled-privacy with a THIN data footer
@@ -1644,7 +1644,7 @@ def classify(
     # BASELINE had NO AUP override, so it accepted real English privacy policies that NAME
     # prohibited activities (security vendors: Malwarebytes / Sophos / Kaggle / CleanTalk /
     # OpenStreetMap). To guarantee 0 English regression we apply the AUP override only to
-    # NON-ENGLISH privacy-titled docs (Fix A — the multilingual AUP-titled-privacy class) plus
+    # NON-ENGLISH privacy-titled docs (Fix A - the multilingual AUP-titled-privacy class) plus
     # any NON-privacy-titled AUP page in any language. A genuinely-complete privacy structure
     # is exempt regardless.
     # The AUP override is a P0-4R precision IMPROVEMENT that the verified-P0-4 baseline did
@@ -1701,20 +1701,20 @@ def classify(
     # footer under a dominant competitor does not.
     # TITLE EXEMPTION (structural fix A, RECONCILED with 0-English-regression). A privacy-
     # titled doc that SURVIVED every competitor-dominance override above (cookie-saturation,
-    # ToS-register, AUP-register, non-English ToS-density — each of which already closed the
+    # ToS-register, AUP-register, non-English ToS-density - each of which already closed the
     # gate for a TRUE competitor that merely wears a privacy title) and carries a genuinely-
     # COMPLETE structure is a privacy policy even if a competitor outscores it on raw term
     # count: a long combined "Terms of Service & Privacy Policy" or "Privacy & Cookie Policy"
     # hub (dictionary.com / Sophos / on.com) has a high tos/cookie term count yet IS a real
-    # privacy policy. This is the verified-P0-4 exemption (NO margin gate — the dominance
+    # privacy policy. This is the verified-P0-4 exemption (NO margin gate - the dominance
     # OVERRIDES are the gate; reaching here means privacy_qualifies still holds). The precision
     # cases that must reject were ALREADY closed above (privacy_qualifies=False), so they never
     # reach this exemption. We additionally keep a MARGIN-gated exemption for privacy-titled
     # docs that are NOT genuinely-complete but are competitive within margin (a moderately-
-    # structured policy that edges a competitor) — this is the conservative Fix-A residue.
+    # structured policy that edges a competitor) - this is the conservative Fix-A residue.
     comp_margin_ok = _top_comp_score <= privacy_score + 0.5
     privacy_titled_complete = (
-        # GENUINELY-COMPLETE exhaustive policy (n>=5, core>=3, rights, legal) — a privacy
+        # GENUINELY-COMPLETE exhaustive policy (n>=5, core>=3, rights, legal) - a privacy
         # policy whatever its title or the raw term count of an embedded competitor (the
         # baseline accepted these on structure; honeywell/playtika/lockheedmartin are giant
         # multilingual legal hubs whose ToS term count is high but whose data structure is

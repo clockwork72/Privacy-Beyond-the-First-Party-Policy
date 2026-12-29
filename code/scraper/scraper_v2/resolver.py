@@ -1,5 +1,5 @@
 """
-scraper_v2.resolver — DNS-reliability layer for the Polireasoner scraper v2.
+scraper_v2.resolver - DNS-reliability layer for the Polireasoner scraper v2.
 
 WHY THIS EXISTS
 ---------------
@@ -40,10 +40,10 @@ PUBLIC API
     chromium_doh_flags(extra_pins=None) -> list[str]         # native Chromium DoH flags (PREFERRED)
     fetch_dynamic(url, fetcher=None, ...)                    # robust DoH-first Chromium/Stealthy fetch
 
-For Chromium (DynamicFetcher AND StealthyFetcher — both are Chromium/patchright in
+For Chromium (DynamicFetcher AND StealthyFetcher - both are Chromium/patchright in
 scrapling 0.4.9, NOT camoufox), the PREFERRED DNS strategy is native Chromium DoH
 (``chromium_doh_flags``): pin only the DoH resolver host, then Chromium resolves
-every other host — including redirect-chain hosts — over DoH itself.
+every other host - including redirect-chain hosts - over DoH itself.
 ``--host-resolver-rules`` MAP pinning (``dynamic_fetch_flags``) is the fallback for
 vantage points where DoH egress is blocked. ``fetch_dynamic`` combines both with retry.
 
@@ -128,7 +128,7 @@ _MAX_CNAME_DEPTH = 12            # guard against pathological Answer chains
 
 
 # --------------------------------------------------------------------------- #
-# DoH HTTP transport (curl_cffi preferred, urllib fallback) — both BY IP
+# DoH HTTP transport (curl_cffi preferred, urllib fallback) - both BY IP
 # --------------------------------------------------------------------------- #
 
 def _http_get_json(url: str, timeout: float) -> Optional[dict]:
@@ -369,7 +369,7 @@ def resolve_many(hosts: Iterable[str], max_workers: int = 16) -> Dict[str, List[
 # --------------------------------------------------------------------------- #
 
 def _host_variants(host: str) -> list[str]:
-    """A host plus its www. counterpart (or vice-versa) — both get pinned so a
+    """A host plus its www. counterpart (or vice-versa) - both get pinned so a
     bare-domain request that redirects to www (or back) still resolves."""
     host = host.strip().lower().rstrip(".")
     variants = [host]
@@ -420,7 +420,7 @@ def dynamic_fetch_flags(hosts: Iterable[str]) -> list[str]:
 
     This is the *fallback* strategy (one fixed IP per host). It cannot follow a
     redirect to an unforeseen host, so prefer :func:`chromium_doh_flags` (native
-    Chromium DoH) which resolves every host — including redirect-chain hosts —
+    Chromium DoH) which resolves every host - including redirect-chain hosts -
     over a pinned DoH resolver. Kept because MAP rules are useful when the DoH
     egress itself is unreachable from a given vantage point.
 
@@ -442,15 +442,15 @@ def chromium_doh_flags(extra_pins: Optional[Dict[str, list[str]]] = None) -> lis
     pinning each target host to one IP with ``--host-resolver-rules`` (a MAP rule
     that breaks the moment a page redirects to an unforeseen host, and that fails
     outright for hosts like disneyplus.com whose apex IP closes a SNI-mismatched
-    connection — net::ERR_CONNECTION_CLOSED), we make Chromium do its OWN DNS
+    connection - net::ERR_CONNECTION_CLOSED), we make Chromium do its OWN DNS
     over HTTPS for every hostname:
 
       --enable-features=DnsOverHttps
       --dns-over-https-mode=secure
       --dns-over-https-templates="https://cloudflare-dns.com/dns-query{?dns}"
 
-    The one bootstrap problem — Chromium must resolve the DoH server's hostname
-    *before* it can do DoH — is solved by pinning the DoH resolver host(s) to
+    The one bootstrap problem - Chromium must resolve the DoH server's hostname
+    *before* it can do DoH - is solved by pinning the DoH resolver host(s) to
     their DoH-resolved IP with a single MAP rule. From then on EVERY other host,
     including redirect targets the caller never enumerated, resolves via DoH and
     never touches the cluster's broken system resolver.
@@ -512,7 +512,7 @@ def fetch_dynamic(url: str, *, fetcher=None, prefer_doh: bool = True, **kwargs):
          pinning, retrying the target host across EVERY DoH-discovered IP.
 
     ``fetcher`` may be a Scrapling fetcher class exposing ``.fetch`` (defaults to
-    ``DynamicFetcher``); pass ``StealthyFetcher`` to drive the stealth engine —
+    ``DynamicFetcher``); pass ``StealthyFetcher`` to drive the stealth engine -
     both honour ``extra_flags`` and the same DoH flags. Any ``extra_flags`` the
     caller passes are merged with the DNS flags. Returns the Scrapling Response;
     re-raises the last error if every attempt fails.
@@ -555,7 +555,7 @@ def fetch_dynamic(url: str, *, fetcher=None, prefer_doh: bool = True, **kwargs):
                 raise
     if last_exc is not None:
         raise last_exc
-    # No attempts at all (no host?) — last-ditch plain fetch.
+    # No attempts at all (no host?) - last-ditch plain fetch.
     return fetcher.fetch(url, **kwargs)
 
 

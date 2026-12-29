@@ -27,7 +27,14 @@ REGISTRY = {
     "verifier": (VERIFIER_PROMPT_VERSION, VERIFIER_PROMPT),
 }
 
-__all__ = ["REGISTRY", "EXTRACTION_PROMPT", "SCOPE_PROMPT", "VERIFIER_PROMPT",
+# Table 7 used these templates in a separate extractor evaluation.
+def load_evaluation_prompt(filename: str) -> str:
+    """Restore the original punctuation in the plain-text Table 7 templates."""
+    template = Path(__file__).with_name(filename).read_text(encoding="utf-8")
+    return template.replace(" -- ", " \N{EM DASH} ")
+
+
+__all__ = ["load_evaluation_prompt", "REGISTRY", "EXTRACTION_PROMPT", "SCOPE_PROMPT", "VERIFIER_PROMPT",
            "EXTRACTION_PROMPT_VERSION", "SCOPE_PROMPT_VERSION", "VERIFIER_PROMPT_VERSION"]
 
 if __name__ == "__main__":

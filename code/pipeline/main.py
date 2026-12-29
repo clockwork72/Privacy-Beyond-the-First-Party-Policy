@@ -70,7 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     gdpr_pair_parser = subparsers.add_parser(
         "gdpr-pair",
-        help="GDPR-completeness DIFF on two policies (no patterns, no verifier) — "
+        help="GDPR-completeness DIFF on two policies (no patterns, no verifier) - "
              "exposes cross-policy asymmetries like dsr_gap",
     )
     gdpr_pair_parser.add_argument("--website", required=True, help="Path to first-party policy text file")

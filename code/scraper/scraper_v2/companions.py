@@ -1,5 +1,5 @@
 """
-scraper_v2.companions — companion-document discovery (P0-5, closes F11/F42).
+scraper_v2.companions - companion-document discovery (P0-5, closes F11/F42).
 
 WHY this exists
 ---------------
@@ -7,7 +7,7 @@ v1 captured EXACTLY ONE first_party_policy per site and stopped at the first
 match (crawler.py:910-912); the companion documents a privacy-relevant audit needs
 were NEVER fetched (F11/F42):
 
-  * the COOKIE policy (often a separate footer link; v1 even DE-RANKED it — the
+  * the COOKIE policy (often a separate footer link; v1 even DE-RANKED it - the
     pytorch.org policy literally links to lfprojects.org/policies/cookie-policy/
     which v1 never fetched);
   * the CCPA / "Do Not Sell My Personal Information" / "Your Privacy Choices"
@@ -24,18 +24,18 @@ fetch_document unit (P0-6) and attach them as additional DocumentRecords.
 WHAT this module does (and does NOT do)
 ---------------------------------------
 ``discover_companions(policy_doc, home_doc, dom)`` returns a list of RANKED
-``schema.Candidate`` objects — one per anchor it found that plausibly points at a
+``schema.Candidate`` objects - one per anchor it found that plausibly points at a
 companion document, each tagged with:
 
-  * ``role``            — the companion class it is a candidate for (companion_cookie
+  * ``role``            - the companion class it is a candidate for (companion_cookie
                           / companion_ccpa / companion_children / companion_regional /
                           policy_secondary / companion_aup);
-  * ``score``           — anchor-text match strength + href hints + DOM locality;
-  * ``rejection_reason``— None if it survives ranking; else WHY it was dropped
+  * ``score``           - anchor-text match strength + href hints + DOM locality;
+  * ``rejection_reason`` - None if it survives ranking; else WHY it was dropped
                           (off-class, duplicate, below threshold, bad scheme, mailto,
                           anchor-only, same as policy_doc, capped by budget).
-  * ``url``             — absolutised against the page it was found on.
-  * ``note``            — the matched anchor text + source (footer/policy/hub) trail.
+  * ``url``             - absolutised against the page it was found on.
+  * ``note``            - the matched anchor text + source (footer/policy/hub) trail.
 
 This module is PURE: it parses HTML (lxml) and emits candidates. It NEVER fetches.
 The pipeline (pipeline.discover_and_fetch_companions) does the fetching through
@@ -45,7 +45,7 @@ matches the expected companion class (the acceptance mapping, documented there).
 Sources of links (criterion 1)
 ------------------------------
   1. the POLICY page's own DOM (a privacy policy commonly links its companions in
-     a "see also" / footer block — this is the highest-precision source);
+     a "see also" / footer block - this is the highest-precision source);
   2. the HOME page footer (the canonical place for legal/privacy footer links);
   3. PRIVACY-CENTER / hub pages (a navigation_hub verdict from docvalidate triggers
      ONE level of link-following; those hub DOMs are passed in via ``hub_doms``).
@@ -74,7 +74,7 @@ except ImportError:  # pragma: no cover
 # --------------------------------------------------------------------------- #
 # Companion roles (criterion 2 vocabulary). These are the DocumentRecord.role
 # string values the pipeline attaches; schema.DocumentRecord.role is a free string
-# (no schema bump needed — the slot already exists).
+# (no schema bump needed - the slot already exists).
 # --------------------------------------------------------------------------- #
 ROLE_COOKIE = "companion_cookie"
 ROLE_CCPA = "companion_ccpa"
@@ -90,8 +90,8 @@ COMPANION_ROLES = (
 
 # --------------------------------------------------------------------------- #
 # eTLD+1 (re-uses the explicit small PSL from capture.py to stay first/third-party
-# aware; companion docs frequently live on a SIBLING host — privacy.example.com,
-# or a corporate parent like lfprojects.org for pytorch.org — so we must NOT reject
+# aware; companion docs frequently live on a SIBLING host - privacy.example.com,
+# or a corporate parent like lfprojects.org for pytorch.org - so we must NOT reject
 # cross-host links blindly, but we DO score same-eTLD+1 links higher).
 # --------------------------------------------------------------------------- #
 from scraper_v2 import psl as _psl  # noqa: E402
@@ -159,7 +159,7 @@ CCPA_HREF = _rx(
 
 # ---- CHILDREN / COPPA ----------------------------------------------------- #
 # D1 FIX (children-role pollution): the privacy CONTEXT is now REQUIRED. A bare
-# "Kids Clothing" retail nav anchor or a /kids retail path must NOT match — only a
+# "Kids Clothing" retail nav anchor or a /kids retail path must NOT match - only a
 # children/kids/minors token that CO-OCCURS with a privacy-doc word (privacy / policy
 # / notice / protection / data / consent / coppa) qualifies. COPPA standalone is a
 # child-privacy law so it qualifies alone; "parental consent" qualifies alone.
@@ -266,7 +266,7 @@ _ASSET_EXT = re.compile(
 
 # --------------------------------------------------------------------------- #
 # D2 FIX (cross-domain pollution). A privacy/cookie/children page that lives on a
-# KNOWN mega-vendor / consent-platform / regulator host is THAT party's own page —
+# KNOWN mega-vendor / consent-platform / regulator host is THAT party's own page -
 # it can never be ANOTHER site's companion. paypal.com -> policies.google.com,
 # roblox.com -> support.mozilla.org / ftc.gov, nintendo.com -> bbbprograms.org are
 # all this failure mode. We hard-reject any candidate whose host is on this list
@@ -277,7 +277,7 @@ _ASSET_EXT = re.compile(
 _MEGA_VENDOR_HOSTS = frozenset({
     # consumer-platform privacy/policy hosts (THEIR policy, never yours). Google's
     # own privacy lives on policies.google.com AND www.google.com/intl/.../policies
-    # (which 30x-redirects to policies.google.com) — both are blocked.
+    # (which 30x-redirects to policies.google.com) - both are blocked.
     "google.com", "www.google.com",
     "policies.google.com", "privacy.google.com", "myaccount.google.com",
     "privacy.microsoft.com", "account.microsoft.com",
@@ -316,7 +316,7 @@ def is_mega_vendor_host(url: str) -> Optional[str]:
 # Third-party brand names: when one appears in a CROSS-DOMAIN policy_secondary
 # anchor, the link is THAT brand's policy, not the crawled site's own canonical
 # policy. A generic own-policy anchor ("Privacy Policy", "Privacy Notice") omits
-# these — that is the pytorch.org -> lfprojects.org "Privacy Policy" footer link we
+# these - that is the pytorch.org -> lfprojects.org "Privacy Policy" footer link we
 # legitimately keep. (D2 counter-case.)
 _THIRD_PARTY_BRAND = _rx(
     r"\b(google|facebook|meta|microsoft|apple|amazon|instagram|youtube|twitter|"
@@ -325,7 +325,7 @@ _THIRD_PARTY_BRAND = _rx(
     r"samsung|sony|nintendo|disney|netflix|spotify|shopify|wordpress|"
     r"hubspot|mailchimp|zendesk|intercom)\b")
 
-# Generic "own privacy/cookie policy" anchor text — descriptive of the document
+# Generic "own privacy/cookie policy" anchor text - descriptive of the document
 # class with no third-party brand. A cross-domain policy_secondary is only kept when
 # its anchor is generic like this (AND footer/policy/hub locality), per the D2 rule.
 _GENERIC_POLICY_ANCHOR = _rx(
@@ -349,7 +349,7 @@ def _candidate_source(a: "Anchor") -> str:
 
     Footer locality wins (the canonical legal-link place); else the page the anchor came
     from. Returns one of schema.CAND_SRC_* so the persisted trail carries a STRUCTURED
-    source (footer/hub/policy_page/home_body) — not just the free-text note. Set BY the
+    source (footer/hub/policy_page/home_body) - not just the free-text note. Set BY the
     producing code, so the source label is unfalsifiable (the F16 discipline)."""
     if a.in_footer:
         return schema.CAND_SRC_FOOTER
@@ -462,7 +462,7 @@ def classify_anchor(a: Anchor, site_etld1: str) -> Optional[Tuple[str, float, st
     Returns ``(role, score, note, reject_reason)`` for the BEST-matching class, or
     None if the anchor matches no companion class. ``reject_reason`` is None for an
     accepted candidate; a non-None value (e.g. "mega_vendor(...)" / "cross_secondary")
-    means the anchor DID match a class but a D2 cross-domain rule rejects it — the
+    means the anchor DID match a class but a D2 cross-domain rule rejects it - the
     candidate is still RECORDED (F59 trail / negative-guard integrity), never attached.
     Scoring (criterion / design guidance):
       * anchor-text match of a class pattern: strongest signal (+base_weight*1.0);
@@ -537,7 +537,7 @@ def classify_anchor(a: Anchor, site_etld1: str) -> Optional[Tuple[str, float, st
             bits.append("same_etld1")
         elif cross_domain:
             bits.append(f"cross_host({h_e1})")
-            # D2.a — MEGA-VENDOR / regulator / consent-SaaS host on a DIFFERENT
+            # D2.a - MEGA-VENDOR / regulator / consent-SaaS host on a DIFFERENT
             # eTLD+1: never another site's companion. Reject this match (still
             # RECORDED with the reason, so the F59 trail is complete).
             mv = is_mega_vendor_host(href)
@@ -545,7 +545,7 @@ def classify_anchor(a: Anchor, site_etld1: str) -> Optional[Tuple[str, float, st
                 bits.append(f"mega_vendor_blocked({mv})")
                 reject_reason = f"cross_domain_mega_vendor({mv})"
             else:
-                # D2.b — a cross-eTLD+1 link is a WEAKER companion signal than a
+                # D2.b - a cross-eTLD+1 link is a WEAKER companion signal than a
                 # first-party one (the privacy/cookie page of a different org).
                 # Penalize so a thinly-supported cross-domain link (unrelated org
                 # with a generic footer "Privacy Policy") falls below threshold,
@@ -553,7 +553,7 @@ def classify_anchor(a: Anchor, site_etld1: str) -> Optional[Tuple[str, float, st
                 # link (pytorch.org -> lfprojects.org canonical) still clears it.
                 score -= 1.5
                 bits.append("cross_etld_penalty")
-                # D2.c — for policy_secondary, a cross-domain link must carry a
+                # D2.c - for policy_secondary, a cross-domain link must carry a
                 # GENERIC own-policy anchor with NO third-party brand name, AND sit
                 # in a footer / policy-page / hub locality. An in-body cross-domain
                 # "Google Privacy Policy" style link is rejected outright.
@@ -592,13 +592,13 @@ def classify_anchor(a: Anchor, site_etld1: str) -> Optional[Tuple[str, float, st
 class DiscoveryConfig:
     """Budgets + thresholds for companion discovery (criterion 2: config, not consts).
 
-    * ``min_score``        — a candidate below this is recorded with rejection_reason
+    * ``min_score``        - a candidate below this is recorded with rejection_reason
                              but never selected.
-    * ``per_role_cap``     — at most this many SELECTED candidates per companion role.
-    * ``companion_cap``    — at most this many SELECTED candidates total per site.
-    * ``max_candidates``   — hard ceiling on candidates RECORDED (provenance bloat guard).
-    * ``hub_follow``       — whether hub-following is enabled.
-    * ``hub_depth_cap``    — link-following depth (1 = one hop; criterion 3).
+    * ``per_role_cap``     - at most this many SELECTED candidates per companion role.
+    * ``companion_cap``    - at most this many SELECTED candidates total per site.
+    * ``max_candidates``   - hard ceiling on candidates RECORDED (provenance bloat guard).
+    * ``hub_follow``       - whether hub-following is enabled.
+    * ``hub_depth_cap``    - link-following depth (1 = one hop; criterion 3).
     """
     min_score: float = 3.2
     per_role_cap: int = 2
@@ -627,7 +627,7 @@ def discover_companions(
     policy_doc : the first-party privacy-policy DocumentRecord (for its url_final and
                  to avoid re-proposing it as a companion). May be None.
     home_doc   : the home-page DocumentRecord (for its url_final). May be None.
-    dom        : {"policy": <raw policy HTML>, "home": <raw home HTML>} — the raw HTML
+    dom        : {"policy": <raw policy HTML>, "home": <raw home HTML>} - the raw HTML
                  of the pages whose DOMs we mine. Either key may be absent/empty.
     site       : the input site (e.g. "pytorch.org"); used for eTLD+1 locality.
     hub_doms   : optional {hub_url: <raw HTML>} for hub-following (criterion 3). The
@@ -672,7 +672,7 @@ def discover_companions(
         href = a.href
         # scheme / asset / fragment guards.
         if _BAD_SCHEME.search(href):
-            continue  # not even recorded — these are not document links at all
+            continue  # not even recorded - these are not document links at all
         if not href.lower().startswith(("http://", "https://")):
             continue
         if _ASSET_EXT.search(href):
@@ -853,8 +853,8 @@ def fetch_html(
 ) -> HtmlFetch:
     """Fetch a page's RAW HTML for DOM mining (NOT through the engine chain).
 
-    Tries the dynamic (JS-rendering) engine first so SPA/lazy footers render — the
-    canonical place companion links live — then falls back to the curl static
+    Tries the dynamic (JS-rendering) engine first so SPA/lazy footers render - the
+    canonical place companion links live - then falls back to the curl static
     fast-path. When ``scroll_footer`` (default), the dynamic path scrolls to the page
     bottom with settle waits + a network-idle wait so lazy SPA footers (target.com,
     D5) materialise before we read the HTML. ``dynamic_fetch_fn(url, timeout_ms)`` /

@@ -273,7 +273,7 @@ def get_aligned_pairs(
     # SUBSUME expansion cover the same comparisons. HOWEVER, SUBSUME expands
     # only to descendants, so a broad parent-side PPS (e.g., website
     # prohibition on "personal data") is NOT picked up by the child
-    # "email ↔ email" same-type alignment — that alignment's expanded set
+    # "email ↔ email" same-type alignment - that alignment's expanded set
     # includes email's descendants, not its ancestors. Keep the cross-type
     # pair when the parent-side direct PPS are absent from every same-type
     # alignment's statement set, otherwise the broad parent evidence is

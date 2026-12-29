@@ -1,38 +1,38 @@
 """
-scraper_v2.tpunion — MULTI-LOAD third-party UNION with per-load provenance (P2-3 / F60).
+scraper_v2.tpunion - MULTI-LOAD third-party UNION with per-load provenance (P2-3 / F60).
 
 WHY THIS EXISTS
 ---------------
 v1 observed third parties from a SINGLE passive page load, so a tracker that fires on one
 load but not another (live ad rotation, lazy-loaded SDKs, a mobile-only variant, a consent-
-gated pixel) was randomly present or absent — the observed TP set was UNSTABLE run-to-run and
+gated pixel) was randomly present or absent - the observed TP set was UNSTABLE run-to-run and
 systematically UNDERCOUNTED. The verified v2 substrate ALREADY produces multiple loads per
 site (P0-2 pre + post consent loads, P1-2 interior pages, P1-3 a mobile device profile beside
 desktop), but each load's TP set stood alone. This module UNIONS those loads into one site-
-level TP set and RETAINS which load saw each TP host (per-load provenance) — so a tracker seen
+level TP set and RETAINS which load saw each TP host (per-load provenance) - so a tracker seen
 on ANY load is captured, and the union is the reported set.
 
-THE UNION (criterion 1 — union across pre/post/interior/mobile; per-load provenance; reported)
+THE UNION (criterion 1 - union across pre/post/interior/mobile; per-load provenance; reported)
 --------------------------------------------------------------------------------------------
-``union_observations(observations)`` takes a list of ``LoadObservation`` (one per LOAD — a
+``union_observations(observations)`` takes a list of ``LoadObservation`` (one per LOAD - a
 (load_id, device, page_role, tp_request_hosts, tp_cookie_hosts) tuple drawn from the existing
 TPObservations) and returns a ``TPUnion``:
 
-  * ``union_hosts``        — the sorted UNION of every load's TP request hosts (eTLD+1). The
+  * ``union_hosts``        - the sorted UNION of every load's TP request hosts (eTLD+1). The
                             REPORTED site-level TP footprint (criterion 1).
-  * ``host_provenance``    — host -> sorted list of load_ids that saw it (which load saw each
+  * ``host_provenance``    - host -> sorted list of load_ids that saw it (which load saw each
                             TP). The per-load provenance the criterion mandates.
-  * ``per_load_counts``    — load_id -> that load's TP host count (so "union > any single load"
+  * ``per_load_counts``    - load_id -> that load's TP host count (so "union > any single load"
                             is recomputable directly).
-  * ``cookie_union_hosts`` — the union of third-party COOKIE owners across loads.
-  * ``max_single_load``    — the largest single-load TP count (the floor the union must beat).
-  * ``union_gain``         — union_count - max_single_load (>= 0): how many TP hosts the union
+  * ``cookie_union_hosts`` - the union of third-party COOKIE owners across loads.
+  * ``max_single_load``    - the largest single-load TP count (the floor the union must beat).
+  * ``union_gain``         - union_count - max_single_load (>= 0): how many TP hosts the union
                             adds beyond the best single load (the F60 payload).
 
 Everything is PURE + DETERMINISTIC (sets + sorts, no I/O), so an adversarial verifier can
 recompute the union + provenance from the raw per-load records.
 
-STABILITY (criterion 4 — union is MORE STABLE run-to-run than any single load)
+STABILITY (criterion 4 - union is MORE STABLE run-to-run than any single load)
 ------------------------------------------------------------------------------
 ``twice_run_stability(run_a_loads, run_b_loads)`` quantifies the variance reduction the union
 buys. Given the SAME site captured in two runs (each run = its own set of loads), it computes,
@@ -45,7 +45,7 @@ The union's run-to-run Jaccard distance is (on real heavy-ad sites) LOWER than t
 load distance, because a tracker that flickers in/out of one load is stabilized by being seen on
 another load in the union. ``variance_reduction`` reports the union distance vs the mean single-
 load distance. HONEST RESIDUAL (the mandate): the union REDUCES but cannot ELIMINATE run-to-run
-variance — a tracker absent from BOTH loads of run A but present in run B still flips the union.
+variance - a tracker absent from BOTH loads of run A but present in run B still flips the union.
 The residual is reported as the union's own (non-zero) run-to-run distance, never hidden.
 """
 
@@ -66,15 +66,15 @@ class LoadObservation:
     Plain object (NO schema dependency) so the union logic is unit-testable with only the
     stdlib and an adversarial verifier can build it straight from raw record dicts.
 
-      * ``load_id``    — a STABLE identifier for this load. Convention:
+      * ``load_id``    - a STABLE identifier for this load. Convention:
                          "<device>/<page_role>/<phase>" (e.g. "desktop/home/pre",
                          "mobile/interior/<host-path>"). Names WHICH load saw a TP.
-      * ``device``     — desktop | mobile (the device profile this load ran under).
-      * ``page_role``  — home | interior | static (the page class).
-      * ``phase``      — pre | post | interior | static | noclick_control | mobile.
-      * ``tp_request_hosts`` — the load's third-party request hosts (eTLD+1).
-      * ``tp_cookie_hosts``  — the load's third-party cookie owners (eTLD+1).
-      * ``source``     — browser_network | static_html | none (the F16 producing mechanism).
+      * ``device``     - desktop | mobile (the device profile this load ran under).
+      * ``page_role``  - home | interior | static (the page class).
+      * ``phase``      - pre | post | interior | static | noclick_control | mobile.
+      * ``tp_request_hosts`` - the load's third-party request hosts (eTLD+1).
+      * ``tp_cookie_hosts``  - the load's third-party cookie owners (eTLD+1).
+      * ``source``     - browser_network | static_html | none (the F16 producing mechanism).
     """
 
     __slots__ = ("load_id", "device", "page_role", "phase",
@@ -258,7 +258,7 @@ def union_across_captures(captures: List[Tuple[str, object]]) -> TPUnion:
 
     ``captures`` is a list of (device_label, ConsentCapture). Each capture contributes its
     own loads (home pre/post + interior + static) under its device label, and the union spans
-    ALL of them — so a mobile-only tracker AND a tracker that fired only on the desktop post-
+    ALL of them - so a mobile-only tracker AND a tracker that fired only on the desktop post-
     load are both in the reported set. The per-load provenance names which device+load saw
     each TP. This is the criterion-1 "union across pre/post/interior/mobile loads".
     """
@@ -269,7 +269,7 @@ def union_across_captures(captures: List[Tuple[str, object]]) -> TPUnion:
 
 
 # --------------------------------------------------------------------------- #
-# Stability — twice-run variance, union vs single-load (criterion 4)
+# Stability - twice-run variance, union vs single-load (criterion 4)
 # --------------------------------------------------------------------------- #
 
 def jaccard_distance(a: set, b: set) -> float:
@@ -283,7 +283,7 @@ def jaccard_distance(a: set, b: set) -> float:
 
 
 def _role_key(obs: LoadObservation) -> str:
-    """A run-comparable ROLE key for a load — the load_id WITHOUT a run-specific tail.
+    """A run-comparable ROLE key for a load - the load_id WITHOUT a run-specific tail.
 
     Two runs of the same site produce the SAME role keys (desktop/home/pre, desktop/home/post,
     desktop/interior/<tag>, mobile/home/pre, ...), so we can compare run-A's "desktop/home/pre"
@@ -313,7 +313,7 @@ def twice_run_stability(run_a_loads: List[LoadObservation],
 
     Returns a dict with per-role distances, the union distance, the MEAN single-load distance,
     and ``variance_reduction`` = mean_single_load_distance - union_distance (>0 means the union
-    is MORE stable run-to-run than the average single load — the F60 stability claim). HONEST
+    is MORE stable run-to-run than the average single load - the F60 stability claim). HONEST
     RESIDUAL: ``union_distance`` is the union's OWN non-zero run-to-run distance (live ad
     rotation the union cannot fully cancel); it is reported, never hidden.
     """
@@ -365,7 +365,7 @@ def aggregate_stability(per_site: List[dict]) -> dict:
 
     ``per_site`` is a list of twice_run_stability() results. Returns the mean union distance,
     the mean single-load distance, the mean variance reduction, and the count of sites where the
-    union was at least as stable as the mean single load — the criterion-4 corpus-level claim.
+    union was at least as stable as the mean single load - the criterion-4 corpus-level claim.
     """
     n = len(per_site)
     if n == 0:
@@ -383,6 +383,6 @@ def aggregate_stability(per_site: List[dict]) -> dict:
         "sites_union_more_stable_frac": round(more_stable / n, 4),
         "max_variance_reduction": round(max(redu), 4),
         "min_variance_reduction": round(min(redu), 4),
-        # HONEST: the union does not make variance zero — report the mean residual.
+        # HONEST: the union does not make variance zero - report the mean residual.
         "mean_residual_union_variance": round(sum(union_d) / n, 4),
     }

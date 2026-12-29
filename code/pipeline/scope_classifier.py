@@ -17,7 +17,7 @@ import re
 from schema import PPS
 
 
-SCOPE_PROMPT = """Identify the SCOPE of this privacy policy clause — what specific product, feature, audience, or jurisdiction it applies to.
+SCOPE_PROMPT = """Identify the SCOPE of this privacy policy clause \N{EM DASH} what specific product, feature, audience, or jurisdiction it applies to.
 
 **DEFAULT TO "global" WHEN NO SPECIFIC PRODUCT, FEATURE, OR AUDIENCE IS NAMED.** Cross-policy analysis treats incompatible scopes as non-contradictions, so over-scoping a clause silently suppresses legitimate findings downstream. Err on the side of "global" when the qualifier is vague, implicit, or merely contextual.
 
@@ -25,7 +25,7 @@ Return ONLY a JSON object: {{"scope": "..."}}
 
 Canonical scope vocabulary (pick ONE, lowercase, underscores between words, no hyphens, no spaces):
 
-  global                       — applies to all users / all data (DEFAULT)
+  global                       \N{EM DASH} applies to all users / all data (DEFAULT)
 
   Product-specific examples:
     vpn_pro, ai_chat, swiftkey, outlook, xbox, teams, edge,
@@ -45,7 +45,7 @@ Rules:
 - If the clause has NO explicit product/feature/audience qualifier, return "global".
 - If the clause qualifier is vague ("some users", "certain contexts", "where applicable"), return "global".
 - If multiple audiences apply, pick the most specific (e.g. a clause about "enterprise customers in the EU" → `enterprise_dpa`).
-- If the clause names a product or feature NOT listed above, use a short snake_case descriptor of your own (e.g. "ai_chat_beta", "loyalty_program"). Do not invent generic labels — be specific.
+- If the clause names a product or feature NOT listed above, use a short snake_case descriptor of your own (e.g. "ai_chat_beta", "loyalty_program"). Do not invent generic labels \N{EM DASH} be specific.
 
 Examples:
 

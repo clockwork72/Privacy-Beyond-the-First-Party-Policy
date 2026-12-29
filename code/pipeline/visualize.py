@@ -1,4 +1,4 @@
-"""Interactive graph visualization — light-mode, gray-dominant, academic style.
+"""Interactive graph visualization - light-mode, gray-dominant, academic style.
 
 Design goals:
   - Minimalistic. Pale background, subtle gray structural elements, small
@@ -7,7 +7,7 @@ Design goals:
     edge type, deontic modality, action, flow direction, purpose,
     condition, retention, source text quote, pps id. All laid out in a
     structured tooltip card (not a string of <br>s).
-  - Light-mode, serif typography (Georgia / Iowan Old Style) — matches
+  - Light-mode, serif typography (Georgia / Iowan Old Style) - matches
     the look of ACM / IEEE figures.
   - Node distinction by SHAPE (circle = data, square = entity,
     diamond = bridge) rather than loud colors; colors stay in gray
@@ -29,7 +29,7 @@ from schema import Inconsistency
 # Gray-dominant, light-mode palette
 # ──────────────────────────────────────────────────────────────────────────
 
-# Nodes — mostly gray with role-specific subtle tints
+# Nodes - mostly gray with role-specific subtle tints
 NODE_PALETTE = {
     "DataType_1p":    {"bg": "#E8EBEF", "border": "#7C8894"},
     "DataType_3p":    {"bg": "#EDE7F2", "border": "#8C7BA3"},
@@ -41,7 +41,7 @@ NODE_PALETTE = {
     "Bridge":         {"bg": "#F5ECD4", "border": "#9D8A4F"},
 }
 
-# Muted modality palette — readable on white without being saturated
+# Muted modality palette - readable on white without being saturated
 MODALITY_EDGE_COLORS = {
     "PROHIBITION": "#B54F43",
     "OBLIGATION":  "#75508A",
@@ -52,7 +52,7 @@ MODALITY_EDGE_COLORS = {
     "UNSPECIFIED": "#AAB0B5",
 }
 
-# Structural edges — all gray
+# Structural edges - all gray
 STRUCTURAL_EDGE_COLORS = {
     "SUBSUME":           "#BDC3C9",
     "ALIGNED_TO":        "#A89662",
@@ -81,7 +81,7 @@ MODALITY_BADGE_CLASS = {
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# CSS — light mode, serif, gray, minimalistic. Also styles the tooltip.
+# CSS - light mode, serif, gray, minimalistic. Also styles the tooltip.
 # ──────────────────────────────────────────────────────────────────────────
 
 OVERLAY_CSS = """
@@ -142,13 +142,13 @@ OVERLAY_CSS = """
     font-family: -apple-system, sans-serif;
   }
 
-  /* Main canvas — clean flat paper */
+  /* Main canvas - clean flat paper */
   #mynetwork {
     flex: 1; height: 100vh !important; min-width: 400px;
     background: var(--bg);
   }
 
-  /* Legend — pinned bottom-right */
+  /* Legend - pinned bottom-right */
   #legend {
     position: absolute; bottom: 18px; right: 18px; z-index: 20;
     background: rgba(255,255,255,0.96);
@@ -399,7 +399,7 @@ def _edge_category(edge_type: str) -> str:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# Tooltip builders — rich HTML cards instead of <br>-separated strings
+# Tooltip builders - rich HTML cards instead of <br>-separated strings
 # ──────────────────────────────────────────────────────────────────────────
 
 def _condition_pretty(c: str) -> str:
@@ -410,7 +410,7 @@ def _condition_pretty(c: str) -> str:
 def _temporality_pretty(t: str, value: str) -> str:
     t = str(t or "").replace("_", " ").strip()
     if not t or t == "unspecified":
-        return "—"
+        return "N/A"
     if value:
         return f"{value} ({t})"
     return t.capitalize()
@@ -431,7 +431,7 @@ _EDGE_SKIP_KEYS = frozenset({
     "pps", "edge_type", "modality", "source_text", "pps_id",
 })
 
-# Preferred ordering for edge properties — keys not listed here fall through
+# Preferred ordering for edge properties - keys not listed here fall through
 # alphabetically at the end.
 _EDGE_KEY_ORDER = [
     "action",
@@ -743,7 +743,7 @@ def _build_sidebar_html(title: str, inconsistencies: list[Inconsistency]) -> str
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# JavaScript — filtering, search, highlight, physics controls, export
+# JavaScript - filtering, search, highlight, physics controls, export
 # ──────────────────────────────────────────────────────────────────────────
 
 OVERLAY_JS = r"""

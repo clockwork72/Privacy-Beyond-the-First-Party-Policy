@@ -10,7 +10,7 @@ every downstream step, so a cache hit is a byte-identical guarantee that
 re-running :func:`pipeline.run_pair` would produce the same extraction,
 graph, pattern, and Stage-1 verifier output. Stored on lustre at
 ``data/cache/pairs/<key>.json`` and written first-writer-wins via atomic
-``os.replace`` — safe for concurrent HPC shards.
+``os.replace`` - safe for concurrent HPC shards.
 
 Two use sites:
 
@@ -56,7 +56,7 @@ def pair_cache_key(
     """Deterministic SHA-256 over every input that affects run_pair output.
 
     Policy texts are hashed once and their digest is folded into the outer
-    hash — this keeps the key stable regardless of large-text ordering and
+    hash - this keeps the key stable regardless of large-text ordering and
     avoids rehashing multi-MB policies repeatedly on lookup.
     """
     body = "|".join([

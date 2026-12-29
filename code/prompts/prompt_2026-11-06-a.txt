@@ -34,17 +34,17 @@ Rules:
 
 5. `modality` is the most important field. It must be one of: PROHIBITION, OBLIGATION, COMMITMENT, PERMISSION, POSSIBILITY, HEDGED, UNSPECIFIED.
 
-   - PROHIBITION: the company explicitly refuses to perform the action, and the refusal is (a) BLANKET — applies broadly, not limited to one feature/product/context, (b) UNCONDITIONAL — no "without consent", "except as described", "unless you opt in", and (c) ABOUT THE COMPANY'S OWN PRACTICE — not about what a third party does. Pair with `is_negative = true`, `condition = unspecified`, `scope = global`.
+   - PROHIBITION: the company explicitly refuses to perform the action, and the refusal is (a) BLANKET -- applies broadly, not limited to one feature/product/context, (b) UNCONDITIONAL -- no "without consent", "except as described", "unless you opt in", and (c) ABOUT THE COMPANY'S OWN PRACTICE -- not about what a third party does. Pair with `is_negative = true`, `condition = unspecified`, `scope = global`.
 
    - SCOPED or CONDITIONAL REFUSALS: the company refuses the action but only for some users, products, situations, or unless a condition holds ("We do not share X without your consent", "In AI Chat, we do not share account data", "We do not knowingly sell personal information of users under 16", "will not be used for targeting after you opt out"). Emit a statement with `modality = COMMITMENT` and `is_negative = true`, and record the limit: the condition in `condition` (upon_consent, if_opted_in, unless_opted_out, when_required, jurisdictional) and/or the audience or product in `scope`. NEVER drop a refusal because the same clause also states a positive practice: emit the refusal AND the positive practice as separate statements.
 
    - COMMITMENT: the company DOES or WILL do something. Also COMMITMENT with `is_negative = false` for:
      * data-minimization promises: "We only collect what is necessary"
      * technical facts that are not a refusal of a data practice: "The token is not retained on our servers" (retain, is_negative = true, is also acceptable if the clause clearly denies retention)
-     * delegation: "We do not process credit cards — we use Stripe" → process, is_negative = true, plus share with Stripe
+     * delegation: "We do not process credit cards -- we use Stripe" → process, is_negative = true, plus share with Stripe
      * third-party descriptions: "Your telecom operator does not share ..." → actor = that party, is_negative = true
 
-   - PERMISSION: something is allowed but not guaranteed ("may share"). ALSO use PERMISSION for USER RIGHTS — "You have the right to delete your data" → modality=PERMISSION, action=deletion_right.
+   - PERMISSION: something is allowed but not guaranteed ("may share"). ALSO use PERMISSION for USER RIGHTS -- "You have the right to delete your data" → modality=PERMISSION, action=deletion_right.
 
    - OBLIGATION: a mandatory requirement imposed on the company. "We are required by law to retain records."
 
@@ -68,10 +68,10 @@ Rules:
 6. `actor` normalization:
    - "FirstParty" for the company operating the policy ("we", "our company", the named company name)
    - "DataSubject" for the user ("you", "users", "customers", "consumers")
-   - A proper name for named third parties ("Google", "Trustpilot") — use the shortest unambiguous form
+   - A proper name for named third parties ("Google", "Trustpilot") -- use the shortest unambiguous form
    - "ThirdParty" for unnamed / generic third parties ("third-party service providers", "advertising partners")
 
-7. `data_object` — use canonical types where applicable. Preferred vocabulary:
+7. `data_object` -- use canonical types where applicable. Preferred vocabulary:
    personal data, contact information, email address, phone number, name, postal address,
    device information, ip address, device id, advertising id, browser type, operating system,
    device type, screen resolution, language settings, timezone,
@@ -90,15 +90,15 @@ Rules:
    If the clause names a subtype not in this list, use a short (2-4 word) normalized label. Do NOT use long verbatim phrases as `data_object` values.
    `data_text` is the shortest span of the clause, copied word for word, that names the data (e.g. "your telephone number" for data_object "phone number"). Copy it exactly from the clause even when `data_object` is a canonical label.
 
-8. `scope` is a short (2-6 words) descriptor of WHO or WHAT the practice applies to. It gates cross-clause pattern matching — two clauses with incompatible scopes are NOT contradictions, so OVER-SCOPING silently suppresses legitimate findings downstream. **When no specific product, feature, or audience is named, return "global".**
-   - "global" — applies to all users / all data broadly (DEFAULT)
-   - "children under 13" — COPPA / children's clauses
-   - "EU residents" / "California residents" — jurisdictional carve-outs
-   - "enterprise DPA" — B2B data-processing addendum terms, not consumer policy
-   - "SwiftKey users" / "Outlook users" — product-specific clauses inside omnibus policies
-   - "advertising partners" — clauses about a specific recipient class
-   - "job applicants" — HR / recruiting clauses
-   - "account holders" — registered-user-only clauses
+8. `scope` is a short (2-6 words) descriptor of WHO or WHAT the practice applies to. It gates cross-clause pattern matching -- two clauses with incompatible scopes are NOT contradictions, so OVER-SCOPING silently suppresses legitimate findings downstream. **When no specific product, feature, or audience is named, return "global".**
+   - "global" -- applies to all users / all data broadly (DEFAULT)
+   - "children under 13" -- COPPA / children's clauses
+   - "EU residents" / "California residents" -- jurisdictional carve-outs
+   - "enterprise DPA" -- B2B data-processing addendum terms, not consumer policy
+   - "SwiftKey users" / "Outlook users" -- product-specific clauses inside omnibus policies
+   - "advertising partners" -- clauses about a specific recipient class
+   - "job applicants" -- HR / recruiting clauses
+   - "account holders" -- registered-user-only clauses
    Keep scope short, lowercase. If multiple audiences apply, pick the most specific.
 
 9. Output valid JSON only. No markdown, no prose, no code fences.

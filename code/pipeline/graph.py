@@ -200,7 +200,7 @@ def merge_graphs(
 
     for source_u, source_v, key, attrs in list(merged.edges(keys=True, data=True)):
         # Only emit SENDS_DATA_VIA from first-party actor→data practice edges.
-        # Recipient (SHARES_WITH) edges target entity nodes — iterating them
+        # Recipient (SHARES_WITH) edges target entity nodes - iterating them
         # here produced duplicate bridge edges whose data_object was actually
         # the recipient's name.
         if not source_u.startswith("1p:entity:"):
@@ -281,7 +281,7 @@ def merge_graphs(
     website_data = _data_nodes_with_practices(merged, "1p")
     vendor_data = _data_nodes_with_practices(merged, "3p")
     for website_label, website_node in website_data.items():
-        # G1: uncanonical data nodes (extractor passthrough — e.g., novel
+        # G1: uncanonical data nodes (extractor passthrough - e.g., novel
         # research jargon not in the ontology) must not participate in
         # ALIGNED_TO. Default True for backward compat with older graphs
         # that pre-date the is_canonical flag.

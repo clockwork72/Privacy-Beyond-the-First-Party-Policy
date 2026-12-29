@@ -1,5 +1,5 @@
 """
-scraper_v2.harness — site-sharded Slurm-array runner with idempotent resume.
+scraper_v2.harness - site-sharded Slurm-array runner with idempotent resume.
 
 One invocation = one array task = one shard. Reads a site manifest, selects this
 shard's sites, SKIPS any site already completed in a prior run (resume, no

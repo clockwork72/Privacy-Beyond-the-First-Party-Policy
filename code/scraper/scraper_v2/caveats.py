@@ -1,7 +1,7 @@
 """
-scraper_v2.caveats — per-pair caveat-flag aggregation (P1-1, F40/F41).
+scraper_v2.caveats - per-pair caveat-flag aggregation (P1-1, F40/F41).
 
-WHY this exists (F40 / F41 — the datasheet/caveat-propagation defect)
+WHY this exists (F40 / F41 - the datasheet/caveat-propagation defect)
 --------------------------------------------------------------------
 v1 shipped ``cross_policy_pairs_2per_site.jsonl`` with NO datasheet and NO per-pair
 caveat flags: a consumer handed the pairs could not learn that a pair was an EU-site
@@ -10,15 +10,15 @@ against fresh trackers (F22/P1-10), a parent-corporate vendor doc rather than th
 service-governing one (F1/P0-1), a non-English doc filtered out of the research set
 (F23/P1-4), a non-independent repeated-vendor-text pair (F2/F51/P0-8), or a doc
 captured behind a consent/anti-bot WALL (F14/F15). Each of those facts was COMPUTED
-by an upstream tier and lived on a different sub-struct of the record — the consumer
+by an upstream tier and lived on a different sub-struct of the record - the consumer
 had to re-derive every one of them.
 
 WHAT THIS MODULE DOES (P1-1 criterion 2)
 ----------------------------------------
 ``derive_pair_caveats(site_record, tp_record, *, cfg=...)`` AGGREGATES the flags the
 tiers already computed onto ONE ``PairCaveats`` struct, so a downstream consumer sees
-every caveat that applies to a (site, vendor) pair WITHOUT re-deriving it. It reads —
-never recomputes — the upstream verdicts:
+every caveat that applies to a (site, vendor) pair WITHOUT re-deriving it. It reads -
+never recomputes - the upstream verdicts:
 
   * jurisdiction_mismatch   <- ThirdPartyRecord.jurisdiction_mismatch     (P0-7)
   * temporal_mismatch       <- ThirdPartyRecord.temporal_mismatch         (P0-9)
@@ -34,16 +34,16 @@ DESIGN DISCIPLINE (the honesty + generalization gates)
   * READ, NEVER RECOMPUTE. Every flag is lifted from the field the producing tier set.
     A flag this module cannot read (the upstream value is absent) is reported as an
     HONEST ABSENCE (the boolean stays False, but ``unknown_inputs`` names what could not
-    be read) — NEVER a fabricated True/False. This is the same discipline as the F16
+    be read) - NEVER a fabricated True/False. This is the same discipline as the F16
     TPObservation.source: the label is set BY the producing code, so it cannot be
     mislabeled here.
   * NO SITE KEYS. ``derive_pair_caveats`` keys on record STRUCTURE (field values), never
     on a site/vendor domain. A source grep for any concrete domain finds ZERO branches.
-  * DETERMINISTIC + PURE. No I/O, no randomness, no wall-clock — same record in, same
+  * DETERMINISTIC + PURE. No I/O, no randomness, no wall-clock - same record in, same
     PairCaveats out (so the datasheet generator that calls it is reproducible, P1-6).
   * COMPLETENESS-ATTACK PROOF. ``applicable_flags`` enumerates EVERY caveat that fires
     for the pair; ``audit_pair_completeness`` re-derives the same set independently and
-    asserts no applicable flag was dropped — the adversarial caveat-completeness attack
+    asserts no applicable flag was dropped - the adversarial caveat-completeness attack
     (a pair missing an applicable flag = FAIL) runs against this.
 
 Duck-typed (``getattr`` access) so the aggregator is unit-testable with plain structs
@@ -64,13 +64,13 @@ SOURCE_WEB_ARCHIVE = "web_archive"       # mirrors archivesource.SOURCE_WEB_ARCH
 
 # The controlled caveat-flag vocabulary (one name per propagated fact). A consumer
 # reads EXACTLY these keys; the datasheet schema section documents each.
-CAVEAT_JURISDICTION = "jurisdiction_mismatch"     # P0-7  — disjoint site vs vendor scopes
-CAVEAT_TEMPORAL = "temporal_mismatch"             # P0-9  — site/vendor effective dates diverge >threshold
-CAVEAT_PARENT_CORPORATE = "parent_corporate"      # P0-1  — vendor doc is the parent corporate policy
-CAVEAT_NON_INDEPENDENT = "non_independent"        # P0-8  — pair shares a repeated vendor-text cluster
-CAVEAT_LANGUAGE_FILTERED = "language_filtered"    # P1-4  — a doc on the pair is out-of-research-language
-CAVEAT_WEB_ARCHIVE = "web_archive"                # P1-10 — a doc on the pair is a web-archive snapshot
-CAVEAT_WALL_BLOCKING = "wall_blocking"            # FND-2/P1-2 — a doc was actually wall-blocked
+CAVEAT_JURISDICTION = "jurisdiction_mismatch"     # P0-7  - disjoint site vs vendor scopes
+CAVEAT_TEMPORAL = "temporal_mismatch"             # P0-9  - site/vendor effective dates diverge >threshold
+CAVEAT_PARENT_CORPORATE = "parent_corporate"      # P0-1  - vendor doc is the parent corporate policy
+CAVEAT_NON_INDEPENDENT = "non_independent"        # P0-8  - pair shares a repeated vendor-text cluster
+CAVEAT_LANGUAGE_FILTERED = "language_filtered"    # P1-4  - a doc on the pair is out-of-research-language
+CAVEAT_WEB_ARCHIVE = "web_archive"                # P1-10 - a doc on the pair is a web-archive snapshot
+CAVEAT_WALL_BLOCKING = "wall_blocking"            # FND-2/P1-2 - a doc was actually wall-blocked
 
 CAVEAT_FLAG_NAMES = (
     CAVEAT_JURISDICTION,
@@ -101,17 +101,17 @@ class PairCaveats(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     A flat, msgspec-validated surface a consumer reads directly. Every boolean is a
     flag a tier COMPUTED (read here, never recomputed); the reason fields carry the
     upstream adjudication so the *why* travels with the *what*. ``unknown_inputs``
-    records inputs that could not be read (honest absence — a False there is "we
+    records inputs that could not be read (honest absence - a False there is "we
     could not read this", NOT "we proved it does not apply").
 
-      * ``pair_id``            — "<site>__<vendor>" (matches pairsample.SampledPair.pair_id).
-      * the seven booleans      — the propagated flags (see module vocabulary).
-      * the *_reason fields      — the upstream human-readable adjudication, when present.
-      * ``how_obtained``        — the vendor policy doc's obtaining mechanism (P1-6/F37).
-      * ``governs_service``     — the raw P0-1 verdict (full|parent_corporate|unknown).
-      * ``applicable_flags``    — the SET of caveat names that fired (the completeness
+      * ``pair_id``            - "<site>__<vendor>" (matches pairsample.SampledPair.pair_id).
+      * the seven booleans      - the propagated flags (see module vocabulary).
+      * the *_reason fields      - the upstream human-readable adjudication, when present.
+      * ``how_obtained``        - the vendor policy doc's obtaining mechanism (P1-6/F37).
+      * ``governs_service``     - the raw P0-1 verdict (full|parent_corporate|unknown).
+      * ``applicable_flags``    - the SET of caveat names that fired (the completeness
                                   surface the adversarial attack checks).
-      * ``unknown_inputs``      — inputs that could not be read (honest absence).
+      * ``unknown_inputs``      - inputs that could not be read (honest absence).
     """
     pair_id: str
     site_etld1: str
@@ -148,14 +148,14 @@ def _docs_for_pair(tp_record) -> List[object]:
     The vendor (third-party) side of the pair is the ``policy_document`` on the
     ThirdPartyRecord. Caveats that live on a document (language_filtered, web_archive,
     wall_blocking, how_obtained) are read from it. Returns [] when no policy was mapped
-    (the pair is then not usable — see derive_pair_caveats honesty note).
+    (the pair is then not usable - see derive_pair_caveats honesty note).
     """
     pol = getattr(tp_record, "policy_document", None)
     return [pol] if pol is not None else []
 
 
 def _site_docs(site_record) -> List[object]:
-    """The site-side DocumentRecords (home/policy) — the first-party documents."""
+    """The site-side DocumentRecords (home/policy) - the first-party documents."""
     return list(getattr(site_record, "documents", None) or [])
 
 
@@ -173,13 +173,13 @@ def derive_pair_caveats(site_record, tp_record, *,
       * ``language_filtered`` on ANY doc of the pair (the vendor policy doc OR a site doc) (P1-4).
       * ``source_type == web_archive`` on ANY doc of the pair (P1-10).
       * ``wall_blocking`` on ANY doc of the pair (FND-2/P1-2).
-      * ``non_independent`` — supplied by the caller (the pair SAMPLER computes the
+      * ``non_independent`` - supplied by the caller (the pair SAMPLER computes the
         repeated-vendor-text cluster, P0-8); aggregated here when the caller passes it.
-      * ``how_obtained`` of the vendor policy doc (P1-6/F37) — carried for provenance.
+      * ``how_obtained`` of the vendor policy doc (P1-6/F37) - carried for provenance.
 
     HONESTY: a flag whose upstream input is ABSENT (e.g. no policy_document so no doc-level
     flags are readable, or the pair sampler did not supply non_independent) is reported in
-    ``unknown_inputs`` and its boolean stays False — an honest "could not read", never a
+    ``unknown_inputs`` and its boolean stays False - an honest "could not read", never a
     fabricated verdict. ``applicable_flags`` lists exactly the flags that FIRED True.
     """
     site = (getattr(site_record, "site", None)
@@ -300,7 +300,7 @@ def derive_all_pair_caveats(site_record, *,
     """Derive PairCaveats for EVERY (site, vendor) pair on a SiteRecord.
 
     One PairCaveats per ThirdPartyRecord that carries a fetched ``policy_document``
-    (the usable pairs — same predicate as pairsample.pairs_from_site_records). A TP with
+    (the usable pairs - same predicate as pairsample.pairs_from_site_records). A TP with
     no policy doc is NOT a usable pair and is skipped (honest: not invented). When the
     caller has the sampler's non-independence verdict, it passes
     ``non_independent_by_pair[pair_id] -> bool`` so that flag aggregates too.
@@ -327,12 +327,12 @@ def derive_all_pair_caveats(site_record, *,
 
 def _independent_applicable_set(site_record, tp_record, *,
                                 non_independent: Optional[bool]) -> set:
-    """Re-derive — by a SEPARATE code path — the set of flags that SHOULD apply.
+    """Re-derive - by a SEPARATE code path - the set of flags that SHOULD apply.
 
     Used ONLY by ``audit_pair_completeness``: an independent recomputation of which
     caveats are applicable for the pair, so the audit can prove the aggregator dropped
     none. This deliberately re-reads the same upstream fields with simple inline tests
-    (no shared helper with derive_pair_caveats) — the two must agree.
+    (no shared helper with derive_pair_caveats) - the two must agree.
     """
     s = set()
     if bool(getattr(tp_record, "jurisdiction_mismatch", False)):

@@ -1,1 +1,1 @@
-"""scraper_v2 — Polireasoner Scraper v2 package."""
+"""scraper_v2 - Polireasoner Scraper v2 package."""

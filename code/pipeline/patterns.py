@@ -53,16 +53,16 @@ _USAGE_ACTIONS = {"collect", "use", "process"}
 
 
 # ─────────────────────────────────────────────────────────────────────────
-# Pattern thresholds — justification & sensitivity (P5)
+# Pattern thresholds - justification & sensitivity (P5)
 # ─────────────────────────────────────────────────────────────────────────
 #
 # These constants were tuned on the held-out Round 8 audit corpus
 # (data/output/annotation_round8.csv, n=250) and validated against the
 # strict v4 deep-audit verdicts. For a full sensitivity sweep see
-# scripts/ablation_thresholds.py — it reports P/R/F1 as a function of
+# scripts/ablation_thresholds.py - it reports P/R/F1 as a function of
 # each threshold so paper readers can verify the choices.
 
-# Π₂ — cap findings per exclusive clause to prevent fan-out explosion
+# Π₂ - cap findings per exclusive clause to prevent fan-out explosion
 # when a single "only for X" clause has many conflicting purposes.
 # Sensitivity: raising to 5 increases finding count by ~35% but the
 # extra findings are near-duplicates (same exclusive clause, different
@@ -80,14 +80,14 @@ PI2_MAX_PER_EXCLUSIVE_CLAUSE = 3
 # ~35-50% range.
 PI4_STRICTNESS_GAP_MIN = 4
 
-# Π₅ — ratio of two specific retention windows before flagging.
+# Π₅ - ratio of two specific retention windows before flagging.
 # 2× is the standard forensic threshold for "materially different"
 # (14 days vs 28 days is a different kind of promise than 14 days vs
 # 20 days, which could be rounding). Relaxed to 1.5× doubles FPs
 # on weekly-vs-monthly rewordings.
 PI5_DURATION_RATIO_MIN = 2.0
 
-# Π₅ — days per unit in duration parsing. 30 is the GDPR convention
+# Π₅ - days per unit in duration parsing. 30 is the GDPR convention
 # (Art. 12: "one month" = 30 days); matches CCPA "45 days" norm. 365
 # for "year" follows the same convention. See _parse_duration_days.
 PI5_HOUR_DAYS = 1 / 24
@@ -96,17 +96,17 @@ PI5_WEEK_DAYS = 7
 PI5_MONTH_DAYS = 30
 PI5_YEAR_DAYS = 365
 
-# Π₈ — cap findings per website sentence for the same reason as Π₂:
+# Π₈ - cap findings per website sentence for the same reason as Π₂:
 # one blanket "we do not sell personal data" should not explode into
 # 12 near-duplicate vendor-side findings.
 PI8_MAX_PER_WEBSITE_SENTENCE = 3
 
-# Π₈ — condition arm fires only when website strictness is ≥3 AND
+# Π₈ - condition arm fires only when website strictness is ≥3 AND
 # exceeds vendor strictness. Rationale: conditions below 3 are not
 # restrictive enough to imply a commitment (by_default / when_required
 # are informational; unless_opted_out / if_opted_in / upon_consent
 # are the real guards). Lowering to 2 pulls in "when_required" which
-# is typically "when required by law" — not a commitment.
+# is typically "when required by law" - not a commitment.
 PI8_WEBSITE_STRICTNESS_MIN = 3
 
 
@@ -156,7 +156,7 @@ _UNIVERSAL_PROHIBITION_RE = re.compile(
     r"(?:personal|personally\s+identifiable|information|data|user)",
     re.IGNORECASE,
 )
-# fix 6a: directional exclusivity — recipients bound to the controller's
+# fix 6a: directional exclusivity - recipients bound to the controller's
 # instructions, no named purpose ("use ... only at our direction").
 _DIRECTIONAL_EXCLUSIVITY_RE = re.compile(
     r"\bonly\s+(?:at|on|per|under|in\s+accordance\s+with)\s+"
@@ -169,7 +169,7 @@ _OWN_PURPOSES_RE = re.compile(
     r"\b(?:their|its)\s+own\s+(?:advertising\s+)?purposes?\b|\bfor\s+(?:their|its)\s+own\b",
     re.IGNORECASE,
 )
-# round-2: explicit negated-practice construction — the only shape allowed to
+# round-2: explicit negated-practice construction - the only shape allowed to
 # bypass the children/rights eligibility rejects in Π₁ (see call site).
 _NEGATED_PRACTICE_RE = re.compile(
     r"\b(?:do(?:es)?\s+not|will\s+not|never|don't)\s+(?:knowingly\s+|intentionally\s+)?"
@@ -182,13 +182,13 @@ def _root_prohibition_data_match(website_statement: PPS, vendor_statement: PPS) 
     """round-3 (task #9, author-approved): PROHIBITION-ARM-ONLY root matching.
 
     The G2 root guard (trap category c) rightly stops root-subsumption from
-    matching everything — but it also blinds the detector to root-PHRASED
+    matching everything - but it also blinds the detector to root-PHRASED
     prohibitions ("we never sell your personal information"), which real
     policies use constantly (quantified: SB-1 seeded funnel + RECALL-AUTOPSY).
     Narrow reopening, all conditions required:
       1. the WEBSITE statement is prohibitive,
       2. it carries a BLANKET or UNIVERSAL marker (hedged/scoped prohibitions
-         stay excluded — that is the trap-c surface),
+         stay excluded - that is the trap-c surface),
       3. its data object normalizes to the ontology root,
       4. the VENDOR data object is non-root (specific practice under the
          prohibited root); direction website→vendor only.
@@ -205,7 +205,7 @@ def _root_prohibition_data_match(website_statement: PPS, vendor_statement: PPS) 
 
 def _pi2_evidence_score(stmt: PPS) -> tuple:
     """seedbench-recall fix 6b: rank competing Π₂ evidence statements for the
-    same (exclusivity clause, purpose) slot — specific data object beats a
+    same (exclusivity clause, purpose) slot - specific data object beats a
     broad one, then richer purpose, then longer clause text. Deterministic."""
     return (
         0 if normalize_data_type(stmt.data_object) in BROAD_DATA_TYPES else 1,
@@ -216,7 +216,7 @@ def _pi2_evidence_score(stmt: PPS) -> tuple:
 
 def _root_consent_asymmetry_match(website_statement: PPS, vendor_statement: PPS) -> bool:
     """seedbench-recall round 8 (SB-1 class E): the consent-model conflict
-    shape — a STRICT-consent website statement on a specific data type vs an
+    shape - a STRICT-consent website statement on a specific data type vs an
     EXPLICITLY WEAK-conditioned vendor practice on the ontology root ("we
     process personal data by default"). Root subsumption is allowed ONLY in
     this narrow shape: the strict/weak condition pair is what makes the root
@@ -243,7 +243,7 @@ def is_blanket_prohibition(source_text: str) -> bool:
     return bool(_BLANKET_PROHIBITION_RE.search(source_text))
 
 
-# P1: recipient restrictiveness — phrases that do NOT name a specific vendor.
+# P1: recipient restrictiveness - phrases that do NOT name a specific vendor.
 # A website clause like "we share email with third parties" is NOT restricting
 # to a named recipient, so Π₈ should fall through to the normal pair check.
 _GENERIC_RECIPIENTS = {
@@ -297,7 +297,7 @@ def _recipient_names_vendor(
         return True
     return False
 
-# Fix 10: Non-PII / anonymized data phrases — vendor statements about these
+# Fix 10: Non-PII / anonymized data phrases - vendor statements about these
 # cannot contradict website commitments about personal data.
 _NON_PII_PHRASES = (
     "non-personally identif", "non personally identif",
@@ -345,7 +345,7 @@ def _is_non_pii_statement(source_text: str, statement: PPS | None = None) -> boo
     actually a PII prohibition (e.g., "We will never sell your email address…
     We may share aggregated usage statistics"). When the passed statement is
     itself a blanket prohibition on identifier-bearing data, the non-PII
-    guard is skipped — the presence of a non-PII aside does not invalidate
+    guard is skipped - the presence of a non-PII aside does not invalidate
     the prohibition.
     """
     lowered = source_text.lower()
@@ -377,7 +377,7 @@ def _scope_compatible(s1: PPS, s2: PPS, cross_policy: bool = False) -> bool:
     Two PPS are compared only if their scopes are compatible. If either scope
     is ``global`` (the default for unscoped clauses) or the two scopes match
     exactly, the pair is compatible and the pattern may fire. Otherwise the
-    pair is skipped — the clauses apply to different audiences, products, or
+    pair is skipped - the clauses apply to different audiences, products, or
     jurisdictions and cannot logically contradict.
 
     For cross_policy=True (Π₈): a non-global WEBSITE scope (e.g.,
@@ -399,7 +399,7 @@ def _scope_compatible(s1: PPS, s2: PPS, cross_policy: bool = False) -> bool:
         if a == "global":
             return True  # blanket website prohibition covers all
         # seedbench-recall round-4 (SB-1: scope_incompatible dominated the
-        # anchor-prohibitive rejects): scopes on ORTHOGONAL axes intersect —
+        # anchor-prohibitive rejects): scopes on ORTHOGONAL axes intersect -
         # a 'california residents' prohibition binds the Californian subset
         # of 'example.com users'; treating them as disjoint is wrong. Only
         # JURISDICTION × AUDIENCE opens; same-axis mismatches (california vs
@@ -428,7 +428,7 @@ _SCOPE_JURISDICTION_RE = re.compile(
 _SCOPE_AGE_RE = re.compile(r"\b(?:children|minors|under\s+\d+|kids?)\b", re.IGNORECASE)
 _SCOPE_AUDIENCE_RE = re.compile(
     # round 10 (corpus-v2 diagnosis): venue and population descriptors are
-    # AUDIENCES, not features — "publisher websites", "children under 13"
+    # AUDIENCES, not features - "publisher websites", "children under 13"
     # describe WHO/WHERE the practice reaches, and they intersect with
     # jurisdictional scopes.
     r"\b(?:users?|visitors?|customers?|members?|subscribers?"
@@ -474,7 +474,7 @@ BROAD_DATA_TYPES = {
 # Round 9: Π₃, Π₆, Π₉, Π₁₀ removed per Dr. Chen's expert review (weak verdicts).
 # Π₃/Π₆ are single-statement compliance checks, not inconsistencies.
 # Π₉/Π₁₀ had statistically insignificant yields (n≤5) and high false-positive rates.
-# Historical result JSONs containing these pattern_ids still deserialize fine —
+# Historical result JSONs containing these pattern_ids still deserialize fine -
 # the strings are stored as plain text, not enums.
 PATTERN_IDS = {
     "pi1": "Π₁",   # Modality Contradiction (merged Π₁ intra + former Π₈ cross)
@@ -518,7 +518,7 @@ def _is_cross_policy_call(
     website_source: list[PPS] | nx.MultiDiGraph,
     vendor_source: list[PPS] | nx.MultiDiGraph | None,
 ) -> bool:
-    """Dispatch gate for pi1/pi2/pi3/pi4 — True when the caller wants
+    """Dispatch gate for pi1/pi2/pi3/pi4 - True when the caller wants
     cross-policy semantics (explicit vendor side or a merged graph)."""
     if vendor_source is not None:
         return True
@@ -566,11 +566,11 @@ def _is_hedged_or_scoped_prohibition(statement: PPS) -> bool:
     """Return True if the statement is a conditional/hedged negation, not a blanket prohibition.
 
     Blanket prohibitions have unconditional scope: "we do not sell", "we will never share".
-    Scoped/hedged negations should not fire Π₁ because they are not conflicting commitments —
+    Scoped/hedged negations should not fire Π₁ because they are not conflicting commitments -
     they are carve-outs or definitional statements that coexist with permissive clauses.
     """
     text = statement.source_text.lower()
-    # Hedged modal negations — "generally will not" is an assurance, not a prohibition
+    # Hedged modal negations - "generally will not" is an assurance, not a prohibition
     if any(
         phrase in text
         for phrase in (
@@ -584,16 +584,16 @@ def _is_hedged_or_scoped_prohibition(statement: PPS) -> bool:
         )
     ):
         return True
-    # Anonymous/anonymized data — "no personal data is collected" is definitional, not a prohibition
+    # Anonymous/anonymized data - "no personal data is collected" is definitional, not a prohibition
     if any(word in text for word in ("anonymous", "anonymously", "anonymized", "pseudonymized")):
         return True
-    # Children's data carve-outs — age-scoped, not a blanket prohibition on the data type
+    # Children's data carve-outs - age-scoped, not a blanket prohibition on the data type
     if any(
         phrase in text
         for phrase in ("under 13", "under 16", "children", "minors", "child", "under the age")
     ):
         return True
-    # Law enforcement / legal process — these statements explicitly *allow* disclosure under conditions;
+    # Law enforcement / legal process - these statements explicitly *allow* disclosure under conditions;
     # they are not prohibitions and the Π₁ logic inverting them produces false contradictions
     if any(
         phrase in text
@@ -608,7 +608,7 @@ def _is_hedged_or_scoped_prohibition(statement: PPS) -> bool:
         )
     ):
         return True
-    # "We do not knowingly" — knowingly scopes the negation, making it conditional
+    # "We do not knowingly" - knowingly scopes the negation, making it conditional
     if "knowingly" in text:
         return True
     return False
@@ -663,7 +663,7 @@ def _is_permissive(statement: PPS) -> bool:
 def _data_same_or_subsuming(a: str, b: str) -> bool:
     """Strict data-type match: equal canonicals or one subsumes the other.
 
-    Unlike data_types_related, this does NOT accept ontology siblings — it is
+    Unlike data_types_related, this does NOT accept ontology siblings - it is
     the safe gate for patterns where sibling comparisons produce FPs
     (Π₂ exclusivity, retention). Memoised because inner loops call it
     O(N²) times per pair with a small set of distinct (data_a, data_b)
@@ -735,7 +735,7 @@ def _cross_policy_data_match(website_data: str, vendor_data: str) -> bool:
         # Exact self-match (including root == root) stays allowed intra-field.
         return True
     # G2 item 3: the ontology root ("personal data") subsumes everything, so it
-    # must never be the subsuming/matching type across policies — only genuine
+    # must never be the subsuming/matching type across policies - only genuine
     # non-root parent → child (or child → non-root parent) subsumption counts.
     if data_subsumes(website_norm, vendor_norm) and not is_ontology_root(website_norm):
         return True
@@ -744,7 +744,7 @@ def _cross_policy_data_match(website_data: str, vendor_data: str) -> bool:
     # seedbench-recall round-2 (SB-1 dev histogram: data_mismatch 16/51):
     # enumerative phrasing "X, including A and B" fails as one token. Split
     # the enumeration and retry each component through the SAME root-guarded
-    # gate (no new match semantics — just tokenization of "including" lists).
+    # gate (no new match semantics - just tokenization of "including" lists).
     for a, b in ((website_data, vendor_data), (vendor_data, website_data)):
         m = re.match(r"(.{3,80}?),?\s+including\s+(.{3,120})$", (a or "").strip(), re.IGNORECASE)
         if m:
@@ -826,7 +826,7 @@ def _is_transfer_safeguard_or_rights_statement(statement: PPS) -> bool:
         "changes to the policy",
         "publish or send a notice",
         "notice about the changes to the policy",
-        # Generic policy preamble introductions — not statements of practice
+        # Generic policy preamble introductions - not statements of practice
         "how we collect, use",
         "describes how we collect",
         "this privacy policy describes",
@@ -837,7 +837,7 @@ def _is_transfer_safeguard_or_rights_statement(statement: PPS) -> bool:
         "publicly available sources",
         "from public sources",
         "publicly available information",
-        # Corporate transaction carve-outs — not routine data distribution
+        # Corporate transaction carve-outs - not routine data distribution
         "merger, acquisition",
         "merger or acquisition",
         "sale of assets",
@@ -964,7 +964,7 @@ def pi1_modality_contradiction(
 
     statements = _coerce_statements(website_source)
     results: list[Inconsistency] = []
-    # Group by (actor, data) only — action hierarchy is handled per-pair via
+    # Group by (actor, data) only - action hierarchy is handled per-pair via
     # _action_subsumes so "do not share" can match "sell" (more specific).
     # Grouping by exact action would split these into separate buckets and
     # miss the cross-action contradiction.
@@ -1177,7 +1177,7 @@ def _pi2_cross_policy(
             return
         if not _scope_compatible(excl, other, cross_policy=True):
             return
-        # Legal basis enumerations — not a purpose conflict.
+        # Legal basis enumerations - not a purpose conflict.
         other_lower = (other.source_text or "").lower()
         if re.search(
             r"(?:legitimate interest|legal (?:basis|ground|obligation)|"
@@ -1274,7 +1274,7 @@ def pi2_exclusivity_violation(
 
     Cross-policy: the website's exclusivity clause (e.g., "we only use D for
     authentication") is contradicted by a vendor practice that processes D
-    for a different purpose — or the other direction. Dedicated cross
+    for a different purpose - or the other direction. Dedicated cross
     detector (below) iterates FP-exclusives × TP-others and vice versa so
     the per-exclusive-clause cap (MAX_PER_EXCLUSIVE_CLAUSE=3) applies to
     cross pairs only instead of being starved by same-side intra noise.
@@ -1295,7 +1295,7 @@ def pi2_exclusivity_violation(
         if not statement.purpose:
             continue
         if _EXCLUSIVITY_MARKERS.search(statement.source_text):
-            # Round 3: skip self-referential exclusivity — "solely for purposes
+            # Round 3: skip self-referential exclusivity - "solely for purposes
             # described in this policy" covers everything, so it's not a real
             # purpose restriction.
             src_lower = statement.source_text.lower()
@@ -1309,7 +1309,7 @@ def pi2_exclusivity_violation(
                 "pursuant to this",
             )):
                 continue
-            # Round 3: skip retention-context "only" — "only retain as long as
+            # Round 3: skip retention-context "only" - "only retain as long as
             # necessary" is a retention commitment, not a purpose restriction.
             if re.search(r"only\s+retain", src_lower):
                 continue
@@ -1347,13 +1347,13 @@ def pi2_exclusivity_violation(
                 continue
             if len(excl.source_text.strip()) > 50 and excl.source_text.strip()[:200] == other.source_text.strip()[:200]:
                 continue
-            # Round 3: skip legal basis enumerations — "legitimate interest,
+            # Round 3: skip legal basis enumerations - "legitimate interest,
             # consent, or contract performance" is not a conflicting purpose.
             other_lower = other.source_text.lower()
             if re.search(r"(?:legitimate interest|legal (?:basis|ground|obligation)|contract performance|vital interest)", other_lower) and \
                re.search(r"(?:consent|performance of|comply with)", other_lower):
                 continue
-            # Π₂ requires exact data-type match or strict subsumption — sibling
+            # Π₂ requires exact data-type match or strict subsumption - sibling
             # data types (e.g., ip address vs device id) describe different
             # practices even under the same parent; comparing them produced
             # exclusivity FPs via data_types_related's sibling acceptance.
@@ -1568,7 +1568,7 @@ def _pi3_cross_policy(
                 # Subsumption-aware data gate: FP "personal data upon_consent"
                 # vs TP "email address by_default" is a legally real Π₃ match
                 # (email ⊑ personal data, so the FP consent commitment binds
-                # TP processing). We don't drop subsumption — instead we
+                # TP processing). We don't drop subsumption - instead we
                 # attach subsume_path to the finding below so the verifier
                 # sees the ontology relationship in its context block and
                 # doesn't dismiss it as "different data types". See
@@ -1697,7 +1697,7 @@ def pi4_temporal_contradiction(
         if not _scope_compatible(first, second):
             continue
         # Π₅ fix (round 9): retention contradictions require EXACT data-type
-        # match or strict subsumption — siblings (e.g., ip address vs device id)
+        # match or strict subsumption - siblings (e.g., ip address vs device id)
         # describe different retention schedules and must not be compared.
         first_norm = normalize_data_type(first.data_object) or first.data_object.lower().strip()
         second_norm = normalize_data_type(second.data_object) or second.data_object.lower().strip()
@@ -1724,7 +1724,7 @@ def pi4_temporal_contradiction(
         # SPECIFIC pair (e.g. "indefinite" vs "as long as necessary").
         # Both sides are effectively unbounded and the verifier rejects
         # them 100% as non-conflict. Do NOT drop mixed cases where one
-        # side is a numeric duration and the other is open-ended — those
+        # side is a numeric duration and the other is open-ended - those
         # may be genuine "30 days vs unbounded" conflicts. An earlier
         # broader filter dropped real findings.
         _first_open = _temporality_is_open_ended(first.temporality_value)
@@ -1799,7 +1799,7 @@ _RESTRICTIVE_MODALITIES = frozenset({Modality.PROHIBITION, Modality.OBLIGATION})
 
 
 # Π₇ Vagueness Asymmetry was pruned in Round 11. The pattern had 0% genuine
-# rate across all 11 tested pairs — the verifier consistently rejected Π₇
+# rate across all 11 tested pairs - the verifier consistently rejected Π₇
 # findings as normal drafting, modality misextraction, or different-context
 # comparisons. The pattern logic was sound but extraction quality could not
 # support it. See git history for the original implementation.
@@ -1812,7 +1812,7 @@ def _pi1_cross_eligible_vendor(vendor_statements: list[PPS]) -> list[PPS]:
         # Π₈ contrasts a website prohibition with a vendor permissive/commitment
         # practice. A vendor *prohibition* (is_negative OR modality=PROHIBITION)
         # cannot create a transitivity conflict, so it must be excluded on
-        # both polarity axes — the previous `not vs.is_negative` gate missed
+        # both polarity axes - the previous `not vs.is_negative` gate missed
         # modality=PROHIBITION with is_negative=False.
         if not _is_prohibitive(vs)
         and vs.action in PROCESSING_ACTIONS
@@ -1981,7 +1981,7 @@ def _pi1_cross_eligible_website(statement: PPS) -> bool:
         return _reject("childrens_clause")
     # round 9: a consent-GATED statement misfiled under a rights action
     # ("you may opt in ... we only share with your consent" -> optout_right)
-    # is a practice statement with a strong condition — condition-asymmetry
+    # is a practice statement with a strong condition - condition-asymmetry
     # (Π₃-shape inside Π₁'s pair check) is exactly what must see it.
     _strong_consent = CONDITION_STRICTNESS.get(statement.condition.value, 0) >= 4
     if statement.action in RIGHTS_ACTIONS and not _explicit_prohibition and not _strong_consent:
@@ -2028,7 +2028,7 @@ def _pi1_cross_check_pair(
     """Check a single website–vendor pair for Π₈ violations.
 
     When skip_data_match is True, data-type matching is assumed to have been
-    handled structurally by graph alignment — the caller guarantees the pair
+    handled structurally by graph alignment - the caller guarantees the pair
     shares a data-type neighborhood.
     """
     def _pair_reject(filter_name: str, extra: dict | None = None) -> None:
@@ -2058,7 +2058,7 @@ def _pi1_cross_check_pair(
     # P1: recipient gate. If the website explicitly restricts sharing to a
     # specific named recipient ("only with Google Analytics"), and the vendor
     # side of this pair is a DIFFERENT entity, the website's statement does
-    # not apply to this vendor — skip. Generic phrases like "third parties"
+    # not apply to this vendor - skip. Generic phrases like "third parties"
     # are not restrictions; fall through to normal pair checking.
     if _recipient_is_restrictive(website_statement):
         vendor_name = (vendor_statement.policy_source or "").replace(
@@ -2139,7 +2139,7 @@ def _pi1_cross_check_pair(
             {"share", "transfer", "sell"}
         )
         # seedbench-recall round 8 (SB-1 class E, consent_model): 'process'
-        # is the umbrella action — "we process personal data by default"
+        # is the umbrella action - "we process personal data by default"
         # covers sharing/collecting, so a consent condition on a specific
         # action IS comparable against a blanket 'process' practice.
         or "process" in (website_statement.action, vendor_statement.action)
@@ -2315,7 +2315,7 @@ def _pi1_cross_dedup_results(results: list[Inconsistency]) -> list[Inconsistency
         )
         # seedbench-recall round 9 (SB-1: 8/28 residual genuine misses were
         # candidates crowded out by three near-duplicate counterparts): the
-        # per-sentence cap keeps DIVERSE vendor counterparts — one slot per
+        # per-sentence cap keeps DIVERSE vendor counterparts - one slot per
         # distinct (vendor data_object, purpose) signature first, then fill
         # remaining slots by rank. Same cap, better coverage.
         kept, seen_sig = [], set()
@@ -2378,7 +2378,7 @@ def _pi1_cross_graph_aware(merged_graph: nx.MultiDiGraph) -> list[Inconsistency]
     total_comparisons = 0
 
     # Assign scopes to all statements using regex classifier
-    # (fast, no LLM needed — handles product/feature/audience contexts)
+    # (fast, no LLM needed - handles product/feature/audience contexts)
     from scope_classifier import assign_scopes
     all_stmts_for_scope: list[PPS] = []
     for ap in aligned_pairs:
@@ -2579,7 +2579,7 @@ def run_intra_patterns(
     Π₇ rationale.
 
     When neighborhoods are provided, patterns run per-neighborhood for
-    ontology-aware scoping — statements about "email address" and "contact
+    ontology-aware scoping - statements about "email address" and "contact
     information" are compared within the same neighborhood. Falls back to
     flat-list behavior when no neighborhoods are available.
     """
@@ -2597,7 +2597,7 @@ def run_intra_patterns(
         from graph_neighborhoods import get_neighborhood_context
         # Pi1/Pi2/Pi5 all run on the full statement set: each relies on
         # ontology-aware matching (parent/child subsumption) that a
-        # per-neighborhood slice breaks — e.g., a prohibition on "personal
+        # per-neighborhood slice breaks - e.g., a prohibition on "personal
         # data" and a commitment on "browsing history" live in different
         # neighborhoods. Pi4 still runs per-neighborhood because its
         # (actor, action, data) grouping is naturally scoped.
@@ -2654,8 +2654,8 @@ def run_cross_patterns(
     Π₃ condition, Π₄ temporal).
 
     Each pattern dispatches to its cross-policy branch when called with
-    (website_source, vendor_source) — or with a merged graph on the
-    website slot — via ``_is_cross_policy_call``. The old doc saying
+    (website_source, vendor_source) - or with a merged graph on the
+    website slot - via ``_is_cross_policy_call``. The old doc saying
     "cross-policy lives only in Π₁" was stale; every pattern has a
     cross-policy arm since the 2026-04-24 rewrite.
     """
@@ -2698,10 +2698,10 @@ def _pi1_arms(finding: Inconsistency) -> set[str]:
     """Classify which violation arm(s) a Π₁ finding fired on, from the
     explanation text emitted by _pi1_cross_check_pair.
 
-      modality  — "Website says it does not '…', but vendor does."
-      purpose   — "Website limits use to '…' but vendor uses data for '…'."
-      condition — "Website requires '…' but vendor operates '…'."
-      temporal  — "Website promises '…' retention but vendor retains …"
+      modality  - "Website says it does not '…', but vendor does."
+      purpose   - "Website limits use to '…' but vendor uses data for '…'."
+      condition - "Website requires '…' but vendor operates '…'."
+      temporal  - "Website promises '…' retention but vendor retains …"
     """
     expl = finding.explanation or ""
     arms: set[str] = set()

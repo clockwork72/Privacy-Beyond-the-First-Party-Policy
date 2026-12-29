@@ -34,7 +34,7 @@ print('candidates     ', N['n_candidates'], 'sha256', N['candidates_sha256'][:16
 
 NOTEBOOKS = {
     "RQ1.ipynb": {
-        "title": "RQ1 — Availability of privacy policies (Section 6.1.1)",
+        "title": "RQ1 · Availability of privacy policies (Section 6.1.1)",
         "intro": (
             "How many first parties publish a policy a visitor can read, and how many of the "
             "third parties they load do the same.\n\n"
@@ -68,7 +68,7 @@ print(f"{'TOTAL':40s} {tot:7,d}")"""),
         ],
     },
     "RQ2.ipynb": {
-        "title": "RQ2 — Verifiability and recipient disclosure (Sections 6.1.1–6.1.2)",
+        "title": "RQ2 · Verifiability and recipient disclosure (Sections 6.1.1–6.1.2)",
         "intro": (
             "Whether a first party's disclosure can be checked against a policy of the third "
             "party it loads, and whether the recipient is named at all.\n\n"
@@ -94,14 +94,14 @@ for label in ('named', 'category-only', 'absent'):
         ],
     },
     "RQ3.ipynb": {
-        "title": "RQ3 — Cross-policy mismatches (Section 6.2)",
+        "title": "RQ3 · Cross-policy mismatches (Section 6.2)",
         "intro": (
             "The paper's main result. Everything below is recomputed from "
             "`semantic_candidates.csv`, which carries the verdict of record for each of the "
             "31,098 candidates, by `code/scripts/compute_numbers.py`."
         ),
         "cells": [
-            ("md", "## Table 3 — comparison outcome per pattern"),
+            ("md", "## Table 3 · Comparison outcome per pattern"),
             ("code", """\
 t = N['pattern_table']
 names = {'\\u03a0\\u2081': 'Modality contradiction', '\\u03a0\\u2082': 'Purpose-exclusivity contradiction',
@@ -116,13 +116,13 @@ print()
 print(f"{N['n_confirmed']:,} confirmed mismatches on {N['pairs_with_mismatch']:,} of 5,910 pairs "
       f"({N['pairs_with_mismatch_pct']}%), {N['websites_with_mismatch']} of 1,360 websites "
       f"({N['websites_with_mismatch_pct']}%)")"""),
-            ("md", "## Section 6.2.2 — direction of each confirmed mismatch"),
+            ("md", "## Section 6.2.2 · Direction of each confirmed mismatch"),
             ("code", """\
 d, p = N['directions']['ALL'], N['directions_pct']
 print(f"1P describes the more protective practice  {d['FP-stricter']:5,}  {p['FP-stricter']}%")
 print(f"3P describes the more protective practice  {d['TP-stricter']:5,}  {p['TP-stricter']}%")
 print(f"unclear                                    {d['undetermined']:5,}  {p['undetermined']}%")"""),
-            ("md", "## Table 4 — practices described in only one policy"),
+            ("md", "## Table 4 · Practices described in only one policy"),
             ("code", """\
 s = json.loads((DATA / 'silence_counts.json').read_text())['analyses']
 # NOTE: retention uses the pattern-specific axis (P4), consent and sharing the
@@ -132,7 +132,7 @@ for axis, variant, label in [('retention', 'P4', 'Retention'), ('consent', 'G', 
     g = s[f'paired_policy|{axis}|{variant}']
     print(f"{label:12s}{g['fp_states_other_silent']:>10,}{g['tp_states_other_silent']:>10,}"
           f"{g['pairs']:>8,}{g['sites']:>10,}")"""),
-            ("md", "## Sections 6.2.3–6.2.4 — objects, actions, categories"),
+            ("md", "## Sections 6.2.3–6.2.4 · Objects, actions, categories"),
             ("code", """\
 o, ac = N['objects'], N['actions']
 print(f"data types with at least one mismatch   {o['distinct_types_with_mismatch']}")

@@ -1,5 +1,5 @@
 """
-scraper_v2.pipeline — the per-site state machine.
+scraper_v2.pipeline - the per-site state machine.
 
 STATES (each emits structured provenance; later requirements add stages between
 ``fetch_home`` and ``record`` without touching the ones here):
@@ -14,7 +14,7 @@ STATES (each emits structured provenance; later requirements add stages between
   * fetch_home       : run the FND-1 engine chain (engines.run_chain) and fold
     its attempts/transitions into a DocumentRecord with full provenance. The chain
     is UNCHANGED for plain fetches (regression criterion 5).
-  * consent_capture  : (P0-2, DEFAULT ON) one real browser session — load with
+  * consent_capture  : (P0-2, DEFAULT ON) one real browser session - load with
     images enabled, capture third-party network+cookies PRE-consent, click the CMP
     accept, scroll, RE-capture POST-consent. Attaches a schema.ConsentCapture.
     Toggled off via ``cfg`` / ``consent_capture=False`` for the plain-fetch path
@@ -22,7 +22,7 @@ STATES (each emits structured provenance; later requirements add stages between
   * record           : assemble the SiteRecord, hash raw text, attach jurisdiction
     + vantage + doc_type, validate against schema, hand to the caller to write.
 
-The pipeline NEVER writes files itself — it returns a validated SiteRecord; the
+The pipeline NEVER writes files itself - it returns a validated SiteRecord; the
 harness (io.ShardWriter) owns durability. This keeps the state machine pure and
 unit-testable with a stubbed engine runner.
 """
@@ -50,7 +50,7 @@ except ImportError:  # pragma: no cover
 # --------------------------------------------------------------------------- #
 # Crawl-context defaults (P0-7 criterion 2). The SINGLE physical vantage; the
 # Accept-Language / locale / timezone we actually send. Multi-vantage is deferred
-# (criterion 5) — these record the ONE real egress honestly.
+# (criterion 5) - these record the ONE real egress honestly.
 # --------------------------------------------------------------------------- #
 DEFAULT_VANTAGE = "eu-datacenter"
 DEFAULT_ACCEPT_LANGUAGE = "en-GB,en;q=0.9"
@@ -59,15 +59,15 @@ DEFAULT_BROWSER_TIMEZONE = "Europe/Paris"
 
 
 # --------------------------------------------------------------------------- #
-# Language filter — the SINGLE config-driven point (P1-4 criterion 3, F23/F46).
+# Language filter - the SINGLE config-driven point (P1-4 criterion 3, F23/F46).
 # --------------------------------------------------------------------------- #
 # The research scope is English-only (the study compares English privacy policies),
 # so research_languages defaults to {"en"}. This is the ONE place the filter scope is
 # defined; the filter is applied to FP, companion AND vendor documents through the SAME
 # ``apply_language_filter`` function (consistency the records prove). Critically, the
 # filter is METADATA: it MARKS a document language_filtered=True; it NEVER drops it (the
-# v1 defect F23: 877 found policies wrongly DROPPED). The full population — every
-# captured document, filtered or not — survives in the records so the population-mix
+# v1 defect F23: 877 found policies wrongly DROPPED). The full population - every
+# captured document, filtered or not - survives in the records so the population-mix
 # report is computable (criterion 4).
 DEFAULT_RESEARCH_LANGUAGES = frozenset({"en"})
 
@@ -75,12 +75,12 @@ DEFAULT_RESEARCH_LANGUAGES = frozenset({"en"})
 class LanguageFilterConfig(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """Config for the single-point language filter (P1-4 criterion 3).
 
-      * ``research_languages`` — the language codes IN SCOPE for the research. A doc whose
+      * ``research_languages`` - the language codes IN SCOPE for the research. A doc whose
         detected language is NOT in this set is MARKED language_filtered=True (never dropped).
-      * ``keep_unknown`` — when True (default), an ``unknown`` language is NOT filtered out
+      * ``keep_unknown`` - when True (default), an ``unknown`` language is NOT filtered out
         (we do not penalise a doc for being un-detectable; the honest residual stays in scope
         and is reported as unknown in the mix). When False, unknown is treated as out-of-scope.
-      * ``min_confidence`` — a NON-unknown language below this confidence is treated as
+      * ``min_confidence`` - a NON-unknown language below this confidence is treated as
         unknown for filtering purposes (do not filter on a low-confidence tag).
     """
     research_languages: frozenset = DEFAULT_RESEARCH_LANGUAGES
@@ -98,7 +98,7 @@ def apply_language_filter(doc: "schema.DocumentRecord",
 
     Sets ``doc.language_filtered`` + ``doc.language_filter_reason`` from the document's
     DETECTED language (``doc.language`` / ``doc.language_confidence``) against the run's
-    research_languages scope. Called identically on FP, companion AND vendor documents —
+    research_languages scope. Called identically on FP, companion AND vendor documents -
     this is the ONE place the filter verdict is computed, so the records PROVE consistency
     (F23: v1 applied the filter inconsistently across the main + rediscovery paths). The
     document is NEVER removed; the marking is metadata the population-mix report reads.
@@ -106,7 +106,7 @@ def apply_language_filter(doc: "schema.DocumentRecord",
     lang = (doc.language or "unknown")
     conf = doc.language_confidence or 0.0
     # a low-confidence non-unknown tag is treated as unknown for FILTERING (do not filter
-    # a doc out on a tag we are not confident in — that would re-introduce the F23 drop risk).
+    # a doc out on a tag we are not confident in - that would re-introduce the F23 drop risk).
     effective = lang
     if lang != langid.UNKNOWN and conf < cfg.min_confidence:
         effective = langid.UNKNOWN
@@ -183,7 +183,7 @@ def default_crawl_context(
 
 
 # --------------------------------------------------------------------------- #
-# Quarantine (read-only — supervisor owns the file)
+# Quarantine (read-only - supervisor owns the file)
 # --------------------------------------------------------------------------- #
 
 def load_quarantine(path: Path) -> Dict[str, str]:
@@ -201,7 +201,7 @@ def load_quarantine(path: Path) -> Dict[str, str]:
 
 
 # --------------------------------------------------------------------------- #
-# Jurisdiction hint (best-effort, no external dep — F25-F28)
+# Jurisdiction hint (best-effort, no external dep - F25-F28)
 # --------------------------------------------------------------------------- #
 
 # ccTLD -> ISO-ish jurisdiction hint. Deliberately small + explicit; a later
@@ -256,7 +256,7 @@ def _classify_doc_type(content_type: Optional[str], status: Optional[int],
 
 
 # --------------------------------------------------------------------------- #
-# PDF capture (P0-6) — BOTH first-party and third-party paths route here.
+# PDF capture (P0-6) - BOTH first-party and third-party paths route here.
 # --------------------------------------------------------------------------- #
 
 def fetch_document(
@@ -273,12 +273,12 @@ def fetch_document(
 
     This is the single entry point for fetching a document by URL regardless of
     whether it originates from a first-party policy URL, a third-party/vendor URL,
-    or a COMPANION URL (P0-5).  Routing (criterion 2 — HTML and PDF both route here):
+    or a COMPANION URL (P0-5).  Routing (criterion 2 - HTML and PDF both route here):
 
       1. Try the binary-safe PDF fast-path (build_pdf_document).  MAGIC WINS: a
          response that IS a PDF (regardless of extension / Content-Type) is
          classified, extracted, cleaned and verdicted as a PDF DocumentRecord.
-      2. If the body is NOT a PDF (no %PDF magic — the common companion case: an
+      2. If the body is NOT a PDF (no %PDF magic - the common companion case: an
          HTML cookie/CCPA/children page), route through the FND-1 engine chain and
          produce a COMPLETE HTML DocumentRecord: engine-chain fetch -> textclean
          (P0-3) -> docvalidate verdict (P0-4).  This is the same processing the
@@ -297,7 +297,7 @@ def fetch_document(
     if pdoc.doc_type == "pdf":
         return pdoc
     # If the PDF fast-path FAILED to fetch entirely (conn/timeout), still try the
-    # engine chain — a browser engine may succeed where the static curl probe didn't.
+    # engine chain - a browser engine may succeed where the static curl probe didn't.
     # (The pdoc here is either a "mislabeled HTML" stub or a fetch-failure stub.)
     return _fetch_html_document(
         url, role=role, cfg=cfg, validate_docs=validate_docs,
@@ -398,7 +398,7 @@ def build_pdf_document(
                 candidates_tried=[schema.Candidate(
                     url=url, role=role, source=schema.CAND_SRC_PATH_PROBE,
                     rejection_reason=bfr.failure_class or "fetch_failed")],
-                stage_log=stage_log + ["pdf fetch failed — not captured"]),
+                stage_log=stage_log + ["pdf fetch failed - not captured"]),
         )
 
     # ---- magic-wins detection ------------------------------------------------ #
@@ -558,7 +558,7 @@ def build_pdf_document(
 
 
 # --------------------------------------------------------------------------- #
-# P2-1 — robust first-party PRIMARY-policy discovery (F43/F44/F45/F68/F69).
+# P2-1 - robust first-party PRIMARY-policy discovery (F43/F44/F45/F68/F69).
 # The first-party policy that P0-5 (companions) and downstream ASSUMED-GIVEN is now
 # BUILT here: discovery.py proposes ranked candidates from the (JS-awaited) home DOM's
 # footer SHAPES + multilingual/non-Latin common paths; the pipeline fetches the
@@ -587,14 +587,14 @@ def discover_primary_policy(
 
     Steps (all reuse the verified substrate; NO site keys):
       1. fetch the home page RAW HTML with the JS footer AWAITED + scrolled by DEFAULT
-         (F44) — ``discovery.fetch_home_html_js_aware`` delegates to the verified
+         (F44) - ``discovery.fetch_home_html_js_aware`` delegates to the verified
          ``companions.fetch_html(prefer_dynamic, scroll_footer)`` machinery (no fork);
       2. mine ranked primary-policy candidates across EVERY footer SHAPE (F43) +
-         multilingual/non-Latin common paths (F68) — ``discovery.discover_primary_candidates``;
+         multilingual/non-Latin common paths (F68) - ``discovery.discover_primary_candidates``;
       3. FETCH the best-of-N (F69) through the SHARED ``fetch_document`` unit (so HTML +
          PDF both route correctly, and each candidate gets a docvalidate verdict);
       4. PICK the winner: the highest-confidence candidate whose verdict
-         ``is_privacy_policy`` is True. If NONE validate, return ``None`` — the honest
+         ``is_privacy_policy`` is True. If NONE validate, return ``None`` - the honest
          not-found (docvalidate guards against forcing a wrong doc).
 
     P2-1 ITER-2 (the criterion-5 fix): discovery RELIABLY finds the policy LINK, but the
@@ -603,7 +603,7 @@ def discover_primary_policy(
     BEFORE the keep/reject decision, a fetched candidate that is STUB-SUSPECT by
     ``escalate.is_stub_suspect`` (thin text / collapsed-DOM / JS-wall markers / low-confidence)
     is ESCALATED through the EXISTING P1-9 ``escalate.escalate_document`` render+expand path
-    (the SAME one the vendor stub path uses — NOT a new renderer). The rendered text is adopted
+    (the SAME one the vendor stub path uses - NOT a new renderer). The rendered text is adopted
     only when it strictly improves (P1-9's no-fabrication rule); the escalation is recorded on
     the candidate's fetched doc (``doc.escalation``) and in the trail. ``escalate_stubs`` toggles
     it; ``render_fn`` is injectable for the offline pytest path (production uses the lazy browser
@@ -625,7 +625,7 @@ def discover_primary_policy(
     # the SAME companion text-capturing fetch the vendor escalation uses. An OFFLINE stub
     # (injected fetch_document_fn) returns a bare doc; we then best-effort the text from the
     # verdict signals and escalate ONLY when a render_fn is explicitly injected (no browser
-    # otherwise) — the vendor-path discipline, verbatim.
+    # otherwise) - the vendor-path discipline, verbatim.
     offline_stub = fetch_document_fn is not None
     can_render = (render_fn is not None) or (not offline_stub)
 
@@ -633,7 +633,7 @@ def discover_primary_policy(
         """Return (doc, cleaned_text, raw_html) for a discovery candidate fetch.
 
         Production (no injected fetch): reuse _fetch_companion_with_text so we get the cleaned
-        text AND the served raw HTML — the exact inputs escalate.escalate_document/is_stub_suspect
+        text AND the served raw HTML - the exact inputs escalate.escalate_document/is_stub_suspect
         consume. Offline stub: call the injected fetch_document_fn (bare doc), derive a thin text
         proxy from the verdict signals so the trigger can still see the doc is thin, raw_html=None.
         """
@@ -678,11 +678,11 @@ def discover_primary_policy(
         f"by_source={by_source}")
 
     # ---- 2b. CHEAP static pre-filter of path-probe candidates (F45 budget) -- #
-    # A path-probe (/privacy, /datenschutz, /en/privacy ...) is MOSTLY a 404 — running
+    # A path-probe (/privacy, /datenschutz, /en/privacy ...) is MOSTLY a 404 - running
     # each through the full browser engine chain is slow + wasteful. One cheap curl GET
     # tells us if the path EXISTS before we spend the validating fetch. DOM-mined footer
     # candidates (already proven present in the rendered page) SKIP the pre-filter. This
-    # never changes WHICH doc validates (docvalidate still decides) — it only avoids
+    # never changes WHICH doc validates (docvalidate still decides) - it only avoids
     # browser fetches on dead probe paths so the live budget is spent where it matters.
     cand_by_key = {discovery.norm_url(c.url): c for c in cands}
     if prefilter_probes:
@@ -727,7 +727,7 @@ def discover_primary_policy(
         docvalidate would reject it. escalate.escalate_document renders + expands and ADOPTS
         the rendered text ONLY when it strictly improves (no fabrication); doc.escalation +
         the trail record the decision. Skipped on non-HTML, when escalation is off, or when no
-        render is available (offline stub without an injected render_fn) — the vendor-path rule.
+        render is available (offline stub without an injected render_fn) - the vendor-path rule.
 
         Capped at ``max_escalations`` renders per site so one JS-walled site cannot starve the
         LIVE shard with a string of slow browser renders (the SHORT-job mandate).
@@ -737,7 +737,7 @@ def discover_primary_policy(
         if esc_budget["used"] >= max_escalations:
             trail_log.append(
                 f"discovery_escalate[{source_label}] {c.url}: escalation budget exhausted "
-                f"({esc_budget['used']}/{max_escalations}) — skipping render (job-time cap)")
+                f"({esc_budget['used']}/{max_escalations}) - skipping render (job-time cap)")
             return doc, cleaned_text
         try:
             fire, reasons = escalate.is_stub_suspect(
@@ -760,7 +760,7 @@ def discover_primary_policy(
                     f"adopted={esc.adopted} {before_len}->{esc.after_text_len} chars "
                     f"verdict={esc.after_doc_class}")
                 # when the render ADOPTED a better text, re-detect language/word_count on the
-                # adopted text (the BEFORE values stamped in _chain_to_document are now stale) —
+                # adopted text (the BEFORE values stamped in _chain_to_document are now stale) -
                 # F19 parity with the vendor escalation path.
                 if esc.adopted:
                     detect_and_count(doc, cleaned_text or "")
@@ -800,10 +800,10 @@ def discover_primary_policy(
             f"{esc_note}")
         # FIRST-PARTY GUARD (honesty / no forced-wrong-doc): a candidate whose FETCH
         # RESOLVED to a DIFFERENT eTLD+1 than the site is almost always an unrelated party's
-        # policy (a /privacy path that 30x-redirects to an ad/CMP vendor — artic.edu/privacy
+        # policy (a /privacy path that 30x-redirects to an ad/CMP vendor - artic.edu/privacy
         # -> nextroll.com/privacy; or a hub-page BODY link to a vendor). It IS a real privacy
         # policy (docvalidate passes) but it is NOT THIS site's policy. Reject it as the
-        # primary — UNLESS the link was placed in the ORIGINAL HOME's own footer/header (the
+        # primary - UNLESS the link was placed in the ORIGINAL HOME's own footer/header (the
         # site vouched for a legitimate cross-corp canonical, pytorch.org -> lfprojects.org).
         # A HUB-followed candidate is NOT trusted cross-host: a legal/terms page's body link
         # to a vendor is not the SITE vouching for its own policy (the artic.edu trap).
@@ -818,7 +818,7 @@ def discover_primary_policy(
             trail_log.append(
                 f"discovery_REJECT_cross_host {c.url} -> {doc.url_final}: "
                 f"{final_e1} != site {site_e1} (a blind probe redirected off-site; not the "
-                f"site's own policy — honest guard)")
+                f"site's own policy - honest guard)")
             return trail_c
         if is_pp and conf > winner_conf:
             if winner_cand is not None:
@@ -859,7 +859,7 @@ def discover_primary_policy(
                 if html_fetch_fn is not None:
                     hf = html_fetch_fn(hub_url)                     # test injection
                 else:
-                    # a legal-hub page is almost always STATIC HTML — a cheap static-first
+                    # a legal-hub page is almost always STATIC HTML - a cheap static-first
                     # fetch keeps the hub-follow fast (no second slow browser render).
                     from scraper_v2 import companions as _c  # noqa: PLC0415
                     hf = _c.fetch_html(hub_url, cfg=cfg, prefer_dynamic=False,
@@ -916,7 +916,7 @@ def discover_primary_policy(
         winner_doc.how_obtained = schema.derive_how_obtained(
             role="policy", source_type=winner_doc.source_type, from_override=False)
         # The winner_doc was produced by fetch_document, which (via _chain_to_document)
-        # stamped its OWN selected=True candidate for the policy URL — the FETCH mechanism's
+        # stamped its OWN selected=True candidate for the policy URL - the FETCH mechanism's
         # candidate, NOT the discovery candidate. When process_site merges this doc's
         # candidates_tried with disc_cands, that chain-candidate would be a SECOND winner.
         # Demote it: the single discovery winner (winner_cand) is the authoritative one, so
@@ -992,7 +992,7 @@ def process_site(
     capture and attaches a ``schema.ConsentCapture``. ``capture_fn`` is injectable
     (defaults to ``capture.capture_site``) so the pipeline is unit-testable with a
     stub capture and no browser. Set ``consent_capture=False`` for the plain-fetch
-    path (the FND-2 chain is then completely unchanged — regression criterion 5).
+    path (the FND-2 chain is then completely unchanged - regression criterion 5).
     ``capture_noclick_control=True`` ALSO runs a separate no-click load and stores
     it in ``.noclick_control`` (the methodology control, criterion 4).
     """
@@ -1041,7 +1041,7 @@ def process_site(
             doc_type="error", failure_class=schema.FAILURE_DNS,
             error="preflight: no A records (NXDOMAIN / no IPs)",
             # v12/P1-4: a no-text failure carries language=unknown + word_count=0 (honest),
-            # so EVERY document — including a failed fetch — has first-class word_count.
+            # so EVERY document - including a failed fetch - has first-class word_count.
             language="unknown", word_count=0,
             provenance=schema.Provenance(
                 stage_log=["preflight_resolve: 0 IPs -> skip browser engines"],
@@ -1086,7 +1086,7 @@ def process_site(
     # site_spec["third_party_pdf_urls"] is a list of vendor/TP PDF URLs that must
     # be fetched via the SHARED fetch_document unit (role=third_party_policy).  Each
     # produces a DocumentRecord with role=third_party_policy, doc_type=pdf,
-    # raw_sha256 over bytes, and doc_verdict on extracted text — all appended to
+    # raw_sha256 over bytes, and doc_verdict on extracted text - all appended to
     # rec.documents alongside the first-party document(s).  This wiring is
     # exercisable NOW so the acceptance gate for "both paths route through the shared
     # unit" is met; the future P0-1/P1-9 vendor-fetch stage calls the same
@@ -1110,7 +1110,7 @@ def process_site(
     rec.documents.append(doc)
     final = chain.final
 
-    # ---- STATE: fetch_policy (P0-5) — the first-party privacy policy --------- #
+    # ---- STATE: fetch_policy (P0-5) - the first-party privacy policy --------- #
     # When the site spec names a policy_url (the discovered/known privacy policy),
     # fetch it through the engine chain as a `policy` document. Companion discovery
     # then mines BOTH the policy-page DOM and the home footer. If no policy_url is
@@ -1213,7 +1213,7 @@ def process_site(
     # Skipped for the plain-fetch path and when the host failed to resolve.
     # P1-2: interior-page crawl (K from config), recipient_class tagging (observed TP
     # categories), and the STATIC HTML fallback (F16/F17) when the browser session is
-    # unavailable — the static observation is built from the home doc's RAW bytes and
+    # unavailable - the static observation is built from the home doc's RAW bytes and
     # labeled static_html, never browser_network (the v1 mislabel is impossible).
     if consent_capture:
         tp_cats = _tp_categories_from_spec(site_spec)
@@ -1261,14 +1261,14 @@ def _attach_static_fallback(cap: schema.ConsentCapture, *, final, target: str,
     """Attach a static_html TPObservation from the home doc's RAW bytes (F16/F17).
 
     Fired when the browser capture is UNAVAILABLE (errored / not captured) OR as a
-    corroborating observation when the home was won by a NON-browser engine (curl) —
+    corroborating observation when the home was won by a NON-browser engine (curl) -
     the v1 dead-code path, now live. The observation is labeled static_html and carries
     the references-not-fired sensitivity note. The capture's SOURCE is set to static_html
     when no browser observation exists (so the record's source is HONEST about the
     mechanism). Never raises.
     """
     # Static extraction needs RAW MARKUP (served HTML with <script>/<img> tags), NOT the
-    # engine's EXTRACTED text (raw_body is the cleaner-input text — no markup — so it would
+    # engine's EXTRACTED text (raw_body is the cleaner-input text - no markup - so it would
     # yield nothing and falsely claim a static observation). engines.raw_html holds the
     # markup when the engine exposed it; we fire ONLY when real markup is present, else
     # source stays none (honest: no static mechanism could run).
@@ -1289,7 +1289,7 @@ def _attach_static_fallback(cap: schema.ConsentCapture, *, final, target: str,
     obs = _se.build_static_observation(html, base_url=base, page_role="home")
     # P1-3 (F67): the static observation inherits the capture's device so the viewport/UA
     # is recorded on EVERY observation, including the static fallback (the device is the one
-    # the session was launched with — desktop or mobile).
+    # the session was launched with - desktop or mobile).
     obs.device = cap.device
     cap.static = obs
     # union + recipient tags include the static hosts; recompute here for the
@@ -1356,14 +1356,14 @@ def _run_consent_capture(
     P1-2: ``interior_k`` enables the interior-page crawl; ``tp_categories_by_host`` feeds
     recipient_class tagging. When the browser capture is UNAVAILABLE (raises / not
     captured), the STATIC HTML fallback (F16/F17) builds a static_html observation from
-    the home doc's RAW bytes — labeled static_html, never browser_network. When the home
+    the home doc's RAW bytes - labeled static_html, never browser_network. When the home
     was won by a NON-browser engine, a static observation is ALSO attached as
     corroboration (the v1 dead-code path, now live).
 
     P1-3: ``device`` selects the device profile to emulate (desktop|mobile|DeviceProfile|
     None->desktop). It is threaded to ``capture_fn`` AND stamped on every error/stub-
     fallback cap so a mobile capture that FAILS still carries device.name="mobile" (the
-    honest residual — never a desktop fetch mislabeled mobile).
+    honest residual - never a desktop fetch mislabeled mobile).
     """
     if capture_fn is None:
         try:
@@ -1417,7 +1417,7 @@ def _run_consent_capture(
 
     # STATIC HTML FALLBACK (F16/F17): when the browser observation is unavailable, build a
     # static_html observation from the home doc's raw bytes; also corroborate when the home
-    # was won by a non-browser engine. The mislabel is impossible — the producer sets source.
+    # was won by a non-browser engine. The mislabel is impossible - the producer sets source.
     won_engine = (getattr(final, "engine", None) if final else None)
     browser_engines = {schema.ENGINE_DYNAMIC, schema.ENGINE_STEALTHY,
                        "patchright-chromium-doh"}
@@ -1488,7 +1488,7 @@ def _run_consent_capture(
 # D1 review of the ANALOGOUS CCPA signal: a bare "opt-out" or "your privacy choices"
 # can appear on a marketing/learning page (the verizon.com/learning borderline). We
 # require a CCPA/CPRA-SPECIFIC cue (do-not-sell/share, named statute, a concrete
-# consumer right, or sale-of-personal-info language) — not a bare "opt out" alone —
+# consumer right, or sale-of-personal-info language) - not a bare "opt out" alone -
 # so a generic "privacy choices" learning blurb does NOT clear the gate.
 _CCPA_TEXT_SIGNAL = __import__("re").compile(
     r"do not sell( or share)?|do not share( or sell)?|sell (your |my )?personal|"
@@ -1576,7 +1576,7 @@ def _fetch_companion_with_text(
     PDF path: text = pdfextract output. HTML path: text = textclean output. We
     re-derive the cleaned text here (the DocumentRecord stores only the sha/len) so
     the CCPA/children acceptance signal can be tested against the real document text,
-    not a proxy.  Returns (DocumentRecord, cleaned_text) — or, when ``return_raw_html``
+    not a proxy.  Returns (DocumentRecord, cleaned_text) - or, when ``return_raw_html``
     is set (the P1-9 vendor path), (DocumentRecord, cleaned_text, raw_html) so the
     stub-suspect trigger can read collapsed-DOM markers off the served markup.
     """
@@ -1634,10 +1634,10 @@ def _fetch_third_party_with_text(
     text when it strictly improves. The escalation provenance (trigger, before/after lengths,
     expansion actions, honest outcome) is recorded on ``doc.escalation``. ``escalate_stubs``
     toggles this (off for the no-browser pytest path that drives its own render stub via
-    ``render_fn``). A no-change render is reported honestly — NO fabricated length.
+    ``render_fn``). A no-change render is reported honestly - NO fabricated length.
 
     When an INJECTED ``fetch_doc`` is supplied (offline pytest stub), we call it and
-    accept either a ``(DocumentRecord, text)`` tuple or a bare ``DocumentRecord`` — so
+    accept either a ``(DocumentRecord, text)`` tuple or a bare ``DocumentRecord`` - so
     existing stubs keep working and a richer stub can feed real text.
     """
     raw_html = None
@@ -1664,7 +1664,7 @@ def _fetch_third_party_with_text(
     # Only HTML docs are escalable (a PDF policy is already its full text). A render_fn is
     # injectable so the no-browser pytest path drives a deterministic render stub. When an
     # OFFLINE stub fetch_doc is injected WITHOUT a render_fn, we do NOT escalate (no browser
-    # available in the no-network pytest path) — production (fetch_doc is the real
+    # available in the no-network pytest path) - production (fetch_doc is the real
     # fetch_document) always escalates via the lazy browser render.
     offline_stub = (fetch_doc is not None and fetch_doc is not fetch_document)
     can_render = (render_fn is not None) or (not offline_stub)
@@ -1709,7 +1709,7 @@ def discover_and_fetch_companions(
       2. discover_companions -> ranked candidates;
       3. HUB-FOLLOWING (criterion 3): if the policy page itself classifies as a
          navigation_hub/other (docvalidate quirk: hubs land nav/other), follow ONE
-         level — fetch the hub's privacy-ish links' DOMs and re-run discovery with
+         level - fetch the hub's privacy-ish links' DOMs and re-run discovery with
          those hub DOMs as an extra source. visited-set + depth cap 1, no loops;
       4. fetch each SELECTED candidate via the SHARED fetch_document unit (HTML+PDF
          both route through it), classify with docvalidate;
@@ -1811,7 +1811,7 @@ def discover_and_fetch_companions(
     # role-acceptance mapping on the FETCHED verdict. Iterate ALL above-threshold
     # candidates by score (not just the pre-selected ones) so that when a selected
     # candidate FAILS the verdict (e.g. a CCPA link that resolves to a OneTrust
-    # marketing page — the F5 trap), the next-best same-role candidate can BACKFILL.
+    # marketing page - the F5 trap), the next-best same-role candidate can BACKFILL.
     # A per-role FETCH cap bounds wasted fetches on under-target sites.
     attached = 0
     per_role_attached: Dict[str, int] = {r: 0 for r in companions.COMPANION_ROLES}
@@ -1823,7 +1823,7 @@ def discover_and_fetch_companions(
     # content (sha256). FINAL-URL keys are seeded from EVERY pre-existing doc (home +
     # policy) so a companion that merely re-points at the home/policy URL is dropped.
     # CONTENT-SHA keys are seeded only from the POLICY doc + companions attached
-    # below — NOT from the home page: a companion is a distinct document, and home
+    # below - NOT from the home page: a companion is a distinct document, and home
     # pages often share boilerplate text, so seeding the home sha could wrongly drop a
     # legitimate companion that happens to share copy. (Companions still dedup against
     # EACH OTHER and against the canonical policy by content.)
@@ -1839,7 +1839,7 @@ def discover_and_fetch_companions(
                     attached_content_shas.add(_s)
     # candidates worth fetching: above min_score and NOT rejected for a structural
     # reason (duplicate / same_as_existing). A pre-fetch BUDGET rejection (below cap /
-    # below min_score) is still fetchable — the verdict, not the pre-fetch budget
+    # below min_score) is still fetchable - the verdict, not the pre-fetch budget
     # guess, is the real gate. Sort by score desc so the strongest links go first.
     _budget_rejections = {
         None, "", f"below_min_score({disc_cfg.min_score})",
@@ -1903,8 +1903,8 @@ def discover_and_fetch_companions(
 
         # v16/P1-8: stamp the fetch's http_status + doc_verdict onto the candidate so the
         # persisted trail carries the criterion-1 {http_status, doc_verdict} for EVERY
-        # fetched candidate — winner AND verdict-rejected losers. (A pre-fetch reject above
-        # never reaches here, so its doc_verdict stays None — honest: "rejected pre-fetch".)
+        # fetched candidate - winner AND verdict-rejected losers. (A pre-fetch reject above
+        # never reaches here, so its doc_verdict stays None - honest: "rejected pre-fetch".)
         c.http_status = cdoc.http_status
         c.doc_verdict = cdoc.doc_verdict
 
@@ -2016,7 +2016,7 @@ def discover_and_fetch_companions(
     # ---- 6. record the FULL candidate trail on the policy doc (F59) -------- #
     # The trail is the COMPLETE attempt history (winner + every loser). A pathological
     # page can mine thousands of anchors, so we apply the explicit candidate cap and
-    # record the OVERFLOW COUNT — winners are never dropped (criterion 4: cap + count,
+    # record the OVERFLOW COUNT - winners are never dropped (criterion 4: cap + count,
     # never a silent truncation).
     target_doc = policy_doc or home_doc
     if target_doc is not None:
@@ -2034,7 +2034,7 @@ def discover_and_fetch_companions(
 
 
 # --------------------------------------------------------------------------- #
-# Region-VARIANT fetching (P0-7 criterion 3) — MECHANISM-BASED, no per-site tables.
+# Region-VARIANT fetching (P0-7 criterion 3) - MECHANISM-BASED, no per-site tables.
 # --------------------------------------------------------------------------- #
 
 def fetch_region_variants(
@@ -2051,13 +2051,13 @@ def fetch_region_variants(
     """Fetch >=2 region variants of ``url`` WHERE the URL exposes a variant mechanism.
 
     Mechanism-based (criterion 3): jurisdiction.derive_variant_urls parses gl=/hl= params,
-    /en-us/ vs /en-gb/ locale paths, country subdomains, and hreflang links generically —
+    /en-us/ vs /en-gb/ locale paths, country subdomains, and hreflang links generically -
     there is NO per-site variant table. Each derived variant is fetched through the SHARED
     fetch_document unit (HTML+PDF) and tagged with its crawl_context.variant_mechanism /
     variant_label / variant_of (the canonical url) + its own jurisdiction_scope.
 
     A URL exposing NO mechanism returns [] and the caller records variant_mechanism="none"
-    on the canonical doc (HONEST absence — criterion 3). Returns the variant DocumentRecords
+    on the canonical doc (HONEST absence - criterion 3). Returns the variant DocumentRecords
     (the caller appends them alongside the canonical doc).
     """
     fetch_doc = fetch_document_fn or fetch_document
@@ -2105,7 +2105,7 @@ def set_site_first_party_entity(rec: schema.SiteRecord, site_spec: dict) -> None
     """Carry the site's first-party entity onto the record (F29 boundary passthrough).
 
     THE F29 FIX: v1 computed ``site_first_party_entity`` upstream (the tracker-radar owner of
-    the site's OWN domain) but the manifest builder never emitted it — it was DROPPED at the
+    the site's OWN domain) but the manifest builder never emitted it - it was DROPPED at the
     boundary, so the first party could not be matched against itself. v2 reads the observed
     first-party label from the site_spec (any of the accepted keys, in priority order) and
     sets it on the record INTACT, then records its ``entitynorm`` canonical form (F30) so the
@@ -2128,7 +2128,7 @@ def set_site_first_party_entity(rec: schema.SiteRecord, site_spec: dict) -> None
             rec.site_first_party_entity_canonical = entitynorm.normalize(
                 rec.site_first_party_entity).display or None
         return
-    rec.site_first_party_entity = raw                       # INTACT — arrives identical
+    rec.site_first_party_entity = raw                       # INTACT - arrives identical
     canon = entitynorm.normalize(raw)
     rec.site_first_party_entity_canonical = canon.display or None
 
@@ -2144,7 +2144,7 @@ def _build_vendor_lookup_trail(
 
     This makes the vendor-mapping discovery path's COMPLETE attempt history reach the
     record (v16 / P1-8 F59): the winner AND every loser, each with its url / source /
-    http_status / doc_class / is_privacy_policy / aligned / selected / rejection_reason —
+    http_status / doc_class / is_privacy_policy / aligned / selected / rejection_reason -
     REPLAYABLE with no re-fetch. ``http_status`` is recovered from the fetched
     DocumentRecord (map_vendor itself never fetched, so it could not know the status).
 
@@ -2295,7 +2295,7 @@ def map_and_fetch_third_parties(
             try:
                 # P0-1 ITER-2 (FIX A): fetch via the SHARED unit and capture the REAL
                 # cleaned policy TEXT so the service-vs-parent decision and controller
-                # mining run on the document's actual prose — not a proxy. The shared
+                # mining run on the document's actual prose - not a proxy. The shared
                 # _fetch_*_with_text path returns (DocumentRecord, cleaned_text); an
                 # injected stub may return a bare DocumentRecord, which we accept too.
                 res = _fetch_third_party_with_text(
@@ -2326,11 +2326,11 @@ def map_and_fetch_third_parties(
         # ---- 3b. PERSIST THE COMPLETE PER-CANDIDATE TRAIL (v16 / P1-8 F59) ----
         # map_vendor RANKED every candidate policy URL (winner + losers). Before P1-8
         # only the winning policy_url survived on the record; every loser (its score,
-        # why it lost, its http_status, its verdict) vanished — the completeness hole.
+        # why it lost, its http_status, its verdict) vanished - the completeness hole.
         # We fold mapping.ranked_candidates into a VendorLookupTrail (the EXISTING
         # ThirdPartyRecord.lookup slot) so the whole attempt history reaches the record,
         # REPLAYABLE with no re-fetch. http_status is filled from the fetched doc (the
-        # only place that knows it — map_vendor never fetched). ``policy_source`` from the
+        # only place that knows it - map_vendor never fetched). ``policy_source`` from the
         # site_spec stamps where each candidate URL came from (footer/tracker_radar/...).
         lookup_trail = _build_vendor_lookup_trail(
             tp_domain, mapping, fetched_docs,
@@ -2360,7 +2360,7 @@ def map_and_fetch_third_parties(
         # ---- 4c. temporal_mismatch (v8 / P0-9 criterion 4): the CONSERVATIVE temporal-
         # alignment flag for the site-doc/vendor-doc pair. Fires ONLY when BOTH docs carry
         # effective-date evidence and they diverge beyond the config threshold. A side with
-        # no date never fires (no fabrication) — exactly the F32/F33 discipline v1 lacked.
+        # no date never fires (no fabrication) - exactly the F32/F33 discipline v1 lacked.
         vendor_eff_date = None
         if policy_doc and policy_doc.fetch_evidence:
             vendor_eff_date = policy_doc.fetch_evidence.effective_date
@@ -2412,12 +2412,12 @@ class _ExtractionPayload(msgspec.Struct, forbid_unknown_fields=True, kw_only=Tru
     """The EXTRACTION-DERIVED subset of a DocumentRecord (P2-7 transparent cache).
 
     These fields depend ONLY on (raw content bytes/text + the doc URL + content_type +
-    http_status + validate_docs + the language-filter config) — never on the per-fetch
+    http_status + validate_docs + the language-filter config) - never on the per-fetch
     envelope (fetch_ts / engine / resolved_ips / redirect chain / attempts). They are
     exactly what the cleaning + segmentation + doc-validation + jurisdiction + effective-
     date + language passes COMPUTE. The cache stores this payload keyed by (normalized-URL
     + content-hash) and reapplies it byte-for-byte, so a cache HIT yields the same derived
-    extraction a cold run would — TRANSPARENTLY (the live fetch envelope stays current).
+    extraction a cold run would - TRANSPARENTLY (the live fetch envelope stays current).
     """
     cleaned_text: str = ""
     cleaned_sha256: Optional[str] = None
@@ -2579,8 +2579,8 @@ def _chain_to_document(chain: engines.ChainResult, home: str, role: str,
     # ---- EXTRACTION CACHE (P2-7 / F73): the deterministic extraction passes (cleaning,
     # privacy-segmentation, doc-validation, jurisdiction, effective-date, language +
     # word_count) are PURE w.r.t. (raw content + doc_url + content_type + http_status).
-    # The cache is keyed by (normalized-URL + content-hash) — a COMPACT, stable digest, NOT
-    # the raw text — so an UNCHANGED document on a re-run is NOT re-extracted (the FINAL-1
+    # The cache is keyed by (normalized-URL + content-hash) - a COMPACT, stable digest, NOT
+    # the raw text - so an UNCHANGED document on a re-run is NOT re-extracted (the FINAL-1
     # re-run win), byte-trivial differences of the same content STILL hit (v1's raw-text key
     # missed them), and a MATERIAL change invalidates. The cache is TRANSPARENT: it stores +
     # reapplies the EXACT extraction a cold run produced, so the OUTPUT is byte-identical for
@@ -2640,13 +2640,13 @@ def _chain_to_document(chain: engines.ChainResult, home: str, role: str,
     if extract_payload.extra_stage_log:
         stage_log = stage_log + list(extract_payload.extra_stage_log)
     # NOTE: the cache HIT/MISS status is deliberately NOT written into the record's
-    # stage_log — it is cache metadata, not extraction output. Writing it would make a
+    # stage_log - it is cache metadata, not extraction output. Writing it would make a
     # cache-hit record differ (one stage-log line) from a cold-run record and break the
     # TRANSPARENCY guarantee (hit == cold-run byte-for-byte). The status is exposed via the
     # ExtractionCache.stats counters + the LookupResult.reason for auditing instead.
 
     # v16/P1-8: stamp the verdict onto the seed (direct path-probe) candidate so its trail
-    # carries WHY this direct URL was accepted — the same {http_status, doc_verdict} the
+    # carries WHY this direct URL was accepted - the same {http_status, doc_verdict} the
     # companion/vendor candidates carry. Completes the trail on the home/policy doc too.
     if candidates and doc_verdict is not None:
         candidates[0].doc_verdict = doc_verdict
@@ -2667,7 +2667,7 @@ def _chain_to_document(chain: engines.ChainResult, home: str, role: str,
     # ---- WEB-ARCHIVE SOURCE CLASS (v13 / P1-10 criterion 1): classify the doc's source
     # from its requested url, final url, and redirect chain. A document whose URL/chain
     # touched a canonical web-archive SERVICE in a snapshot shape is source_type=web_archive
-    # with the snapshot_date parsed from the archive URL — NEVER direct (F22 impossible by
+    # with the snapshot_date parsed from the archive URL - NEVER direct (F22 impossible by
     # construction). A self-hosted /archive/ path on a non-archive host stays direct.
     arch_cls = archivesource.classify_url(
         home, final_url=(final.final_url if final else None),
@@ -2683,7 +2683,7 @@ def _chain_to_document(chain: engines.ChainResult, home: str, role: str,
     # meta->heuristic->utf-8->fallback), which step won, and the candidates tried. Computed
     # from the engine's RAW bytes + the server Content-Type charset. Pure + deterministic so
     # two runs of the same bytes decode identically + auditably. Absent only when no bytes were
-    # captured (a failed fetch) — honest.
+    # captured (a failed fetch) - honest.
     decode_prov = _decode_provenance_for(raw_body, content_type)
     # ---- SCHEME-DOWNGRADE FLAG (v19 / P2-3 F14) ------------------------------- #
     # Flag an https->http DOWNGRADE in the request->final URL chain (a "secure" fetch that
@@ -2747,7 +2747,7 @@ def _chain_to_document(chain: engines.ChainResult, home: str, role: str,
         snapshot_date=arch_cls.snapshot_date,        # v13/P1-10: parsed snapshot date
         archive_service=arch_cls.archive_service,    # v13/P1-10: wayback | archive_today | ...
         archive_original_url=arch_cls.original_url,  # v13/P1-10: the URL the snapshot is OF
-        # v17/P1-6 (F37): normalized provenance — a DETERMINISTIC projection of role +
+        # v17/P1-6 (F37): normalized provenance - a DETERMINISTIC projection of role +
         # source_type, set BY the producing code (unfalsifiable). The home/policy override
         # case is re-stamped at the policy_url call site (build_site_record).
         how_obtained=schema.derive_how_obtained(
@@ -2764,7 +2764,7 @@ def _chain_to_document(chain: engines.ChainResult, home: str, role: str,
     )
     # ---- LANGUAGE DETECTION + word_count + single-point FILTER (v12 / P1-4) ---- #
     # The language/word_count/filter were computed inside the extraction passes (so a cache
-    # HIT reproduces them byte-for-byte). Apply the cached payload's values directly — this
+    # HIT reproduces them byte-for-byte). Apply the cached payload's values directly - this
     # is IDENTICAL to running detect_and_count on the same cleaned text (the helper is pure),
     # but skips the recompute on a hit (transparency: same output, no re-extraction).
     doc.language = extract_payload.language
@@ -2781,7 +2781,7 @@ def _decode_provenance_for(raw_body, content_type) -> "Optional[schema.DecodePro
 
     Delegates the FIXED-ORDER charset resolution to the PURE ``decode`` module and projects
     the recorded result onto the schema struct. Returns None when no bytes were captured (a
-    failed fetch) — honest absence, never a fabricated decode. The TEXT itself is already the
+    failed fetch) - honest absence, never a fabricated decode. The TEXT itself is already the
     engine's extracted text; this records HOW those bytes resolve to a charset deterministically
     so two runs of the same bytes produce the same (recorded) decode.
     """
@@ -2895,9 +2895,9 @@ def _finalize(rec: schema.SiteRecord) -> schema.SiteRecord:
             rec.elapsed_s = round((b - a).total_seconds(), 3)
         except Exception:
             pass
-    # v17/P1-6 (F37): provenance COMPLETENESS — every first-party/companion document AND
+    # v17/P1-6 (F37): provenance COMPLETENESS - every first-party/companion document AND
     # every nested vendor policy_document gets a how_obtained label (idempotent: a doc the
-    # producing code already stamped — e.g. an override or archive — is left untouched).
+    # producing code already stamped - e.g. an override or archive - is left untouched).
     for d in rec.documents:
         _stamp_how_obtained(d)
     for tp in rec.third_parties:

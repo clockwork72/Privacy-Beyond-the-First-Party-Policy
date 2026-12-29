@@ -9,7 +9,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-0"></a>
 
-## Section 6.1.1 — availability (Table: none; prose)
+## Section 6.1.1 · Policy availability
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|
@@ -33,7 +33,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-1"></a>
 
-## Section 6.1.2 — recipient disclosure
+## Section 6.1.2 · Recipient disclosure
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|
@@ -45,7 +45,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-2"></a>
 
-## Section 6.2.1 — general results (Table 3)
+## Section 6.2.1 · General results (Table 3)
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|
@@ -83,7 +83,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-3"></a>
 
-## Section 6.2.2 — types and directions
+## Section 6.2.2 · Types and directions
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|
@@ -114,7 +114,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-4"></a>
 
-## Section 6.2.3 — objects and actions
+## Section 6.2.3 · Objects and actions
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|
@@ -140,7 +140,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-5"></a>
 
-## Section 6.2.4 — categories
+## Section 6.2.4 · Categories
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|
@@ -156,7 +156,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-6"></a>
 
-## Section 5 — evaluation
+## Section 5 · Evaluation
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|
@@ -189,7 +189,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-7"></a>
 
-## Table 2 — benchmarks
+## Table 2 · Benchmarks
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|
@@ -209,7 +209,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-8"></a>
 
-## Table 7 — extraction
+## Table 7 · Extraction
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|
@@ -257,7 +257,7 @@ The checks cover selected claims and experiment coverage. See [limitations](ARTI
 
 <a id="section-9"></a>
 
-## Table 8 — constructed pairs
+## Table 8 · Constructed pairs
 
 | Measurement | Paper | Result | Evidence |
 |---|---:|---:|---|

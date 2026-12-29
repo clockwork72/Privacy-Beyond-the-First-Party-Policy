@@ -194,7 +194,7 @@ def _evaluate_patterns() -> dict:
     pattern_ids = {finding.pattern_id for finding in cross_findings}
     checks = {
         "bridge_node_present": "bridge:Google Analytics" in merged_graph,
-        # Π₈ was merged into Π₁ — the cross-policy arm of Π₁ replaces it.
+        # Π₈ was merged into Π₁ - the cross-policy arm of Π₁ replaces it.
         "cross_detects_pi1": "Π₁" in pattern_ids,
         "graph_runner_includes_cross": any(finding.pattern_id == "Π₁" for finding in all_findings),
     }
@@ -217,7 +217,7 @@ def _statement_signature(raw: dict) -> tuple:
     # Recipient normalization is delegated to extractor._normalize_recipient so
     # any fix to the recipient canonicalization propagates automatically. Prior
     # to 2026-04-19 this function reimplemented the same logic inline, including
-    # the `split(",")[-1]` bug — gold and predictions were both mutilated the
+    # the `split(",")[-1]` bug - gold and predictions were both mutilated the
     # same way, so F1 was measured inside the bug's reference frame. See audit
     # finding F131 (and F13/F28 for the underlying extractor bug).
     raw_recipient = str(raw.get("recipient", "")).strip()

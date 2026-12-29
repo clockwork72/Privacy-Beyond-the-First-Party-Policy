@@ -1,5 +1,5 @@
 """
-scraper_v2.io — durable output: atomic JSONL, run manifest, resume index.
+scraper_v2.io - durable output: atomic JSONL, run manifest, resume index.
 
 Owns three things, all of which are FND-2 acceptance gates:
 
@@ -44,7 +44,7 @@ except ImportError:  # pragma: no cover
 
 
 # --------------------------------------------------------------------------- #
-# Content hashing — the reproducibility substrate (F61/F62)
+# Content hashing - the reproducibility substrate (F61/F62)
 # --------------------------------------------------------------------------- #
 
 def sha256_bytes(data: bytes) -> str:
@@ -56,14 +56,14 @@ def sha256_text(text: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# Content-addressed archival store (P0-9 / F33) — the audit substrate v1 lacked.
+# Content-addressed archival store (P0-9 / F33) - the audit substrate v1 lacked.
 #
 # v1 kept NO archival copy of what it fetched, so the dataset was neither
 # re-derivable nor auditable. The archive persists the RAW bytes of every fetched
 # document, content-addressed by sha256, so:
 #   * cleaned_text can be RE-DERIVED from the archived bytes (round-trip proof);
 #   * an auditor can verify any record's raw_sha256 against the stored bytes;
-#   * identical bytes are stored ONCE (hash dedup) — re-fetches don't bloat the store.
+#   * identical bytes are stored ONCE (hash dedup) - re-fetches don't bloat the store.
 #
 # LAYOUT (lustre-friendly two-level prefix dirs, DESIGN guidance):
 #   <root>/<aa>/<bb>/<sha256>[.gz]          aa,bb = first 2 + next 2 hex of sha256
@@ -96,7 +96,7 @@ class ArchiveConfig:
 
 @dataclass
 class ArchiveResult:
-    """Outcome of an archive_bytes call — persisted into DocumentRecord.archive_ref."""
+    """Outcome of an archive_bytes call - persisted into DocumentRecord.archive_ref."""
     archive_ref: Optional[str]             # the sha256 (== raw_sha256); None if skipped
     stored_path: Optional[str] = None      # relative path under the archive root
     encoding: str = "identity"             # identity | gzip
@@ -165,7 +165,7 @@ def archive_bytes(data: bytes, cfg: ArchiveConfig,
         return ArchiveResult(archive_ref=sha, stored_path=rel, encoding=encoding,
                              deduped=True, bytes_on_disk=_safe_size(path), raw_bytes=raw_n)
     if alt_path.exists():
-        # same content already stored under the other encoding — dedup, don't duplicate.
+        # same content already stored under the other encoding - dedup, don't duplicate.
         alt_enc = "identity" if encoding == "gzip" else "gzip"
         return ArchiveResult(archive_ref=sha, stored_path=alt_rel, encoding=alt_enc,
                              deduped=True, bytes_on_disk=_safe_size(alt_path),
@@ -195,7 +195,7 @@ def read_archived_bytes(archive_ref: str, cfg: ArchiveConfig) -> bytes:
     """Read RAW bytes back out of the archive, VERIFYING the sha256 (criterion 1).
 
     Tries both encodings (gzip first if present). Raises ValueError if the stored
-    bytes do not hash back to ``archive_ref`` (corruption detection — the adversarial
+    bytes do not hash back to ``archive_ref`` (corruption detection - the adversarial
     corrupted-archive attack must be caught here, not silently passed downstream).
     """
     for enc in ("gzip", "identity"):
@@ -252,11 +252,11 @@ def dependency_versions() -> Dict[str, Optional[str]]:
     """Resolved versions of the load-bearing deps (F37: floating pins were a defect).
 
     Prefers importlib.metadata (the installed dist version, always present) and
-    falls back to a module ``__version__`` attribute — some packages (patchright)
+    falls back to a module ``__version__`` attribute - some packages (patchright)
     expose no ``__version__`` but DO have dist metadata.
 
     ``tldextract`` is recorded with its STATUS (P1-6 criterion 1 names "tldextract
-    status"): as of P2-2 v2 does NOT use tldextract — it reduces hosts to eTLD+1 with a
+    status"): as of P2-2 v2 does NOT use tldextract - it reduces hosts to eTLD+1 with a
     COMMITTED Public Suffix List + an in-repo loader (``scraper_v2.psl``, backed by
     ``data/public_suffix_list.dat``; see ``public_suffix_version()``). The value is the
     installed tldextract version when present, else the literal "not_installed" (NOT None,
@@ -278,7 +278,7 @@ def dependency_versions() -> Dict[str, Optional[str]]:
             except Exception:
                 ver = None
         out[mod] = ver
-    # tldextract STATUS (criterion 1): explicit "not_installed" when absent (the v2 default —
+    # tldextract STATUS (criterion 1): explicit "not_installed" when absent (the v2 default -
     # the embedded PSL is used instead; see public_suffix_version()).
     try:
         out["tldextract"] = _md.version("tldextract")
@@ -293,7 +293,7 @@ def public_suffix_version() -> Dict[str, object]:
     As of P2-2 (F65 fix) v2 pins a REAL Public Suffix List: a committed
     ``data/public_suffix_list.dat`` loaded by ``scraper_v2.psl``. The provenance recorded
     here is the upstream PSL VERSION + COMMIT (from the file header), the on-disk SHA256
-    (the pin), the parsed-rule SHA256, and the rule/exception counts — so the exact
+    (the pin), the parsed-rule SHA256, and the rule/exception counts - so the exact
     boundary set is reproducible and any change is detectable run-to-run (ties P1-6
     determinism). FAIL-LOUD: if the committed PSL cannot load, ``psl.psl_provenance()``
     raises and this surfaces the error rather than silently recording an embedded set.
@@ -376,7 +376,7 @@ def index_provenance_snapshot(root: Optional[Path] = None) -> list:
     Records, per index, the DETERMINISTIC LOCAL provenance the file itself carries (path/
     size/entries/mtime + any embedded version + the F52 absence note) via the verified P1-5
     ``vendorlookup.index_provenance``. The network REFRESH (current upstream commit/date) is
-    deliberately NOT done here — it is non-deterministic and vantage-dependent, so the manifest
+    deliberately NOT done here - it is non-deterministic and vantage-dependent, so the manifest
     records the on-disk baseline (reproducible) and the P1-5 refresh job records the upstream
     delta separately. Best-effort: a missing index records exists=False (honest), never fails.
     """
@@ -403,7 +403,7 @@ def index_provenance_snapshot(root: Optional[Path] = None) -> list:
 def fixed_environment_snapshot() -> dict:
     """The FIXED, RECORDED capture environment per device profile (v19 / P2-3 F71).
 
-    v1 recorded NO viewport and never fixed locale/timezone — the observation was un-
+    v1 recorded NO viewport and never fixed locale/timezone - the observation was un-
     reproducible AND the environment could drift. v2 FIXES viewport+locale+timezone to recorded
     constants per device profile (desktop + mobile) and puts them in the run manifest IDENTITY,
     so a change to the environment changes the run_id (two runs with different env are DISTINCT
@@ -441,7 +441,7 @@ def build_run_manifest(
 ) -> dict:
     """Assemble the COMPLETE run manifest and derive run_id = manifest content hash.
 
-    run_id is the sha256 of the canonicalised manifest MINUS the run_id field —
+    run_id is the sha256 of the canonicalised manifest MINUS the run_id field -
     so the id deterministically identifies (code, deps, PSL, seeds, config, vantage,
     indexes, manifest).
 
@@ -454,13 +454,13 @@ def build_run_manifest(
     every shard arrive at the SAME run_id deterministically, so all records of a
     run share one id that ties back to one run_manifest.json (F61/F62).
 
-    P1-6 criterion 1 completeness — the manifest now also records:
-      * ``public_suffix`` — the PSL version (embedded suffix-set hash + count, F37).
-      * ``seeds`` — the named determinism seeds (pairsample/eval_draw/global, F36).
-      * ``config_snapshot`` — a snapshot of the run config (the caller passes the
-        engine/companion/filter config it ran with — F34/F35).
-      * ``index_provenance`` — the tracker-index versions+dates used (P1-5, F52).
-    All are INSIDE ``identity`` so a change to any of them changes the run_id — two runs
+    P1-6 criterion 1 completeness - the manifest now also records:
+      * ``public_suffix`` - the PSL version (embedded suffix-set hash + count, F37).
+      * ``seeds`` - the named determinism seeds (pairsample/eval_draw/global, F36).
+      * ``config_snapshot`` - a snapshot of the run config (the caller passes the
+        engine/companion/filter config it ran with - F34/F35).
+      * ``index_provenance`` - the tracker-index versions+dates used (P1-5, F52).
+    All are INSIDE ``identity`` so a change to any of them changes the run_id - two runs
     with different seeds/config/indexes are DISTINCT runs by construction.
     """
     identity = {
@@ -476,7 +476,7 @@ def build_run_manifest(
         "index_provenance": index_provenance if index_provenance is not None
         else index_provenance_snapshot(),
         # v19/P2-3 (F71): the FIXED capture environment (viewport+locale+timezone per device
-        # profile) is part of the run IDENTITY — held constant, recorded, and a change to it
+        # profile) is part of the run IDENTITY - held constant, recorded, and a change to it
         # changes the run_id. Two runs with different env are DISTINCT runs by construction.
         "environment": environment if environment is not None else fixed_environment_snapshot(),
     }
@@ -493,7 +493,7 @@ def build_run_manifest(
 
 
 # --------------------------------------------------------------------------- #
-# Manifest completeness audit (P1-6 criterion 1) — a verifier can check ONE list.
+# Manifest completeness audit (P1-6 criterion 1) - a verifier can check ONE list.
 # --------------------------------------------------------------------------- #
 
 # The REQUIRED keys a complete run manifest must carry (criterion 1, verbatim mapping).
@@ -502,7 +502,7 @@ REQUIRED_MANIFEST_KEYS = (
     "dependency_versions", "public_suffix", "seeds", "config_snapshot",
     "index_provenance", "environment", "created_ts", "manifest_hash", "run_id",
 )
-# Every dependency the criterion names explicitly (must be PRESENT as a key — a None
+# Every dependency the criterion names explicitly (must be PRESENT as a key - a None
 # value is allowed only for a genuinely-absent optional, but the KEY must exist).
 REQUIRED_DEP_KEYS = (
     "pdfminer", "pypdf", "tldextract", "scrapling", "patchright",
@@ -545,7 +545,7 @@ def audit_manifest_completeness(manifest: dict) -> Dict[str, object]:
 def write_run_manifest(out_dir: Path, manifest: dict) -> Path:
     """Atomically write run_manifest.json into ``out_dir`` (idempotent on resume).
 
-    If a manifest already exists (resume), we KEEP the original — the run_id must
+    If a manifest already exists (resume), we KEEP the original - the run_id must
     not change across resubmissions of the same run.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -570,14 +570,14 @@ def load_run_manifest(out_dir: Path) -> Optional[dict]:
 
 
 # --------------------------------------------------------------------------- #
-# Dependency lock — reproduce-from-lock check (P1-6 criterion 5).
+# Dependency lock - reproduce-from-lock check (P1-6 criterion 5).
 # --------------------------------------------------------------------------- #
 
 def parse_requirements_lock(text: str) -> Dict[str, str]:
     """Parse a pip-freeze-style lock into {dist_name_lower: version}.
 
     Accepts ``name==version`` lines; ignores comments/blank lines and any non-pinned
-    line (e.g. a bare ``name`` or a VCS/url install) — those are returned by
+    line (e.g. a bare ``name`` or a VCS/url install) - those are returned by
     ``unpinned_lock_lines`` so the criterion-5 'flag unpinned deps' gate can report them.
     """
     out: Dict[str, str] = {}
@@ -626,7 +626,7 @@ def verify_lock_against_venv(lock_text: str) -> Dict[str, object]:
 
     Returns {matches: bool, mismatched: {name:{lock,installed}}, missing_in_venv: [...],
     unpinned: [...]}. ``matches`` is True iff every pinned lock line is installed at the
-    EXACT pinned version (extra venv packages are allowed — the lock is the floor of what
+    EXACT pinned version (extra venv packages are allowed - the lock is the floor of what
     the run needs, not a forbid-list). This is criterion 5's 'the lock matches the running
     venv' gate; ``unpinned`` surfaces any non-exact lock line (criterion 5's flag).
     """
@@ -650,7 +650,7 @@ def verify_lock_against_venv(lock_text: str) -> Dict[str, object]:
 
 
 # --------------------------------------------------------------------------- #
-# No in-place mutation (P1-6 criterion 3) — dated output dirs + a guard.
+# No in-place mutation (P1-6 criterion 3) - dated output dirs + a guard.
 # --------------------------------------------------------------------------- #
 
 def dated_run_dir(base: Path, *, label: str = "run", now: Optional[str] = None) -> Path:
@@ -804,7 +804,7 @@ class ShardWriter:
         self._fh = open(self.path, "a", buffering=1)  # line-buffered append
 
     def write(self, rec: schema.SiteRecord) -> None:
-        # validate THEN write — a record that fails the schema gate never lands.
+        # validate THEN write - a record that fails the schema gate never lands.
         schema.validate_record(rec)
         line = schema.encode_record(rec)
         self._fh.write(line.decode("utf-8") + "\n")
@@ -827,14 +827,14 @@ class ShardWriter:
 
 
 # --------------------------------------------------------------------------- #
-# Resume index — completed-site set across ALL shard files in a run dir
+# Resume index - completed-site set across ALL shard files in a run dir
 # --------------------------------------------------------------------------- #
 
 def completed_sites(out_dir: Path) -> Set[str]:
     """Scan every shard JSONL in ``out_dir`` and return the set of done sites.
 
     Robust to a torn final line (a crash mid-write): a line that fails to decode
-    is skipped, so it is simply re-done on resume — never silently counted as
+    is skipped, so it is simply re-done on resume - never silently counted as
     complete. Only records that fully decode AND have a terminal status count.
     """
     out_dir = Path(out_dir)

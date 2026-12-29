@@ -1,5 +1,5 @@
 """
-scraper_v2.staticextract — STATIC HTML third-party extraction (P1-2 / F17).
+scraper_v2.staticextract - STATIC HTML third-party extraction (P1-2 / F17).
 
 WHY THIS EXISTS
 ---------------
@@ -9,18 +9,18 @@ page, v1 still labeled the (empty) TP list ``browser_network`` instead of parsin
 the HTML it DID have. This module is the live replacement: given the raw HTML of a
 page whose browser network capture is UNAVAILABLE, it extracts third-party host
 references from the static markup, dedupes to eTLD+1, and returns a
-``schema.TPObservation`` labeled ``static_html`` (F16) — NEVER browser_network.
+``schema.TPObservation`` labeled ``static_html`` (F16) - NEVER browser_network.
 
 WHAT IT PARSES (criterion 2 / F17)
 ----------------------------------
 Third-party host references in static HTML markup:
-  * ``<script src=...>``      — external scripts (analytics/ad/tag-manager loaders)
-  * ``<img src=...>`` / srcset — tracking pixels and remote images
-  * ``<iframe src=...>``       — embedded third-party frames (ads, social, video)
-  * ``<link href=...>``        — stylesheets / preconnect / dns-prefetch / prefetch
-  * ``<form action=...>``      — cross-origin form posts (data-exfil surface)
+  * ``<script src=...>``      - external scripts (analytics/ad/tag-manager loaders)
+  * ``<img src=...>`` / srcset - tracking pixels and remote images
+  * ``<iframe src=...>``       - embedded third-party frames (ads, social, video)
+  * ``<link href=...>``        - stylesheets / preconnect / dns-prefetch / prefetch
+  * ``<form action=...>``      - cross-origin form posts (data-exfil surface)
   * ``<source src=...>`` / ``<video>`` / ``<audio>`` / ``<embed>`` / ``<object>``
-  * ``<a href=...>``           — OPTIONAL (off by default): outbound links are weak
+  * ``<a href=...>``           - OPTIONAL (off by default): outbound links are weak
                                  TP evidence (navigation targets, not loaded resources).
 
 Every absolute URL's host is reduced to eTLD+1 (shared convention with capture.py /
@@ -35,17 +35,17 @@ a real sensitivity gap, stated on every static observation:
 
   * a ``<script src>`` that is present but whose host is never contacted at runtime
     (e.g. the tag fires only after consent, or is removed by JS) is COUNTED here even
-    though no request fired — a possible FALSE POSITIVE vs the browser ground truth;
+    though no request fired - a possible FALSE POSITIVE vs the browser ground truth;
   * a request fired ONLY by JavaScript at runtime (a beacon assembled in code, an
     XHR/fetch to a host that appears nowhere in the served markup) is INVISIBLE to
-    static parsing — a FALSE NEGATIVE vs the browser ground truth.
+    static parsing - a FALSE NEGATIVE vs the browser ground truth.
 
 So static_html is a LOWER-FIDELITY signal than browser_network. It is the honest best
 effort when no browser observed the page; it is NEVER presented as equivalent to a
 real network capture, and the source label makes the distinction machine-checkable.
 
 NO site keys, NO grep: the extractor keys on HTML element/attribute SHAPE and the
-generic eTLD+1 first/third-party boundary — there is no domain list anywhere.
+generic eTLD+1 first/third-party boundary - there is no domain list anywhere.
 """
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ _LINK_ATTRS: Tuple[Tuple[str, str, str], ...] = (
 )
 
 # preconnect / dns-prefetch <link rel> values: these are EXPLICIT third-party host
-# declarations the page makes — strong static evidence (the browser was TOLD to warm a
+# declarations the page makes - strong static evidence (the browser was TOLD to warm a
 # connection to that host). We always include them regardless of the link's resource role.
 _PRECONNECT_RELS = frozenset({"preconnect", "dns-prefetch", "prefetch", "preload",
                               "modulepreload"})
@@ -225,7 +225,7 @@ def build_static_observation(
     """Build a ``schema.TPObservation`` (source=static_html) from page HTML (F17).
 
     The observation is labeled ``static_html`` and carries the honest sensitivity note.
-    It has NO cookie counts (static markup cannot observe Set-Cookie semantics) — cookie
+    It has NO cookie counts (static markup cannot observe Set-Cookie semantics) - cookie
     fields are 0, which is honest (the static path makes no cookie claim). ``page_url`` /
     ``page_role`` carry provenance so an interior static observation is distinguishable.
     """

@@ -1,5 +1,5 @@
 """
-scraper_v2.langid — stdlib language detector for captured privacy documents (P1-4).
+scraper_v2.langid - stdlib language detector for captured privacy documents (P1-4).
 
 WHY a stdlib detector (acceptance criterion 1, "OR a pinned pip lib")
 --------------------------------------------------------------------
@@ -12,7 +12,7 @@ and whose pin would have to be justified against a corpus we'd build anyway. So 
 build the detector here, score it on the SAME labeled corpus a pip lib would be scored
 on, and keep the failure mode honest (short/ambiguous -> ``unknown``, never a guess).
 
-DESIGN (generic — NO site keys, NO per-domain rules; grep-clean by construction)
+DESIGN (generic - NO site keys, NO per-domain rules; grep-clean by construction)
 --------------------------------------------------------------------------------
 Two orthogonal, language-agnostic signals are combined:
 
@@ -25,11 +25,11 @@ Two orthogonal, language-agnostic signals are combined:
 
   2. STOPWORD-PROFILE scoring (the workhorse for Latin-script languages). For each of
      16 Latin-script languages we hold a set of ~40 high-frequency FUNCTION words
-     (articles, pronouns, prepositions, conjunctions, auxiliaries) — the words that
+     (articles, pronouns, prepositions, conjunctions, auxiliaries) - the words that
      are frequent in running text REGARDLESS of topic, so they survive the privacy-
      policy domain bias that wrecks content-word detectors. The score for a language is
      the fraction of the document's tokens that are in its stopword set. Shared tokens
-     (e.g. "de" in es/fr/pt/it/nl) are intentionally kept in every set that uses them —
+     (e.g. "de" in es/fr/pt/it/nl) are intentionally kept in every set that uses them -
      the DISCRIMINATING power comes from the language-unique words (der/und for de,
      vous/nous for fr, gli/della for it, het/zijn for nl, dos/uma for pt, ...).
 
@@ -45,9 +45,9 @@ CONFIDENCE + the ``unknown`` contract (criterion 1 + the NO-GUESSING mandate)
 (blended with the absolute coverage of the winner). A document is returned as
 ``unknown`` (NEVER a fabricated confident tag) when ANY of:
   * the cleaned text has fewer than ``MIN_TOKENS`` (default 20) scorable tokens
-    (a short/empty doc — the criterion's "short/empty -> unknown");
+    (a short/empty doc - the criterion's "short/empty -> unknown");
   * the winning stopword coverage is below ``MIN_COVERAGE`` (no language's function
-    words show up — e.g. a code-dump, a number table, a CSS blob);
+    words show up - e.g. a code-dump, a number table, a CSS blob);
   * the top two languages are within ``AMBIG_MARGIN`` of each other AND the trigram
     corroboration does not break the tie (genuinely ambiguous / mixed text).
 
@@ -66,7 +66,7 @@ from typing import Dict, List, Optional, Tuple
 import msgspec
 
 # --------------------------------------------------------------------------- #
-# Tunables (the ``unknown`` contract). Conservative by design — the mandate is
+# Tunables (the ``unknown`` contract). Conservative by design - the mandate is
 # unknown-over-guess, so the thresholds err toward abstaining.
 # --------------------------------------------------------------------------- #
 MIN_TOKENS = 20            # fewer scorable tokens than this -> unknown (short/empty)
@@ -89,20 +89,20 @@ _TOKEN_RX = re.compile(r"[^\W\d_]+", re.UNICODE)  # unicode letters only (no dig
 
 
 # --------------------------------------------------------------------------- #
-# Result struct (msgspec, like every other v2 leaf — round-trips, decodes strict)
+# Result struct (msgspec, like every other v2 leaf - round-trips, decodes strict)
 # --------------------------------------------------------------------------- #
 
 class LangResult(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """The language verdict for one document (P1-4).
 
-      * ``language``   — an ISO-639-1-ish code from SUPPORTED_LANGS, or ``unknown``.
-      * ``confidence`` — 0..1 calibrated margin; 0.0 on unknown.
-      * ``word_count`` — token count of the scored text (criterion 2: first-class).
-      * ``script``     — the dominant Unicode script bucket (latin|cjk|cyrillic|...).
-      * ``method``     — which signal decided (script|stopword|trigram_tiebreak|short|
+      * ``language``   - an ISO-639-1-ish code from SUPPORTED_LANGS, or ``unknown``.
+      * ``confidence`` - 0..1 calibrated margin; 0.0 on unknown.
+      * ``word_count`` - token count of the scored text (criterion 2: first-class).
+      * ``script``     - the dominant Unicode script bucket (latin|cjk|cyrillic|...).
+      * ``method``     - which signal decided (script|stopword|trigram_tiebreak|short|
                          no_signal|ambiguous).
-      * ``top2``       — the runner-up (lang, score) for audit (why not the 2nd choice).
-      * ``signals``    — human-readable evidence trail.
+      * ``top2``       - the runner-up (lang, score) for audit (why not the 2nd choice).
+      * ``signals``    - human-readable evidence trail.
     """
     language: str = UNKNOWN
     confidence: float = 0.0
@@ -114,7 +114,7 @@ class LangResult(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
 
 # --------------------------------------------------------------------------- #
-# 1. SCRIPT detection — Unicode-block letter counts (decisive for non-Latin).
+# 1. SCRIPT detection - Unicode-block letter counts (decisive for non-Latin).
 # --------------------------------------------------------------------------- #
 
 def _script_counts(text: str) -> Dict[str, int]:
@@ -201,7 +201,7 @@ def _classify_script(counts: Dict[str, int], total_letters: int, text: str
 
 
 # --------------------------------------------------------------------------- #
-# 2. STOPWORD profiles — ~40 high-frequency FUNCTION words per Latin language.
+# 2. STOPWORD profiles - ~40 high-frequency FUNCTION words per Latin language.
 #    Function words survive the privacy-policy topic bias (unlike content words).
 # --------------------------------------------------------------------------- #
 
@@ -266,7 +266,7 @@ _STOPWORDS: Dict[str, set] = {
 
 
 # --------------------------------------------------------------------------- #
-# 3. CHARACTER-TRIGRAM profiles — compact per-language profiles for tie-break /
+# 3. CHARACTER-TRIGRAM profiles - compact per-language profiles for tie-break /
 #    confidence corroboration. Built from the labeled corpus' own texts (frozen).
 #    Each value is a frozenset of that language's most distinctive trigrams; the
 #    similarity is the fraction of a doc's trigrams that hit the profile. These
@@ -333,12 +333,12 @@ def _trigram_score(doc_tris: set, lang: str) -> float:
 # --------------------------------------------------------------------------- #
 
 def word_count(text: Optional[str]) -> int:
-    """Token count on cleaned text — the canonical word_count for every document.
+    """Token count on cleaned text - the canonical word_count for every document.
 
     Counts whitespace-delimited word tokens (digits/punctuation-only tokens are not
     words). For a CJK doc (no whitespace word boundaries) the whitespace split would
     grossly UNDER-count, so each CJK ideograph/kana/hangul character is counted as one
-    'word' (the standard ideographic-text proxy — a CJK character ~ a word). The count is
+    'word' (the standard ideographic-text proxy - a CJK character ~ a word). The count is
     deterministic and consistent across the corpus; used by the pipeline + the schema.
     """
     if not text:
@@ -406,7 +406,7 @@ def detect(text: Optional[str]) -> LangResult:
     # A code/CSS/markup blob has (a) high non-alphabetic-symbol density (braces, brackets,
     # semicolons, operators, hex) and (b) a glut of 1-2 char tokens (HTML tag names like
     # tr/th/td/li, operators) that collide with real stopwords. Detect that structural
-    # shape and abstain — running prose has few symbols and few 1-char "words".
+    # shape and abstain - running prose has few symbols and few 1-char "words".
     nonspace = [c for c in text if not c.isspace()]
     if nonspace:
         sym_density = sum(1 for c in nonspace if not (c.isalpha() or c in ".,;:'\"()-")) / len(nonspace)
@@ -474,7 +474,7 @@ def detect(text: Optional[str]) -> LangResult:
     method = "stopword"
 
     # AMBIGUOUS: top-2 stopword scores essentially tied. Let trigrams break it; if the
-    # trigram winner disagrees AND is also close, abstain (unknown) — never guess.
+    # trigram winner disagrees AND is also close, abstain (unknown) - never guess.
     if margin < AMBIG_MARGIN:
         if tri_best >= tri_second + 0.10:
             method = "trigram_tiebreak"
@@ -498,7 +498,7 @@ def detect(text: Optional[str]) -> LangResult:
     # ---- STRONG TRIGRAM OVERRIDE (non-tie disagreement) -------------------- #
     # When the stopword WINNER and the runner-up disagree but the RUNNER-UP's character-
     # trigram profile STRONGLY dominates (>= +0.30) AND the runner-up still has real
-    # stopword coverage, the trigram is the stronger signal — flip to it. This fixes the
+    # stopword coverage, the trigram is the stronger signal - flip to it. This fixes the
     # bilingual-policy case (an Indonesian/English policy where English function words are
     # frequent but the trigram shape is unmistakably id) and the es/pt confusion. The
     # threshold is high so a normal monolingual doc (whose own trigram leads) is untouched.

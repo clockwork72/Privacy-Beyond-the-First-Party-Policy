@@ -1,24 +1,24 @@
 """
-scraper_v2.escalate — the stub-suspect TRIGGER + escalation orchestration (P1-9).
+scraper_v2.escalate - the stub-suspect TRIGGER + escalation orchestration (P1-9).
 
 WHY THIS EXISTS
 ---------------
 v1 fetched vendor / third-party policies WITHOUT a JS render, so JS-walled AND
 accordion-collapsed vendor pages yielded TRUNCATED STUBS: 3,229 vendor texts under 500
 chars were accepted as "policies" (defect F21), and a tiny Meta stub was reused under many
-sites. The mined v1 stub class shows the exact failure shapes — a status-200 title-only
+sites. The mined v1 stub class shows the exact failure shapes - a status-200 title-only
 shell ("Skip to main content", "6sense | Privacy Policy"), a redirect title, an explicit
 "Document is empty" crawler error.
 
 This module owns ONLY two things, kept deliberately thin so they are unit-testable WITHOUT
 a browser:
 
-  1. ``is_stub_suspect`` — the PURE trigger predicate. Given a fetched vendor document's
+  1. ``is_stub_suspect`` - the PURE trigger predicate. Given a fetched vendor document's
      measurements (cleaned text, doc_verdict, http_status) it decides whether the fetch is
      stub-suspect and returns the list of trigger REASONS (short_text / stub_verdict /
-     low_confidence / collapsed_dom). NO site keys — generic signals only.
+     low_confidence / collapsed_dom). NO site keys - generic signals only.
 
-  2. ``escalate_document`` — the ORCHESTRATION. Given the original DocumentRecord + its
+  2. ``escalate_document`` - the ORCHESTRATION. Given the original DocumentRecord + its
      cleaned text, it (a) checks the trigger, (b) on a hit calls the render-and-expand
      browser session (capture.render_and_expand, injectable for offline tests), (c) cleans
      the rendered text the SAME way (textclean), (d) re-runs the doc verdict, (e) builds the
@@ -45,12 +45,12 @@ except ImportError:  # pragma: no cover - in-tree fallback
 
 
 # --------------------------------------------------------------------------- #
-# Trigger thresholds — config, not buried constants (carry-forward discipline)
+# Trigger thresholds - config, not buried constants (carry-forward discipline)
 # --------------------------------------------------------------------------- #
 
 # A vendor PRIVACY policy is a long legal document. v1's 3,229-entry stub class was the
 # sub-500-CHAR set; a genuine policy is thousands of chars. We escalate when the cleaned
-# text is SHORT — below this char floor — because a short vendor "policy" is almost always
+# text is SHORT - below this char floor - because a short vendor "policy" is almost always
 # a JS-walled / accordion-collapsed shell, not a real policy. Generic, not site-keyed.
 STUB_SUSPECT_CHAR_FLOOR = 1200       # cleaned text shorter than this => short_text trigger
 STUB_SUSPECT_WORD_FLOOR = 180        # OR fewer words than this => short_text trigger
@@ -61,7 +61,7 @@ MIN_UPLIFT_RATIO = 1.25              # rendered must be >= 1.25x the original le
 MIN_UPLIFT_CHARS = 400              # at least this many more chars, to count as expanded.
 
 
-# Collapsed/accordion DOM MARKERS in raw markup — generic class/attribute SHAPES that mean
+# Collapsed/accordion DOM MARKERS in raw markup - generic class/attribute SHAPES that mean
 # the page has collapsed content a non-render fetch would miss. NO site keys. These mirror
 # the shapes capture._run_generic_expansion expands; finding them in the served markup is a
 # strong "this needs a render" signal even when the text length is borderline.
@@ -74,7 +74,7 @@ _COLLAPSED_DOM_MARKERS = [
     re.compile(r'role\s*=\s*["\']tab["\']', re.I),
 ]
 
-# Crawler/render-failure markers in the EXTRACTED text — the explicit "I could not render
+# Crawler/render-failure markers in the EXTRACTED text - the explicit "I could not render
 # this" strings v1's static crawler left behind (generic across crawlers).
 _RENDER_FAIL_MARKERS = re.compile(
     r"(?:document is empty|page is not fully supported|crawl4ai error|"
@@ -104,16 +104,16 @@ def is_stub_suspect(
 ) -> Tuple[bool, List[str]]:
     """PURE trigger predicate: is this fetched vendor doc stub-suspect? Returns (fire, reasons).
 
-    Generic signals (criterion 1) — NO site keys:
-      * short_text   — the cleaned text is shorter than ``expected_min_chars`` OR fewer than
+    Generic signals (criterion 1) - NO site keys:
+      * short_text   - the cleaned text is shorter than ``expected_min_chars`` OR fewer than
                        STUB_SUSPECT_WORD_FLOOR words (the v1 sub-500-char stub class, widened
                        to a real-policy floor so accordion-collapsed partials also fire).
-      * stub_verdict — docvalidate classified it DC_STUB (stub_error) — the F13 hard floor.
-      * low_confidence — a NON-stub verdict (it parsed as SOME class) but with confidence
+      * stub_verdict - docvalidate classified it DC_STUB (stub_error) - the F13 hard floor.
+      * low_confidence - a NON-stub verdict (it parsed as SOME class) but with confidence
                        below LOW_CONFIDENCE_FLOOR, i.e. the structure is too thin to trust.
-      * collapsed_dom — the served markup carries a collapsed/accordion/aria-expanded shape
+      * collapsed_dom - the served markup carries a collapsed/accordion/aria-expanded shape
                        (generic), so a non-render fetch likely missed the body.
-      * render_fail_marker — the extracted text literally says it needs JS / is empty
+      * render_fail_marker - the extracted text literally says it needs JS / is empty
                        ("Document is empty", "enable JavaScript", "Skip to main content").
 
     Any signal fires the trigger. Reasons are returned for the provenance record so the
@@ -142,12 +142,12 @@ def is_stub_suspect(
         reasons.append(f"low_confidence(doc_class={dc},conf={conf:.2f}<{LOW_CONFIDENCE_FLOOR})")
 
     # ---- A CLEARLY-COMPLETE document is NEVER escalated ----------------------------- #
-    # A long, high-confidence privacy/cookie/ToS doc is the FULL document already — a JS
+    # A long, high-confidence privacy/cookie/ToS doc is the FULL document already - a JS
     # render would only add chrome (nav menus, marketing), never policy text. The SECONDARY
     # DOM/marker signals (collapsed-DOM, render-fail-marker) below must NOT override that:
     # a 25k-char privacy_policy at conf 0.98 that merely CONTAINS an accordion shape or a
     # "Skip to main content" link is complete, not stub-suspect. This is the generalization
-    # discipline (binding mandate) — escalate on poor TEXT QUALITY, not on incidental markup.
+    # discipline (binding mandate) - escalate on poor TEXT QUALITY, not on incidental markup.
     REAL_DOC_CLASSES = (docvalidate.DC_PRIVACY, docvalidate.DC_COOKIE, docvalidate.DC_TOS,
                         docvalidate.DC_AUP)
     clearly_complete = (
@@ -156,7 +156,7 @@ def is_stub_suspect(
         and (conf is not None and conf >= LOW_CONFIDENCE_FLOOR))
 
     if not clearly_complete:
-        # SECONDARY (corroborating) signals — only consulted when the doc is NOT clearly
+        # SECONDARY (corroborating) signals - only consulted when the doc is NOT clearly
         # complete (so they never trigger a needless render on a full policy):
         if has_collapsed_dom(raw_html):
             reasons.append("collapsed_dom(aria-expanded/details/accordion-class in markup)")
@@ -167,7 +167,7 @@ def is_stub_suspect(
 
 
 # --------------------------------------------------------------------------- #
-# Escalation orchestration — wraps the render-and-expand browser session
+# Escalation orchestration - wraps the render-and-expand browser session
 # --------------------------------------------------------------------------- #
 
 def _actions_to_struct(expansion_actions: dict) -> Tuple[List["schema.ExpansionAction"], int]:
@@ -194,13 +194,13 @@ def escalate_document(
 ) -> Tuple["schema.DocumentRecord", str]:
     """Escalate a stub-suspect vendor fetch to a full JS render + consent + generic expansion.
 
-    Returns ``(doc, adopted_cleaned_text)`` — the doc with ``.escalation`` populated and its
+    Returns ``(doc, adopted_cleaned_text)`` - the doc with ``.escalation`` populated and its
     cleaned_* fields updated when the rendered text was ADOPTED; ``adopted_cleaned_text`` is
     the text the caller should use downstream (rendered when adopted, original otherwise).
 
     Steps (criterion 1):
       1. measure the BEFORE (original cleaned text + verdict);
-      2. check ``is_stub_suspect`` — if NOT, attach a not_triggered EscalationProvenance and
+      2. check ``is_stub_suspect`` - if NOT, attach a not_triggered EscalationProvenance and
          return the original UNCHANGED (honest: every vendor doc records its escalation
          decision, so the paired comparison can see the not-triggered cases too);
       3. on a hit, call ``render_fn(url, ...)`` (capture.render_and_expand; injectable for
@@ -209,7 +209,7 @@ def escalate_document(
       5. compute the AFTER measurements, decide the OUTCOME honestly:
            - render failed / empty  -> render_failed (after == before, NO fabrication);
            - rendered text not materially longer -> no_change (after == before measurements
-             of the RENDERED text, which is honest — it really did not grow);
+             of the RENDERED text, which is honest - it really did not grow);
            - rendered text materially longer -> expanded; ADOPT it when its verdict is at
              least as good (not a downgrade to stub).
     """
@@ -269,7 +269,7 @@ def escalate_document(
     rendered_html = getattr(rr, "rendered_html", "") or ""
 
     if not rendered_text:
-        # render produced nothing usable — honest render_failed, NO fabricated length.
+        # render produced nothing usable - honest render_failed, NO fabricated length.
         esc.outcome = schema.ESC_RENDER_FAILED
         esc.error = getattr(rr, "error", None) or "render produced no text"
         esc.stage_log.append(f"render produced no text (error={esc.error})")
@@ -277,7 +277,7 @@ def escalate_document(
         return doc, (cleaned_text or "")
 
     # F21 honesty: the headless render hit a BOT WALL (the browser is more fingerprintable
-    # than curl_cffi). This is render_failed, NOT a fake no_change — we KEEP the curl text.
+    # than curl_cffi). This is render_failed, NOT a fake no_change - we KEEP the curl text.
     if getattr(rr, "wall_detected", False):
         esc.outcome = schema.ESC_RENDER_FAILED
         esc.error = f"render walled by {getattr(rr, 'wall_vendor', None)} (bot interstitial)"
@@ -351,7 +351,7 @@ def escalate_document(
         doc.escalation = esc
         return doc, rendered_cleaned
 
-    # rendered, but NOT materially longer (or a downgrade) — HONEST no_change.
+    # rendered, but NOT materially longer (or a downgrade) - HONEST no_change.
     esc.outcome = schema.ESC_NO_CHANGE
     esc.uplift_chars = uplift_chars         # report the (small) real delta, do not zero it
     esc.uplift_words = uplift_words
@@ -373,6 +373,6 @@ def _title_hint(text: str) -> str:
 
 
 def _default_render_fn(url: str, **kwargs):
-    """Production render path: capture.render_and_expand (imported lazily — needs a browser)."""
+    """Production render path: capture.render_and_expand (imported lazily - needs a browser)."""
     from scraper_v2 import capture  # noqa: PLC0415
     return capture.render_and_expand(url, **kwargs)

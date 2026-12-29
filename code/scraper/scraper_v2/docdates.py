@@ -1,5 +1,5 @@
 """
-scraper_v2.docdates — effective-date extraction for privacy policies (P0-9 / F63/F66).
+scraper_v2.docdates - effective-date extraction for privacy policies (P0-9 / F63/F66).
 
 v1 extracted NO structured effective date from any policy, so the research compared
 documents whose real-world versions were years apart without knowing it. This module
@@ -32,7 +32,7 @@ DESIGN (per DESIGN GUIDANCE)
    order, or (b) the document elsewhere shows an UNAMBIGUOUS numeric date that fixes
    the locale convention (day-first vs month-first), or (c) a strong locale signal
    (language is clearly day-first European / month-first US). When still ambiguous we
-   emit ``ambiguous=True`` and DO NOT guess a day/month — we keep the YEAR-MONTH or
+   emit ``ambiguous=True`` and DO NOT guess a day/month - we keep the YEAR-MONTH or
    YEAR only if even that is uncertain, never a fabricated full date.
 4. COPYRIGHT TRAP. Bare years adjacent to ©/copyright/"all rights reserved" are NOT
    treated as effective dates. Anchored dates always beat bare years.
@@ -41,9 +41,9 @@ DESIGN (per DESIGN GUIDANCE)
    strong anchor) and on completeness (full date beats year-only). All candidates are
    recorded in ``all_candidates``.
 6. NO FABRICATION. A dateless document returns ``effective_date=None,
-   date_kind="unknown"`` — null, not a guess (criterion 5 null-precision).
+   date_kind="unknown"`` - null, not a guess (criterion 5 null-precision).
 
-The module is stdlib-only (re + datetime) — no schema import, no third-party dep.
+The module is stdlib-only (re + datetime) - no schema import, no third-party dep.
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ from typing import Dict, List, Optional, Tuple
 # (the single owner of archive shapes). docdates DEMOTES a date whose sentence DISPLAYS
 # itself as an archived/past version ("the following rules were in effect as of <date>
 # (archived)") so an archived-display page cannot fabricate an effective date. The import
-# is one-directional (archivesource is stdlib+msgspec only) — no cycle.
+# is one-directional (archivesource is stdlib+msgspec only) - no cycle.
 try:
     from scraper_v2.archivesource import ARCHIVED_DISPLAY_RX
 except ImportError:  # pragma: no cover  (allows standalone import in odd test layouts)
@@ -144,25 +144,25 @@ _MONTH_RX = re.compile(r"\b(" + "|".join(re.escape(m) for m in _MONTH_ALT) + r")
 # --------------------------------------------------------------------------- #
 
 _ANCHORS_EFFECTIVE = [
-    # en — bare "effective" is safe (anchor only WINS if a date is within the window;
+    # en - bare "effective" is safe (anchor only WINS if a date is within the window;
     # "we change the effective date of the notice" has no nearby date so won't fire).
     # This catches the "Effective: October1, 2025" / "Effective April 2, 2025" header form.
     "effective date", "effective as of", "effective from", "effective on", "effective",
     "in effect as of", "in effect from", "comes into effect", "takes effect",
     "this policy is effective", "date of entry into force", "entry into force",
-    # fr — future tense "entrera en vigueur" + established forms
+    # fr - future tense "entrera en vigueur" + established forms
     "date d'entree en vigueur", "entree en vigueur", "entrera en vigueur",
     "en vigueur a compter du", "en vigueur le", "prend effet le", "date d'effet",
     # de
     "in kraft", "gultig ab", "wirksam ab", "wirksamkeitsdatum", "inkrafttreten",
-    # es — future tense "entrara en vigor" (normalized form of "entrará en vigor")
+    # es - future tense "entrara en vigor" (normalized form of "entrará en vigor")
     # as well as the noun "entrada en vigor" which was already present.
     "fecha de entrada en vigor", "entrara en vigor", "entrada en vigor",
     "vigencia", "en vigor a partir", "fecha de vigencia",
-    # it — future "entrera in vigore" + noun "entrata in vigore"
+    # it - future "entrera in vigore" + noun "entrata in vigore"
     "data di entrata in vigore", "entrera in vigore", "entrata in vigore",
     "in vigore dal", "decorrenza",
-    # pt — future "entrara em vigor" + noun "entrada em vigor"
+    # pt - future "entrara em vigor" + noun "entrada em vigor"
     "data de entrada em vigor", "entrara em vigor", "entrada em vigor",
     "em vigor a partir", "vigencia a partir",
     # nl
@@ -176,31 +176,31 @@ _ANCHORS_LASTUPDATED = [
     # fr
     "derniere mise a jour", "mise a jour le", "mise a jour", "derniere modification",
     "actualise le", "date de mise a jour",
-    # de — note the SEPARATED form "zuletzt ... aktualisiert": anchor on each side so the
+    # de - note the SEPARATED form "zuletzt ... aktualisiert": anchor on each side so the
     # back-window catches a date sitting BEFORE "aktualisiert" (t-online: "zuletzt am
     # 17.10.2025 aktualisiert"). "stand" is the canonical german date label.
     "zuletzt aktualisiert", "letzte aktualisierung", "stand", "letzte anderung",
     "aktualisiert am", "fassung vom", "aktualisiert", "zuletzt am",
-    # es — include FEMININE forms (revisada/actualizada agree with "politica"/"version")
+    # es - include FEMININE forms (revisada/actualizada agree with "politica"/"version")
     "ultima actualizacion", "actualizado el", "actualizada el", "fecha de actualizacion",
     "ultima modificacion", "actualizado por ultima vez", "actualizada por ultima vez",
     # it
     "ultimo aggiornamento", "aggiornato il", "aggiornata il", "data di aggiornamento",
     "ultima modifica", "ultima revisione del",
-    # pt — bare "atualizacao:" colon-label + BOTH genders (atualizado/atualizada)
+    # pt - bare "atualizacao:" colon-label + BOTH genders (atualizado/atualizada)
     "ultima atualizacao", "atualizado em", "atualizada em", "data de atualizacao",
     "atualizado pela ultima vez", "atualizada pela ultima vez", "ultima modificacao",
     "atualizacao",
-    # nl — "laatste wijzigingen ... doorgevoerd" (uva.nl) + the canonical bijgewerkt forms
+    # nl - "laatste wijzigingen ... doorgevoerd" (uva.nl) + the canonical bijgewerkt forms
     "laatst bijgewerkt", "laatste update", "bijgewerkt op", "voor het laatst bijgewerkt",
     "laatst gewijzigd", "laatste wijzigingen", "doorgevoerd",
     # id/ms
     "pembaharuan terakhir", "terakhir diubah", "terakhir diperbarui", "diperbarui pada",
 ]
 _ANCHORS_REVISED = [
-    # en — NOTE: bare "published on"/"date published" are DELIBERATELY EXCLUDED. On news/
+    # en - NOTE: bare "published on"/"date published" are DELIBERATELY EXCLUDED. On news/
     # press text they fire on article/report publication dates ("report published on 19
-    # October 2022") and FABRICATE a policy date — the alibabacloud failure class. We keep
+    # October 2022") and FABRICATE a policy date - the alibabacloud failure class. We keep
     # only explicit DOCUMENT-version labels here; explicit "publication date" labels live
     # under their localized colon-forms (publicatiedatum/publicado el) which are policy-scoped.
     "last revised", "revised", "revision date", "date revised", "revised on",
@@ -209,17 +209,17 @@ _ANCHORS_REVISED = [
     "revise le", "date de revision", "revision", "date de publication", "version :",
     # de
     "uberarbeitet", "revidiert", "uberarbeitungsdatum", "version vom",
-    # es — feminine "revisada por ultima vez" (eltiempo): "revisada" agrees with "politica"
+    # es - feminine "revisada por ultima vez" (eltiempo): "revisada" agrees with "politica"
     "revisado el", "revisada el", "revisada por ultima vez", "fecha de revision",
     "revision", "publicado el", "fecha de publicacion",
-    # it — "versione del DD.MM.YYYY" (corriere): explicit document-version label. Bare
+    # it - "versione del DD.MM.YYYY" (corriere): explicit document-version label. Bare
     # "versione" is safe as a revised anchor because the anchor only WINS if a date sits
-    # within the 80-char window — "questa versione della policy" has no nearby date.
+    # within the 80-char window - "questa versione della policy" has no nearby date.
     "revisionato il", "data di revisione", "revisione", "versione del", "versione",
     "data di pubblicazione",
     # pt
     "revisado em", "data de revisao", "revisao", "publicado em", "data de publicacao",
-    # nl — "publicatiedatum:" is an explicit POLICY publication label (hln/buienradar)
+    # nl - "publicatiedatum:" is an explicit POLICY publication label (hln/buienradar)
     "herzien op", "datum van herziening", "herzien", "gepubliceerd op", "publicatiedatum",
 ]
 
@@ -275,13 +275,13 @@ _RX_EFFECTIVE = _anchor_rx(_ANCHORS_EFFECTIVE)
 _RX_LASTUPDATED = _anchor_rx(_ANCHORS_LASTUPDATED)
 _RX_REVISED = _anchor_rx(_ANCHORS_REVISED)
 
-# Copyright-context markers — bare years near these are NOT effective dates.
+# Copyright-context markers - bare years near these are NOT effective dates.
 _COPYRIGHT_RX = re.compile(r"(©|\(c\)|copyright|all rights reserved|tous droits|"
                            r"alle rechte|todos los derechos|tutti i diritti|"
                            r"todos os direitos|alle rechten)")
 
 # --------------------------------------------------------------------------- #
-# ITERATION 3 — INVERTED POSITIVE-EVIDENCE DESIGN.
+# ITERATION 3 - INVERTED POSITIVE-EVIDENCE DESIGN.
 #
 # A date becomes an effective/updated date ONLY when the anchored sentence carries
 # POSITIVE THIS-DOCUMENT evidence: the date refers to THE DOCUMENT ITSELF, not to a
@@ -301,7 +301,7 @@ _COPYRIGHT_RX = re.compile(r"(©|\(c\)|copyright|all rights reserved|tous droits
 # --------------------------------------------------------------------------- #
 
 # Generic instrument NOUNS (multilingual). On their own a bare noun does not reject a
-# date — it must be NAMED (paired with an identifier, see _INSTRUMENT_ID_RX) so that a
+# date - it must be NAMED (paired with an identifier, see _INSTRUMENT_ID_RX) so that a
 # document calling ITSELF "this notice/statement" is never mistaken for an instrument.
 _INSTRUMENT_NOUN_RX = re.compile(
     r"\b("
@@ -320,7 +320,7 @@ _INSTRUMENT_NOUN_RX = re.compile(
     r"verordening|wet|wetten|richtlijn|besluit|uitspraak"
     r")\b", re.I)
 
-# Generic instrument IDENTIFIERS — what turns a noun into a NAMED instrument. These are
+# Generic instrument IDENTIFIERS - what turns a noun into a NAMED instrument. These are
 # the patterns a citation carries: number/year couplings, standard numbers, case numbers,
 # section/article references, paragraph symbols. NOT specific law names.
 _INSTRUMENT_ID_RX = re.compile(
@@ -347,7 +347,7 @@ _INSTRUMENT_BODY_RX = re.compile(
     r"\b(ocde|oecd|fatca|iso|iec|ieee|nist|w3c|ietf|wipo|icann|"
     r"crs|common\s+reporting|estandar\s+comun|standard\s+comun)\b", re.I)
 
-# Instrument ACRONYMS that name a complete statute/standard ON THEIR OWN — no companion
+# Instrument ACRONYMS that name a complete statute/standard ON THEIR OWN - no companion
 # noun required. These are well-known data-protection/standards acronyms; each IS the
 # instrument name. (German compound nouns like "Bundesdatenschutzgesetz" embed the noun
 # and so are caught here via their acronym rather than the \bgesetz\b boundary.) This is
@@ -365,7 +365,7 @@ _INSTRUMENT_COMPOUND_NOUN_RX = re.compile(
     r"(gesetz|gesetze|verordnung|richtlinie|gesetzbuch|wetboek|wetgeving|"
     r"vertrag|vereinbarung)\b", re.I)
 
-# SUBJECT-TYPE instrument nouns — third-party-instrument CONCEPTS that, when they are the
+# SUBJECT-TYPE instrument nouns - third-party-instrument CONCEPTS that, when they are the
 # subject governing the anchor (e.g. "the standard was published on <date>", "el estandar
 # fue publicado el <date>"), make the date the instrument's, not the document's. These
 # are detected as a SUBJECT even WITHOUT a number/year id (a standard/regulation/law is
@@ -374,19 +374,19 @@ _INSTRUMENT_COMPOUND_NOUN_RX = re.compile(
 #
 # ITER 4 HOLE A: Add instrument-class proper-noun labels (Code, Program, Principles,
 # Shield, Seal, Addendum, Compact, Pledge) that name named frameworks/codes without a
-# numeric ID. "the NAI Code of Conduct, which became effective on..." — 'code' as a
+# numeric ID. "the NAI Code of Conduct, which became effective on..." - 'code' as a
 # labelled framework noun makes it a named instrument even without a number identifier.
 # These are matched as SUBJECT nouns (i.e. they are third-party instruments that govern
 # dates, not document-self anchors). 'addendum' also covers DPA-addendum dates.
 #
 # ITER 5 CLOSURE 1: Add plain framework nouns without companion IDs (FA1 class):
-# 'program', 'scheme', 'certification', 'initiative' — when these appear as the
+# 'program', 'scheme', 'certification', 'initiative' - when these appear as the
 # subject of an effective-date predicate (e.g. "the TrustArc program, effective …",
 # "the ISO 27001 certification … renewed on …", "the loyalty scheme became
 # effective …") they name a third-party instrument/program, not this document.
 # CLOSURE 2: Multilingual contract/instrument nouns (FA2 class): 'vertrag'/
 # 'vereinbarung' (German), 'contrat' (French), 'contrato' (Spanish/Portuguese),
-# 'contratto' (Italian) — contract-type instruments whose dates are NOT the
+# 'contratto' (Italian) - contract-type instruments whose dates are NOT the
 # document's own date. German compound 'Auftragsverarbeitungsvertrag' embeds
 # 'vertrag'; the _INSTRUMENT_COMPOUND_NOUN_RX extension catches it.
 _SUBJECT_INSTRUMENT_NOUN_RX = re.compile(
@@ -445,7 +445,7 @@ _HEADER_THIRD_PARTY_RX = re.compile(
 def _instrument_noun_governs_anchor(sentence: str, anchor_start: int,
                                     anchor_end: int) -> bool:
     """True when a SUBJECT-TYPE instrument noun (standard/regulation/norm/law/ruling/...)
-    sits BEFORE the anchor within the same sentence/clause — i.e. the instrument is the
+    sits BEFORE the anchor within the same sentence/clause - i.e. the instrument is the
     subject of which the anchored date is predicated. Restricted to the text PRECEDING the
     anchor (the subject position) and to the same clause (no intervening sentence break),
     so "Last Updated: <date>. This standard ..." in a later clause does not block a clean
@@ -456,7 +456,7 @@ def _instrument_noun_governs_anchor(sentence: str, anchor_start: int,
     without a left word boundary) are detected as instrument-class subjects."""
     pre = sentence[:anchor_start]
     # only the nearest clause before the anchor (after the last comma/colon/semicolon is
-    # fine too, but a subject can precede a comma — keep the whole pre-anchor span).
+    # fine too, but a subject can precede a comma - keep the whole pre-anchor span).
     return bool(_SUBJECT_INSTRUMENT_NOUN_RX.search(pre)
                 or _INSTRUMENT_COMPOUND_NOUN_RX.search(pre))
 
@@ -557,7 +557,7 @@ def _named_instrument_in(text: str) -> bool:
     noun (regulation/act/standard/judgment/Gesetz/Reglamento/...) AND an instrument
     identifier (number/year, ISO/case number, §, Section/Article N, well-known acronym),
     OR a recognised standards/treaty body acronym (ISO/OECD/FATCA/...) which on its own
-    names an instrument. We do NOT enumerate specific statutes — the *shape* of a citation
+    names an instrument. We do NOT enumerate specific statutes - the *shape* of a citation
     (noun + identifier) is what marks the date's subject as an instrument, not the policy.
 
     German compounds embed the noun (Bundesdatenschutz**gesetz**); the noun regex's word
@@ -606,7 +606,7 @@ def _is_label_adjacent(ntext: str, anchor_start: int, anchor_end: int,
     if len(gap) > _LABEL_MAX_GAP:
         return False
     # gap must be only glue: punctuation, whitespace, and short connective words.
-    glue = re.sub(r"[\s:;,.\-–—()\"'»«*]", " ", gap)
+    glue = re.sub(r"[\s:;,.\-–\N{EM DASH}()\"'»«*]", " ", gap)
     glue_words = [w for w in glue.split() if w]
     _ALLOWED_GLUE = {
         "on", "of", "as", "le", "la", "el", "il", "em", "en", "du", "de", "del",
@@ -633,7 +633,7 @@ _DMY_TEXT_RX = re.compile(
     r"\b(\d{1,2})(?:\s*(?:st|nd|rd|th|\.|er|o|º|ª))?\s*(?:de\s+|d['']|di\s+|of\s+)?"
     r"(" + "|".join(re.escape(m) for m in _MONTH_ALT) + r")"
     r"(?:\s+de|\s+del|\s+di|\.)?\s*,?\s*(\d{4})\b")
-# Month-Day-Year. The day digit may be GLUED to the month name ("October1, 2025" — a
+# Month-Day-Year. The day digit may be GLUED to the month name ("October1, 2025" - a
 # common text-cleaning artifact where a space was dropped), so allow \s* not \s+.
 _MDY_TEXT_RX = re.compile(
     r"\b(" + "|".join(re.escape(m) for m in _MONTH_ALT) + r")\s*(\d{1,2})"
@@ -655,7 +655,7 @@ def _strip_accents(s: str) -> str:
 
 # Markdown/emphasis markers that the text-cleaner frequently leaves GLUED to date tokens
 # ("LAST UPDATED **December****2025**", "*Versione * *del 25.05.2018*"). We map each of
-# these to a SPACE during normalisation — a 1:1 length-preserving substitution that lets
+# these to a SPACE during normalisation - a 1:1 length-preserving substitution that lets
 # the date/anchor regexes' \s* / \s+ bridge the marker run, WITHOUT shifting any offset.
 # (Backtick, asterisk, underscore, the markdown-strikethrough tilde.) This is a general
 # text-artifact fix, not a per-document patch.
@@ -670,9 +670,9 @@ def _norm(text: str) -> str:
     'é'->'e', 'ä'->'a', 'ç'->'c'), lowercased. If decomposition is empty/odd we keep
     the original lowercased char. Markdown emphasis markers (* _ ` ~) are mapped to a
     SPACE (still exactly one char out per char in) so that a date or anchor split by a
-    bold/italic run — the cleaner artifact in 'december****2025' / '*Versione * *del …*' —
+    bold/italic run - the cleaner artifact in 'december****2025' / '*Versione * *del …*' -
     parses normally. This is per-character and ALWAYS emits exactly one char per input
-    char — no length drift, so anchor/date positions stay aligned even on docs with
+    char - no length drift, so anchor/date positions stay aligned even on docs with
     ligatures or fullwidth forms (the e_monsite/accent bug)."""
     out = []
     for ch in text:
@@ -781,7 +781,7 @@ def _parse_numeric(a: str, b: str, c: str, lang_conv: Optional[str],
     if f2 > 12 and f1 <= 12:
         if _valid_ymd(y, f1, f2):
             return f"{y:04d}-{f1:02d}-{f2:02d}", 3, False
-    if f1 == f2 and f1 <= 12:  # e.g. 03/03 — order irrelevant
+    if f1 == f2 and f1 <= 12:  # e.g. 03/03 - order irrelevant
         if _valid_ymd(y, f1, f2):
             return f"{y:04d}-{f1:02d}-{f2:02d}", 3, False
     if f1 > 12 and f2 > 12:
@@ -864,7 +864,7 @@ def _find_dates_in_span(ntext: str, raw: str, span_a: int, span_b: int,
     return deduped
 
 
-# WEAK anchors — surface forms that frequently appear in RUNNING PROSE as temporal
+# WEAK anchors - surface forms that frequently appear in RUNNING PROSE as temporal
 # prepositions/adverbials rather than as document date-labels ("As of June 2024, creators
 # can ...", "PNJ as of February 10, 2026"). For a weak anchor, label-adjacency (P1) is NOT
 # sufficient on its own: it must ALSO have this-document evidence, a colon-label, or a
@@ -878,12 +878,12 @@ def _anchor_is_weak_label(ntext: str, anchor_start: int, anchor_end: int,
                           anchor_text: str, date_pos: int = -1,
                           date_end: int = -1) -> bool:
     """A weak anchor is 'rescued' to label-strength when it is either:
-      (a) COLON-labelled ("Effective: <date>", "Stand: <date>") — an explicit field
+      (a) COLON-labelled ("Effective: <date>", "Stand: <date>") - an explicit field
           label; OR
       (b) a STANDALONE ANCHORED LINE: the anchor begins its own line and that line holds
           essentially nothing but the anchor + the date (+ glue). This is the document's
           own header/date line ("Effective April 2, 2025", "Versione del 25.05.2018",
-          "Effective March 1, 2027") — positive this-document evidence per the redesign's
+          "Effective March 1, 2027") - positive this-document evidence per the redesign's
           "standalone anchored line" clause. It is NOT running prose ("As of June 2024,
           creators can …"), which the line-content check below excludes.
     Otherwise a weak anchor cannot rely on label-adjacency alone."""
@@ -895,7 +895,7 @@ def _anchor_is_weak_label(ntext: str, anchor_start: int, anchor_end: int,
     if tail.lstrip().startswith(":"):
         return True
     # (b) standalone anchored line: anchor at (≈) start of its line, and the line is just
-    # the anchor + the date (+ glue) — nothing else of substance. We require the date span
+    # the anchor + the date (+ glue) - nothing else of substance. We require the date span
     # to be known so we can confirm the line ends right after it.
     if date_pos < 0 or date_end < 0:
         return False
@@ -905,13 +905,13 @@ def _anchor_is_weak_label(ntext: str, anchor_start: int, anchor_end: int,
         line_end = len(ntext)
     # anchor must START the line (only glue/markup before it)
     pre = ntext[line_start:anchor_start]
-    if pre.strip(" \t:;-–—.()\"'»«"):
+    if pre.strip(" \t:;-–\N{EM DASH}.()\"'»«"):
         return False
     # everything on the line OTHER than the anchor span and the date span must be pure
-    # glue (no other words) — this excludes running-prose sentences that merely happen to
+    # glue (no other words) - this excludes running-prose sentences that merely happen to
     # begin with "As of …".
     remainder = (ntext[anchor_end:date_pos] + " " + ntext[date_end:line_end])
-    leftover = re.sub(r"[\s:;,.\-–—()\"'»«*_/]", " ", remainder)
+    leftover = re.sub(r"[\s:;,.\-–\N{EM DASH}()\"'»«*_/]", " ", remainder)
     leftover_words = [w for w in leftover.split() if w]
     _ALLOWED_LINE_GLUE = {
         "on", "of", "as", "le", "la", "el", "il", "em", "en", "du", "de", "del",
@@ -952,7 +952,7 @@ def _anchored_date_has_doc_evidence(
     # ---- P1-10 VF3 CLOSURE: archived-display past-tense demotion. A sentence that
     # DISPLAYS itself as an archived/past version ("the following rules were in effect as
     # of <date>", "this archived version was effective <date>", "(archived)") names the
-    # date a SUPERSEDED version was in effect — NOT the current document's date. Demote it
+    # date a SUPERSEDED version was in effect - NOT the current document's date. Demote it
     # unconditionally (blocks even label-adjacency P1), so an archived-display page cannot
     # fabricate an effective date. ``_norm`` lowercases/strips accents 1:1 so the raw-text
     # ARCHIVED_DISPLAY_RX matches against a slightly wider window (the sentence may be
@@ -987,7 +987,7 @@ def _anchored_date_has_doc_evidence(
     #
     # ITER 4 HOLE A (P1 gate): a SUBJECT-TYPE instrument noun in the pre-anchor region
     # (e.g. "the Data Processing Addendum became effective on <date>", "the NAI Code of
-    # Conduct ... effective on <date>") governs the anchor as its SUBJECT — the date is
+    # Conduct ... effective on <date>") governs the anchor as its SUBJECT - the date is
     # the INSTRUMENT's date, not the document's. This must block P1 even when a
     # this-document phrase ('this agreement') appears LATER in the sentence, because the
     # primary subject of the effective-date predicate is the instrument, not the document.
@@ -1011,7 +1011,7 @@ def _anchored_date_has_doc_evidence(
     # if the prior-version phrase (replaces/supersedes/wurde ersetzt…) ends BEFORE the
     # date start in the sentence, the date is the referent of the prior-version clause
     # (the old document's date) → demote unconditionally, blocking even P1.
-    # If the prior-version phrase starts AFTER the date (FA7: "effective Jan 5, 2026 —
+    # If the prior-version phrase starts AFTER the date (FA7: "effective Jan 5, 2026 -
     # replaces version of March 2024"), the date precedes the "replaces" tail → it is
     # the current document's own date; do NOT demote it via P1, but also do not rescue
     # via P2 unless this-document evidence is present.
@@ -1042,7 +1042,7 @@ def _anchored_date_has_doc_evidence(
         if not _named_instrument_in(gap) and (not instrument_here or doc_closer):
             # P1 fires via label-adjacency. If a prior-version phrase comes AFTER the
             # date but the anchor is a colon-labelled field ("Effective: Oct 1, 2025
-            # View previous version") the date IS this document's own date — the tail
+            # View previous version") the date IS this document's own date - the tail
             # text is an informational link, not a governing prior-version clause.
             # A colon-rescued weak anchor (or any strong anchor) is sufficient proof.
             # Only when there is no this-doc evidence AND no colon-label rescue do we
@@ -1059,7 +1059,7 @@ def _anchored_date_has_doc_evidence(
                 return True
 
     # Prior-version: if the pv phrase came AFTER the date and no this-doc evidence and
-    # no colon-rescued label, the sentence is ambiguous — be conservative and demote.
+    # no colon-rescued label, the sentence is ambiguous - be conservative and demote.
     if _pv_after_date and not _this_doc_evidence_in(sentence):
         return False
 
@@ -1078,7 +1078,7 @@ def _anchored_date_has_doc_evidence(
         return False
 
     # (P3) changelog/version-history entry: the document's own revision log. A dated
-    # entry under a changelog heading is this-document evidence — UNLESS the entry line
+    # entry under a changelog heading is this-document evidence - UNLESS the entry line
     # itself cites a named instrument.
     if in_changelog and not instrument_here:
         # restrict to the immediate ENTRY line (between newlines) so a far-away instrument
@@ -1128,7 +1128,7 @@ def _doc_subject_closer_than_instrument(sentence: str, dpos: int, dend: int) -> 
 
 # Window (chars) after an anchor in which a date is considered "anchored".
 _ANCHOR_WINDOW = 80
-_ANCHOR_BACK = 30  # also look slightly BEFORE (e.g. "1 Jan 2025 — effective date")
+_ANCHOR_BACK = 30  # also look slightly BEFORE (e.g. "1 Jan 2025 - effective date")
 # Header band: a date within the first _HEADER_CHARS chars (title + first lines) with no
 # named-instrument subject is the document's own header date (positive header evidence).
 _HEADER_CHARS = 400
@@ -1178,7 +1178,7 @@ def extract_effective_date(cleaned_text: Optional[str],
             hits = _find_dates_in_span(ntext, raw, win_a, win_b, lang_conv, doc_conv)
             if not hits:
                 continue
-            # ITER 3 — POSITIVE-EVIDENCE FILTER. Keep only date hits that carry
+            # ITER 3 - POSITIVE-EVIDENCE FILTER. Keep only date hits that carry
             # this-document evidence (label-adjacency to THIS anchor, or this-document
             # subject in the sentence). Hits whose sentence subject is a NAMED THIRD-PARTY
             # INSTRUMENT are citations and are dropped. This INVERTS the old "accept unless
@@ -1251,11 +1251,11 @@ def extract_effective_date(cleaned_text: Optional[str],
         }
 
     # ---- NO anchored date. POSITIVE HEADER-POSITION evidence path. ---------- #
-    # ITER 5 STRUCTURAL FIX — LABEL-REQUIRED HEADER PATH (supervisor decision).
+    # ITER 5 STRUCTURAL FIX - LABEL-REQUIRED HEADER PATH (supervisor decision).
     # A date in the header band is accepted ONLY when it carries an explicit policy-date
     # anchor LABEL (one of the effective/last_updated/revised anchor phrases) within a
     # short lookback window immediately before the date. Bare/unlabeled dates near the top
-    # of the document are NEVER accepted positionally — positional acceptance without a
+    # of the document are NEVER accepted positionally - positional acceptance without a
     # label was the root cause of FA6-class fabrications ("Cookie audit completed: Sep 14,
     # 2023") and FA1-class leaks (TrustArc program leaking via the header path after
     # failing the anchored evidence filter).
@@ -1268,7 +1268,7 @@ def extract_effective_date(cleaned_text: Optional[str],
     # "Stand: …", "Effective: …", "Date last updated: …") are already caught by the
     # anchored path; this fallback now returns null for anything without a label.
     #
-    # Recall cost expectation: near zero — real header dates carry labels. Any real doc
+    # Recall cost expectation: near zero - real header dates carry labels. Any real doc
     # that loses its date here is dissected in the recall-cost report.
     # --------------------------------------------------------------------- #
     # We do NOT scan for header dates at all: the label-required design means the header
@@ -1347,14 +1347,14 @@ def temporal_alignment(site_date: Optional[str], vendor_date: Optional[str],
     Returns {mismatch: bool, reason: str|None, delta_days: int|None, site_date,
              vendor_date, basis, archive_scope, out_of_scope}. ``mismatch`` is True ONLY
     when BOTH dates are present AND |delta| > threshold_days. Missing either date => no
-    mismatch (a side with no evidence never fires — no fabrication).
+    mismatch (a side with no evidence never fires - no fabrication).
 
     P1-10 ARCHIVE INTEGRATION (criterion 3): when EITHER side is source_type=web_archive,
     the ``archive_scope`` policy decides:
-      * "exclude" (DEFAULT) — the pair is OUT-OF-SCOPE for current temporal_mismatch (a
+      * "exclude" (DEFAULT) - the pair is OUT-OF-SCOPE for current temporal_mismatch (a
         stale archive snapshot must not be paired against a current observation as if
         live). mismatch stays False; out_of_scope=True; the doc remains in records.
-      * "align" — the archive side is kept IN-SCOPE but its SNAPSHOT_DATE replaces its
+      * "align" - the archive side is kept IN-SCOPE but its SNAPSHOT_DATE replaces its
         effective date as the comparison date (the date the archived version actually
         reflects), so the delta is computed against the snapshot, not a fetch ts.
     """

@@ -1,17 +1,17 @@
 """
-scraper_v2.extractcache — the extraction cache keyed by (normalized-URL + content-hash).
+scraper_v2.extractcache - the extraction cache keyed by (normalized-URL + content-hash).
 
 WHY (the F73 defect this fixes)
 -------------------------------
 v1 keyed its extraction cache by the RAW EXTRACTED TEXT STRING. That key was:
 
-  * HUGE and FRAGILE — the whole policy text (tens to hundreds of KB) was the key;
-  * BYTE-BRITTLE — a single trailing newline, a BOM, a CRLF<->LF flip, an encoding
+  * HUGE and FRAGILE - the whole policy text (tens to hundreds of KB) was the key;
+  * BYTE-BRITTLE - a single trailing newline, a BOM, a CRLF<->LF flip, an encoding
     round-trip, or a collapsed run of spaces produced a DIFFERENT key for the SAME
     logical content, MISSING the cache and wastefully re-extracting (the win the
     re-run path needs most: FINAL-1 re-runs the whole 7,488 population, and an
     unchanged document must not be re-extracted);
-  * URL-BLIND — no URL provenance travelled with the key, so identical text fetched
+  * URL-BLIND - no URL provenance travelled with the key, so identical text fetched
     under two different URLs collided into ONE cache slot (cross-URL ambiguity).
 
 v2 keys the cache by a COMPACT, STABLE digest derived from:
@@ -23,14 +23,14 @@ the document content) but over a NORMALIZED form of the content, so byte-trivial
 differences of the SAME logical content collide on the same key while a genuine
 content change invalidates it. The four correctness properties (criterion 2):
 
-  * HIT            — same URL + byte-identical content -> same key -> hit.
-  * STABLE HIT     — same URL + content differing ONLY in normalization-equivalent
+  * HIT            - same URL + byte-identical content -> same key -> hit.
+  * STABLE HIT     - same URL + content differing ONLY in normalization-equivalent
                      bytes (BOM / CRLF / trailing whitespace / NBSP / zero-width /
                      encoding round-trip) -> SAME content_digest -> SAME key -> hit
                      (v1's raw-text key MISSED these).
-  * INVALIDATION   — same URL + a MATERIAL content change (a word added/removed/
+  * INVALIDATION   - same URL + a MATERIAL content change (a word added/removed/
                      altered) -> DIFFERENT content_digest -> DIFFERENT key -> miss.
-  * NO CROSS-URL COLLISION — identical content under two DIFFERENT normalized URLs
+  * NO CROSS-URL COLLISION - identical content under two DIFFERENT normalized URLs
                      -> the normalized URL is part of the key -> DISTINCT keys
                      (provenance preserved; v1 collided them).
 
@@ -50,7 +50,7 @@ TRANSPARENCY (criterion 5)
 The cache stores the EXACT extraction payload a cold run produced and returns it
 byte-for-byte; the pipeline applies it verbatim. A cache hit yields a record
 byte-identical (modulo the enumerated volatile fields) to a cold-run extraction.
-The cache changes NOTHING about extraction OUTPUT for a given input — it only skips
+The cache changes NOTHING about extraction OUTPUT for a given input - it only skips
 the recomputation.
 
 GENERALIZATION (binding mandate)
@@ -98,7 +98,7 @@ def _sha256_text(text: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# URL NORMALIZATION — generic canonical form (no site special-casing).
+# URL NORMALIZATION - generic canonical form (no site special-casing).
 #
 # Two URLs that address the SAME resource normalize to the SAME string; two URLs
 # that address DIFFERENT resources normalize to DIFFERENT strings (so cross-URL
@@ -108,14 +108,14 @@ def _sha256_text(text: str) -> str:
 #   * scheme + host lowercased; host IDNA-encoded (punycode) so unicode/ascii
 #     spellings of the same host collide; a trailing dot on the host is dropped;
 #   * default ports stripped (http:80, https:443);
-#   * the fragment (#...) is dropped — it never reaches the server, so it cannot
+#   * the fragment (#...) is dropped - it never reaches the server, so it cannot
 #     change the fetched content;
 #   * GENERIC tracking/analytics query params are dropped (utm_*, gclid, fbclid,
-#     msclkid, mc_*, _ga, ref/ref_src, igshid, ... — a fixed, site-agnostic set);
+#     msclkid, mc_*, _ga, ref/ref_src, igshid, ... - a fixed, site-agnostic set);
 #     the REMAINING query params are sorted (order is not semantic for the cache);
 #   * an empty path becomes "/"; a NON-root path keeps its bytes EXACTLY (we do NOT
 #     fold a trailing slash on a non-root path, because "/a" and "/a/" can be
-#     distinct resources — conservative: never MERGE two distinct resources).
+#     distinct resources - conservative: never MERGE two distinct resources).
 # --------------------------------------------------------------------------- #
 
 # A site-AGNOSTIC set of pure tracking/analytics query keys. Dropping these makes
@@ -201,13 +201,13 @@ def normalize_url(url: Optional[str]) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# CONTENT NORMALIZATION + DIGEST — the byte-trivial-difference collapser.
+# CONTENT NORMALIZATION + DIGEST - the byte-trivial-difference collapser.
 #
 # The content_digest is sha256 over a NORMALIZED text form of the document content,
 # so two byte sequences that decode to the SAME logical text (differing only in
 # encoding / BOM / line-endings / insignificant whitespace / unicode composition)
 # produce the SAME digest, while any MATERIAL change (a word changed/added/removed)
-# produces a DIFFERENT digest. The normalization is INTENTIONALLY conservative — it
+# produces a DIFFERENT digest. The normalization is INTENTIONALLY conservative - it
 # touches only differences a human reader would call "the same text":
 #
 #   1. decode bytes -> text deterministically (reuse decode.decode_bytes: the FIXED
@@ -223,7 +223,7 @@ def normalize_url(url: Optional[str]) -> str:
 #
 # This is the GENERALIZATION: the SAME normalization is applied to every document.
 # It is deliberately LESS aggressive than the P0-3 textclean pass (which restructures
-# content) — it only erases byte-trivial noise, so a real content change is never
+# content) - it only erases byte-trivial noise, so a real content change is never
 # masked into a false STABLE-HIT.
 # --------------------------------------------------------------------------- #
 
@@ -312,8 +312,8 @@ def content_digest(
 
     Provide EITHER ``raw_bytes`` (decoded via the deterministic decode order) OR a
     pre-decoded ``text`` (the v1 policy.txt case). ``raw_sha256`` is the P0-9
-    content-addressing of the EXACT input (bytes if given, else the utf-8 of text) —
-    the integrity anchor. ``digest`` is sha256 over the NORMALIZED text — the cache
+    content-addressing of the EXACT input (bytes if given, else the utf-8 of text) -
+    the integrity anchor. ``digest`` is sha256 over the NORMALIZED text - the cache
     identity that makes byte-trivial differences collide.
     """
     if raw_bytes is not None:
@@ -344,13 +344,13 @@ def content_digest(
 
 
 # --------------------------------------------------------------------------- #
-# THE CACHE KEY — compact, stable, collision-resistant, URL-provenanced.
+# THE CACHE KEY - compact, stable, collision-resistant, URL-provenanced.
 # --------------------------------------------------------------------------- #
 
 @dataclass(frozen=True)
 class CacheKey:
     """The derived cache key + the components that produced it (full provenance)."""
-    key: str                       # sha256(normalized_url \x00 content_digest) — the slot id
+    key: str                       # sha256(normalized_url \x00 content_digest) - the slot id
     normalized_url: str
     content_hash: str              # the content_digest (normalized-content sha256)
     raw_sha256: str                # P0-9 content-addressing of the exact bytes (provenance)
@@ -366,7 +366,7 @@ def derive_key(
 ) -> CacheKey:
     """Derive the (normalized-URL + content-hash) cache key for a document.
 
-    The key is ``sha256( normalize_url(url) + "\\x00" + content_digest )`` — a compact
+    The key is ``sha256( normalize_url(url) + "\\x00" + content_digest )`` - a compact
     64-hex-char digest (NOT the raw text), collision-resistant (sha256-class), and
     URL-provenanced (the normalized URL is mixed in, so identical content under two
     URLs keys distinctly). The cache_version is folded in so a derivation bump
@@ -383,7 +383,7 @@ def derive_key(
 
 
 # --------------------------------------------------------------------------- #
-# THE STORED ENTRY — payload + self-attesting provenance.
+# THE STORED ENTRY - payload + self-attesting provenance.
 # --------------------------------------------------------------------------- #
 
 class CacheEntry(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
@@ -391,10 +391,10 @@ class CacheEntry(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
     The entry SELF-ATTESTS its key components (normalized_url + content_hash +
     raw_sha256 + key), so a lookup can RE-VERIFY them against the freshly computed
-    ones and treat any mismatch as a MISS — the no-false-hit guard (criterion 4).
+    ones and treat any mismatch as a MISS - the no-false-hit guard (criterion 4).
     ``payload`` is the EXACT extraction output a cold run produced (the bytes of the
     encoded DocumentRecord, or any caller-chosen extraction artifact); the cache is
-    TRANSPARENT — it returns these verbatim.
+    TRANSPARENT - it returns these verbatim.
     """
     key: str
     normalized_url: str
@@ -423,7 +423,7 @@ def decode_entry(data: bytes) -> CacheEntry:
 
 
 # --------------------------------------------------------------------------- #
-# THE CACHE STORE — content-addressed on disk (mirrors the io.py archive layout).
+# THE CACHE STORE - content-addressed on disk (mirrors the io.py archive layout).
 # --------------------------------------------------------------------------- #
 
 @dataclass

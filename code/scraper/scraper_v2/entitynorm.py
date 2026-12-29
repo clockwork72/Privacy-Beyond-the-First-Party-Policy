@@ -1,13 +1,13 @@
 """
-scraper_v2.entitynorm — canonical entity-label normalization (P1-7 / F29 + F30).
+scraper_v2.entitynorm - canonical entity-label normalization (P1-7 / F29 + F30).
 
-WHY this exists (the #1 entity defect — F30)
+WHY this exists (the #1 entity defect - F30)
 --------------------------------------------
 v1 counted entity labels LITERALLY. The v1 census proves it (evidence/P1-7/
 v1_entity_population.json over the real 58,618 third-party observations):
 
   * ``Google LLC`` (11,748)  and  ``Google`` (1,561)  were counted as TWO entities;
-  * ``Microsoft Corporation`` (2,459)  and  ``Microsoft`` (17)  — two;
+  * ``Microsoft Corporation`` (2,459)  and  ``Microsoft`` (17)  - two;
   * ``Adobe Inc.`` / ``Adobe`` ; ``Cloudflare, Inc.`` / ``Cloudflare`` ; ``HubSpot, Inc.``
     / ``HubSpot`` ; ``Shopify Inc.`` / ``Shopify`` ; ``Baidu, Inc.`` / ``Baidu`` ; ...
 
@@ -17,10 +17,10 @@ so one mega-vendor spelled three ways slipped three small clusters past a single
 ceiling. F29 compounds it: ``site_first_party_entity`` was computed upstream but DROPPED at
 the manifest boundary, so the first party could not even be matched against itself.
 
-WHAT normalize(label) DOES (criterion 2 — GENERIC rules, NO alias table as the mechanism)
+WHAT normalize(label) DOES (criterion 2 - GENERIC rules, NO alias table as the mechanism)
 -----------------------------------------------------------------------------------------
 ``normalize(label) -> Canonical`` reduces a raw company label to a canonical form by a
-fixed pipeline of GENERAL string rules — no per-company branch, no hand-built alias map:
+fixed pipeline of GENERAL string rules - no per-company branch, no hand-built alias map:
 
   1. UNICODE  : NFKC normalization (full-width / ligature / compatibility folding), then a
                 diacritic fold (Société -> societe) so accent variants unify.
@@ -28,13 +28,13 @@ fixed pipeline of GENERAL string rules — no per-company branch, no hand-built 
   3. PUNCT    : strip wrapping quotes; '&' <-> ' and ' unified; '/', '+', commas, dots,
                 hyphens around tokens normalized to spaces; collapse whitespace.
   4. LEGAL    : strip trailing (and parenthetical) LEGAL-FORM suffixes across jurisdictions
-                — LLC / Inc / Corp / Co / Ltd / Limited / GmbH / S.A. / S.A.S / S.r.l. /
+                - LLC / Inc / Corp / Co / Ltd / Limited / GmbH / S.A. / S.A.S / S.r.l. /
                 B.V. / N.V. / Pty / AB / Oy / A/S / AG / SARL / S.p.A / OOO / Sp. z o.o. /
-                K.K. / Pte / Pvt / LLP / LP / PLC / DBA <x> / "(publ)" ... — applied
+                K.K. / Pte / Pvt / LLP / LP / PLC / DBA <x> / "(publ)" ... - applied
                 repeatedly (a name may carry two: "GmbH & Co. KG").
   5. NOISE    : strip a trailing pure-corporate descriptor ("Technologies", "Holdings",
                 "Group", "Media", "Solutions"...) ONLY when removing it leaves a non-empty
-                core — and that stripped core is recorded separately, never used to MERGE
+                core - and that stripped core is recorded separately, never used to MERGE
                 two different cores (see the danger note).
 
 The result carries BOTH a ``base`` (legal-suffix-stripped, the canonical display key) and a
@@ -42,7 +42,7 @@ The result carries BOTH a ``base`` (legal-suffix-stripped, the canonical display
 explicit control: equality of ``base`` is the SAFE merge key; ``core`` is only ever used as
 a corroborated tie, never alone.
 
-THE DANGER DIRECTION (binding — a WRONG MERGE corrupts the vendor caps)
+THE DANGER DIRECTION (binding - a WRONG MERGE corrupts the vendor caps)
 ----------------------------------------------------------------------
 Collapsing two DISTINCT entities (Mercado Libre vs Mercado Pago, Meta Platforms vs Meta
 Financial, Express Scripts vs Express, Zoom Video vs Zoom Information) is near-forbidden.
@@ -58,19 +58,19 @@ So ``same_entity`` is ASYMMETRIC and CONSERVATIVE:
     "The Trade Desk" and "The Nielsen Company" share "the" -> DO NOT MERGE).
   * Anything ambiguous -> DO NOT MERGE.
 
-THE CORROBORATING SIGNAL (criterion 2 — ranked, never the mechanism)
+THE CORROBORATING SIGNAL (criterion 2 - ranked, never the mechanism)
 --------------------------------------------------------------------
 ``DomainEntitySignal`` wraps the tracker-radar domain->entity index (the displayName/owner
 name source). It is used in exactly ONE place: to CORROBORATE a suffix-containment merge
 that the pure string pipeline already found plausible. With the signal absent (default),
-normalize + same_entity still work entirely from generic string rules — the signal can only
+normalize + same_entity still work entirely from generic string rules - the signal can only
 TIGHTEN (never loosen) the conservative default, and it can never by itself MERGE two
 labels whose bases are unrelated. There is NO domain-keyed branch that selects a canonical
 name; the signal is a corroboration lookup, exactly the evidence a human auditor reads.
 
 A source grep for any company name finds ZERO company-keyed executable branches: the only
 literals here are the generic legal-suffix vocabulary, the generic corporate-descriptor
-vocabulary, and the connector words — none names a specific company.
+vocabulary, and the connector words - none names a specific company.
 """
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ from typing import Dict, List, Optional, Sequence
 import msgspec
 
 # --------------------------------------------------------------------------- #
-# Legal-form suffixes across jurisdictions (criterion 2). GENERIC — none names a
+# Legal-form suffixes across jurisdictions (criterion 2). GENERIC - none names a
 # company. Each entry is matched as a WHOLE trailing token-group (after punct/ws
 # normalization), case-insensitive, and stripping is repeated so a name may shed
 # several ("GmbH & Co. KG", "S.A. de C.V."). We also strip a LEADING/parenthetical
@@ -138,9 +138,9 @@ _MAX_SUFFIX_TOKENS = max(len(s.split()) for s in _LEGAL_SUFFIX_TOKENS)
 # core ignores it. Connector words handled in &/and unification.
 _LEADING_ARTICLES = frozenset({"the"})
 
-# Generic CORPORATE DESCRIPTORS — trailing words that describe the kind of company, not its
+# Generic CORPORATE DESCRIPTORS - trailing words that describe the kind of company, not its
 # brand ("Amazon Technologies", "LiveRamp Holdings", "Lotame Solutions", "Criteo Media").
-# Stripping these yields the ``core`` — used ONLY as a CORROBORATED tie, never alone (the
+# Stripping these yields the ``core`` - used ONLY as a CORROBORATED tie, never alone (the
 # danger note). A descriptor is removed from the tail only while a non-empty core remains.
 _CORP_DESCRIPTORS = frozenset({
     "technologies", "technology", "tech", "holdings", "holding", "group", "groupe",
@@ -150,18 +150,18 @@ _CORP_DESCRIPTORS = frozenset({
     "entertainment", "studios", "ai", "io", "cloud", "data", "platform", "platforms",
 })
 
-# Connectors unified: '&' and ' and ' (and i18n 'und'/'et'/'y' are NOT folded — too risky
+# Connectors unified: '&' and ' and ' (and i18n 'und'/'et'/'y' are NOT folded - too risky
 # across languages; only the universal ampersand<->and is unified, which is purely
 # orthographic for the same English/most-Latin names).
 _AMP_RX = re.compile(r"\s*&\s*")
 
-# DBA / formerly / aka annotations — a name may carry "X DBA Y" or "X (formerly Y)". The
+# DBA / formerly / aka annotations - a name may carry "X DBA Y" or "X (formerly Y)". The
 # canonical base is the PRIMARY (leading) name; the DBA/aka part is dropped from the base.
 _DBA_RX = re.compile(
     r"\s+(?:d\.?b\.?a\.?|doing business as|t\.?a\.?|trading as|formerly(?: known as)?|"
     r"f\.?k\.?a\.?|a\.?k\.?a\.?|also known as)\b.*$",
     re.I)
-# a trailing parenthetical annotation "(publ)", "(US)", "(2018)", "(Group)" — dropped from
+# a trailing parenthetical annotation "(publ)", "(US)", "(2018)", "(Group)" - dropped from
 # the base. A LEADING parenthetical is rare for a company name; we drop trailing only.
 _TRAILING_PAREN_RX = re.compile(r"\s*\([^)]*\)\s*$")
 
@@ -172,7 +172,7 @@ def _strip_accents(s: str) -> str:
     return "".join(c for c in nfkd if not unicodedata.combining(c))
 
 
-# A dotted single-letter abbreviation run: "S.A." / "N.V." / "S.A.S" / "a.s." / "S.p.A." —
+# A dotted single-letter abbreviation run: "S.A." / "N.V." / "S.A.S" / "a.s." / "S.p.A." -
 # the dot-separated letters of a legal-form acronym. GENERIC rule (any such run, not a
 # company name): collapse it to the dotless joined token so legal-suffix matching sees the
 # canonical abbreviation ("s.a." -> "sa", "s.p.a." -> "spa", "n.v." -> "nv"). We require at
@@ -199,15 +199,15 @@ def _collapse_dotted_abbrev(s: str) -> str:
 class Canonical(msgspec.Struct, frozen=True, kw_only=True):
     """The normalized form of one raw entity label.
 
-      * ``raw``   — the input label verbatim (audit).
-      * ``base``  — canonical key: NFKC + accent-fold + casefold + punct/ws-normalized +
+      * ``raw``   - the input label verbatim (audit).
+      * ``base``  - canonical key: NFKC + accent-fold + casefold + punct/ws-normalized +
                     legal-suffix-stripped + &/and-unified, leading article kept. Equality of
                     ``base`` is the SAFE merge key. Empty only for an empty/garbage input.
-      * ``core``  — ``base`` with leading article + trailing generic corporate DESCRIPTORS
+      * ``core``  - ``base`` with leading article + trailing generic corporate DESCRIPTORS
                     removed. Used ONLY as a corroborated tie, NEVER as a standalone merge key
                     (the danger direction). May equal ``base``.
-      * ``tokens``— the base's token list (for prefix/containment reasoning).
-      * ``display``— a human-readable canonical display (Title-ish of base) for the manifest.
+      * ``tokens`` - the base's token list (for prefix/containment reasoning).
+      * ``display`` - a human-readable canonical display (Title-ish of base) for the manifest.
     """
     raw: str
     base: str
@@ -220,7 +220,7 @@ def _normalize_punct(s: str) -> str:
     # unify ampersand to ' and '
     s = _AMP_RX.sub(" and ", s)
     # turn separating punctuation into spaces; KEEP intra-word apostrophes out (we strip).
-    s = re.sub(r"[.\,/\\+|;:_–—\-·•*\"'`’“”()\[\]{}]",
+    s = re.sub(r"[.\,/\\+|;:_–\N{EM DASH}\-·•*\"'`’“”()\[\]{}]",
                " ", s)
     # collapse whitespace
     s = re.sub(r"\s+", " ", s).strip()
@@ -253,7 +253,7 @@ def normalize(label: Optional[str]) -> Canonical:
 
     Deterministic, pure-string. Returns a ``Canonical`` whose ``base`` is the safe merge key.
     An empty / null / placeholder label yields empty base+core (it never merges with a real
-    entity — the conservative default).
+    entity - the conservative default).
     """
     raw = label if label is not None else ""
     s = str(raw).strip()
@@ -333,7 +333,7 @@ class DomainEntitySignal:
         """Does the index independently treat base_a and base_b as the SAME owner?
 
         True when one base is the index's canonical owner-base and the OTHER appears as a raw
-        index entity that normalizes into the same owner-base's token-prefix relationship —
+        index entity that normalizes into the same owner-base's token-prefix relationship -
         i.e. the index attests the longer/shorter pair as one owner. Conservative: requires
         at least the longer base to be a KNOWN owner base, and the shorter to be its
         token-prefix. This never invents an equivalence the string pipeline didn't propose.
@@ -377,19 +377,19 @@ def same_entity(a: Optional[str], b: Optional[str], *,
          attests them; "Mercado" vs "Mercado Pago" never reaches here because "mercado pago"
          and "mercado libre" are SIBLINGS, not a prefix of each other after libre/pago).
 
-    Everything else -> False (DO NOT MERGE — the conservative, cap-protecting default). An
+    Everything else -> False (DO NOT MERGE - the conservative, cap-protecting default). An
     empty/placeholder base on either side -> False (a null entity never merges).
     """
     ca = normalize(a)
     cb = normalize(b)
     if not ca.base or not cb.base:
         return False
-    # 1. exact canonical base equality — the safe merge.
+    # 1. exact canonical base equality - the safe merge.
     if ca.base == cb.base:
         return True
-    # 2. corroborated suffix-containment (token-prefix) — TIGHTLY gated (the danger door).
+    # 2. corroborated suffix-containment (token-prefix) - TIGHTLY gated (the danger door).
     # The shorter base must be a MULTI-token name that is a leading token-prefix of the
-    # longer. A SINGLE-token shorter base is NEVER merged via containment — that is exactly
+    # longer. A SINGLE-token shorter base is NEVER merged via containment - that is exactly
     # the forbidden "Express" -> "Express Scripts Holding" / "Fox" -> "Fox News Network" /
     # "Meta" -> "Meta Financial Group" / "Amazon" -> "Amazon Music" class. A single brand
     # word is too ambiguous to absorb into a longer company even with corroboration (a
@@ -419,7 +419,7 @@ def canonical_key(label: Optional[str], *,
                   signal: Optional[DomainEntitySignal] = None) -> str:
     """The canonical cluster KEY for an entity label (what the entity cap groups on).
 
-    By default the key is the normalized ``base`` — equality of base IS the merge relation
+    By default the key is the normalized ``base`` - equality of base IS the merge relation
     (1) above, so grouping by ``canonical_key`` collapses exactly the safe should-merge
     variants and keeps distinct entities apart. An empty base falls back to a stable
     ``(no-entity)`` sentinel so a null label is NOT pooled with real entities and is NOT

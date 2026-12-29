@@ -231,7 +231,7 @@ class Inconsistency:
     # LLM-verifier output. `llm_verdict` is the authoritative final verdict
     # used in CSVs and paper-facing outputs: one of {"inconsistent",
     # "unspecified", "non_conflict"}. The previous Stage-2 cluster
-    # adjudication and combined_verdict layer were removed — the verifier
+    # adjudication and combined_verdict layer were removed - the verifier
     # now returns the final label directly.
     llm_verdict: str = ""
     llm_explanation: str = ""

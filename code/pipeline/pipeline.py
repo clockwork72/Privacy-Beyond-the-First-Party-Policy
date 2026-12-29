@@ -35,14 +35,14 @@ from patterns import PATTERN_IDS, run_all_patterns
 from verifier import verify_candidates
 from visualize import visualize_graph
 
-# Optional per-stage debug dumping — no-op unless PIPELINE_DEBUG=1 is set.
+# Optional per-stage debug dumping - no-op unless PIPELINE_DEBUG=1 is set.
 try:
     from bert_extraction.e2e_audit.scripts import debug_dump as _dd
 except Exception:  # pragma: no cover - debug is optional
     _dd = None
 
 # ─────────────────────────────────────────────────────────────────────────
-# Reproducibility metadata — captured in every pair's results JSON so a
+# Reproducibility metadata - captured in every pair's results JSON so a
 # reviewer can reconstruct which commit, which ontology hash, and which
 # pattern set produced a given output. Cached at module load.
 # ─────────────────────────────────────────────────────────────────────────
@@ -73,7 +73,7 @@ def _normalizer_ontology_hash() -> str:
 
 def _patterns_version() -> str:
     """String identity of the active pattern set. Changes when patterns are
-    added/removed — lets reviewers tell whether a results JSON came from a
+    added/removed - lets reviewers tell whether a results JSON came from a
     Round 9/10/11 pattern lineup."""
     return "+".join(sorted(PATTERN_IDS.values()))
 
@@ -221,12 +221,12 @@ def _summary_counts(inconsistencies: list) -> dict[str, dict[str, int]]:
     summary = {
         "by_severity": {name: 0 for name in ("CRITICAL", "HIGH", "MEDIUM", "LOW")},
         # Pattern-level deontic verdict (hard_contradiction vs soft_tension vs
-        # non_conflict) — the structural detector's own split.
+        # non_conflict) - the structural detector's own split.
         "by_verdict": {
             name: 0 for name in ("hard_contradiction", "soft_tension", "non_conflict")
         },
         "by_pattern": {},
-        # G2 item 6: the LLM verifier's 3-label verdict, and — crucially — the
+        # G2 item 6: the LLM verifier's 3-label verdict, and - crucially - the
         # hard/soft pattern split *within* the inconsistent bucket, so no
         # aggregate ever reports a bare "inconsistent" count without the
         # hard_contradiction / soft_tension breakdown alongside it.
@@ -345,7 +345,7 @@ def _inconsistency_priority(item: dict) -> tuple[int, int, int, int, int, str]:
       5. inconsistency_id       tie-breaker (stable sort)
     """
     cross_policy = _is_cross_policy_inconsistency(item)
-    # P2: bridge-confirmed findings — the Π₈ pair has an actual
+    # P2: bridge-confirmed findings - the Π₈ pair has an actual
     # SENDS_DATA_VIA → bridge → DATA_PROCESSED_BY chain verified in the
     # merged graph. This is the strongest evidence signal we have and
     # should bubble to the top of the curated list.
@@ -470,7 +470,7 @@ def _derive_first_party_names(pair_id: str, policy_text: str = "") -> list[str]:
 
     Extracts the domain base name from pair_id, and also scans the first few lines
     of the policy text for "Privacy Policy - CompanyName" patterns.
-    Works generically for any scraped website — no pair-specific hardcoding.
+    Works generically for any scraped website - no pair-specific hardcoding.
     """
     names: list[str] = []
     if "__" in pair_id:
@@ -483,7 +483,7 @@ def _derive_first_party_names(pair_id: str, policy_text: str = "") -> list[str]:
     if policy_text:
         header = policy_text[:500]
         for pattern in [
-            r"Privacy Policy\s*[-–—:]\s*(.+?)(?:\n|$)",
+            r"Privacy Policy\s*[-–\N{EM DASH}:]\s*(.+?)(?:\n|$)",
             r"^(.+?)\s+Privacy Policy",
         ]:
             match = re.search(pattern, header, re.IGNORECASE | re.MULTILINE)
@@ -531,7 +531,7 @@ def run_pair(
     print(f"# Vendor: {vendor_name} ({service_type})")
     print(f"{'#' * 70}")
 
-    # Pair-level cache — disk-backed, content-addressed on (policy texts +
+    # Pair-level cache - disk-backed, content-addressed on (policy texts +
     # vendor metadata + pinned code versions). A hit means re-running every
     # downstream stage would produce the same output, so we splice in the
     # current pair_id/timestamp and skip straight to the per-pair JSON
@@ -542,7 +542,7 @@ def run_pair(
     )
     _pcache_hit = load_pair_cache(_pcache_key)
     if _pcache_hit is not None:
-        print(f"  [pair-cache HIT] key {_pcache_key[:16]}… — reusing prior analysis")
+        print(f"  [pair-cache HIT] key {_pcache_key[:16]}… - reusing prior analysis")
         result = json.loads(json.dumps(_pcache_hit))  # deep copy
         result["pair_id"] = pair_id
         result["timestamp"] = datetime.now().isoformat()
@@ -610,7 +610,7 @@ def run_pair(
             f"policy (e.g., AUP, ToS) or extraction failure."
         )
         if len(vendor_statements) == 0:
-            print("  [SKIP] No vendor statements extracted — skipping this pair.")
+            print("  [SKIP] No vendor statements extracted - skipping this pair.")
             return None
 
     # Derive first-party names for actor normalization
@@ -771,7 +771,7 @@ def run_pair(
 
     # Step 5b: mandatory LLM verification of every inconsistency candidate.
     # The verifier receives the full policy texts so it can read the
-    # surrounding paragraph for each clause — mirroring the 5-agent deep
+    # surrounding paragraph for each clause - mirroring the 5-agent deep
     # audit protocol. Every candidate is kept in the output with its verdict
     # set to one of {hard_contradiction, soft_tension, non_conflict}; nothing
     # is dropped here. Downstream consumers (curator, CSV, audit) decide how
@@ -821,7 +821,7 @@ def run_pair(
         if llm_verdict in verdict_counts:
             verdict_counts[llm_verdict] += 1
         # Persist full LLM trace. inc.verdict (pattern-level Verdict enum)
-        # remains unchanged — severity ranking during curation uses it.
+        # remains unchanged - severity ranking during curation uses it.
         inc.llm_verified = bool(vd.get("llm_verified", False))
         inc.llm_confidence = str(vd.get("llm_confidence", "") or "")
         inc.llm_false_alarm_category = str(vd.get("llm_false_alarm_category", "none") or "none")
@@ -885,15 +885,15 @@ def run_pair(
     # ── GDPR completeness analysis (per-policy, post-extraction)
     # Each PPS carries a single-label gdpr_categories after the 2026-04-18
     # argmax switch, so this aggregation gives a clean 1-of-18 coverage
-    # signal per policy. Computed here — no LLM calls.
+    # signal per policy. Computed here - no LLM calls.
     #
     # We track TWO coverage signals per side:
-    #   * pps_coverage (flat fields `covered/missing/coverage_pct/...`) —
+    #   * pps_coverage (flat fields `covered/missing/coverage_pct/...`) -
     #     bounded by extraction output; reflects what the pipeline surfaced.
-    #   * clause_coverage — runs RoBERTa on every segmented clause
+    #   * clause_coverage - runs RoBERTa on every segmented clause
     #     regardless of whether the LLM emitted a PPS for it, giving the
     #     policy-level disclosure upper bound.
-    #   * extraction_gap — delta between the two; categories present in the
+    #   * extraction_gap - delta between the two; categories present in the
     #     policy text that never reached a PPS (usually rights language,
     #     DPO/controller contacts, lodge-complaint, adequacy etc.).
     #
@@ -913,7 +913,7 @@ def run_pair(
         "website": website_pps_cov,
         "vendor":  vendor_pps_cov,
     }
-    # Cross-policy diff — surfaces asymmetries the per-side summaries can't,
+    # Cross-policy diff - surfaces asymmetries the per-side summaries can't,
     # e.g. a website that promises DSR categories the vendor never discloses.
     # Pure aggregation; no LLM calls. Uses PPS-level covered/missing (the
     # flat keys on each side dict), so the clause_coverage/extraction_gap
@@ -974,7 +974,7 @@ def run_pair(
         "timestamp": datetime.now().isoformat(),
         # `_pair_total` is assigned *after* the result dict is built (see
         # the final print("--- Timing ---") block), so we can't reference
-        # it here — compute the elapsed seconds inline against _pair_t0
+        # it here - compute the elapsed seconds inline against _pair_t0
         # (the monotonic clock captured at run_pair entry). step_timings
         # reads already-populated entries ("_start" keys are the open
         # markers, "<name>" keys are the closed durations).
@@ -1046,12 +1046,12 @@ def run_pair(
     for side in ("website", "vendor"):
         gc = gdpr_completeness[side]
         flag = "COMPLETE" if gc["is_complete"] else f"INCOMPLETE (missing {len(gc['missing'])}/18)"
-        print(f"  GDPR {side:<7}:    {gc['coverage_pct']:.1f}% coverage — {flag}")
+        print(f"  GDPR {side:<7}:    {gc['coverage_pct']:.1f}% coverage - {flag}")
         if gc["missing"]:
-            # Keep the log compact — just the category names, comma-separated.
+            # Keep the log compact - just the category names, comma-separated.
             print(f"    missing: {', '.join(gc['missing'])}")
 
-    # Cross-policy GDPR diff — flag the 4 asymmetry patterns only when present.
+    # Cross-policy GDPR diff - flag the 4 asymmetry patterns only when present.
     _flags = gdpr_comparison["asymmetry_flags"]
     _active_flags = [name for name, active in _flags.items() if active]
     print(
@@ -1295,7 +1295,7 @@ def _generate_research_candidate_csv(
 
     per_pair_cap = 35
     # Round 9/11: Π₃/Π₆/Π₇/Π₉/Π₁₀ removed. Caps shared with _curate_inconsistencies
-    # via PATTERN_FINDING_CAPS (unified 2026-04-18 — previously drifted).
+    # via PATTERN_FINDING_CAPS (unified 2026-04-18 - previously drifted).
     per_pattern_caps = PATTERN_FINDING_CAPS
     # Relaxed-fill cap: 1.5x to backfill if primary patterns run short on unique candidates.
     relaxed_pattern_caps = {k: int(v * 1.5) for k, v in per_pattern_caps.items()}
@@ -1568,13 +1568,13 @@ def run_single_policy_gdpr(
     Reports two coverage signals so an extractor miss cannot silently under-
     report a rights/legal disclosure that is present in the text:
 
-      * ``gdpr_completeness`` (PPS-level) — categories formalised by the
+      * ``gdpr_completeness`` (PPS-level) - categories formalised by the
         LLM extractor. Bounded by extraction quality.
-      * ``gdpr_completeness.clause_coverage`` (segment-level) — categories
+      * ``gdpr_completeness.clause_coverage`` (segment-level) - categories
         emitted by the RoBERTa classifier over every segmented clause,
         regardless of whether the LLM surfaced a PPS for it. This is the
         policy-level disclosure upper bound.
-      * ``gdpr_completeness.extraction_gap`` — delta between the two,
+      * ``gdpr_completeness.extraction_gap`` - delta between the two,
         highlighting categories present in the text but not surfaced as PPS
         (typically rights language, DPO contacts, lodge-complaint,
         adequacy).
@@ -1595,7 +1595,7 @@ def run_single_policy_gdpr(
     output_path.mkdir(parents=True, exist_ok=True)
 
     print("\n" + "=" * 70)
-    print(f"  GDPR completeness — single policy: {policy_id}")
+    print(f"  GDPR completeness - single policy: {policy_id}")
     print("=" * 70)
     print(f"  policy_source: {policy_source}")
     print(f"  text length:   {len(policy_text)} chars")
@@ -1638,7 +1638,7 @@ def run_single_policy_gdpr(
     flag = "COMPLETE" if completeness["is_complete"] else (
         f"INCOMPLETE (missing {len(completeness['missing'])}/18)"
     )
-    print(f"  PPS coverage:     {completeness['coverage_pct']:.1f}% — {flag}")
+    print(f"  PPS coverage:     {completeness['coverage_pct']:.1f}% - {flag}")
     clause_pct = float(clause_cov.get("coverage_pct", 0.0))
     print(f"  Segment coverage: {clause_pct:.1f}% (disclosure upper bound)")
     gap_cats = completeness["extraction_gap"].get("extraction_gap_categories", [])
@@ -1713,10 +1713,10 @@ def run_batch(
         except Exception as exc:
             print(f"\n  ERROR processing {pair_id}: {exc}")
 
-    # Production-mode aggregation order (Stage 2 was removed — the
+    # Production-mode aggregation order (Stage 2 was removed - the
     # per-pair verifier's 3-label llm_verdict is the authoritative
     # post-verification signal):
-    # 1) Write the uncapped all-findings CSV — primary production output
+    # 1) Write the uncapped all-findings CSV - primary production output
     #    for the top10 / 1.2k-pair runs (documents every finding).
     # 2) Aggregate-summary, then the legacy curation artefacts (ground-
     #    truth annotation templates and the top-100 paper CSV).
@@ -1740,7 +1740,7 @@ def run_gdpr_pair_comparison(
 
     Extracts PPS from each policy, computes per-side completeness (both
     PPS-level and segment-level, with the extraction gap), and diffs the
-    two sides via ``compare_gdpr_completeness`` — surfacing asymmetries
+    two sides via ``compare_gdpr_completeness`` - surfacing asymmetries
     like ``dsr_gap`` (website promises DSR categories the vendor never
     discloses) that the per-side summaries cannot produce alone.
 
@@ -1781,7 +1781,7 @@ def run_gdpr_pair_comparison(
         second_policy_source = second_role
 
     print("\n" + "=" * 70)
-    print(f"  GDPR-completeness diff — pair: {pair_id}")
+    print(f"  GDPR-completeness diff - pair: {pair_id}")
     print("=" * 70)
     print(f"  website ({website_id}): {len(website_text)} chars")
     print(f"  second  ({vendor_id}):  {len(vendor_text)} chars "
@@ -1831,7 +1831,7 @@ def run_gdpr_pair_comparison(
     out_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"  GDPR pair comparison JSON: {out_path}")
 
-    # Console summary — focus on the comparative signal.
+    # Console summary - focus on the comparative signal.
     print(
         f"  Website PPS coverage: {website_gc['coverage_pct']:.1f}% | "
         f"Second PPS coverage: {vendor_gc['coverage_pct']:.1f}% | "
@@ -1869,7 +1869,7 @@ def run_gdpr_batch(
 ) -> list[dict]:
     """Run GDPR-completeness on a CSV manifest of standalone policies.
 
-    Manifest schema (flexible — first column taken as policy_id if present):
+    Manifest schema (flexible - first column taken as policy_id if present):
         policy_id,policy_file,policy_source
         my_policy_1,path/to/policy.txt,first_party
         vendor_a,vendors/a.txt,third_party
@@ -1926,11 +1926,11 @@ def run_gdpr_batch(
             })
             print(f"  ERROR {policy_id}: {exc}")
 
-    # Aggregate CSV — one row per policy, easy to load into pandas / R.
+    # Aggregate CSV - one row per policy, easy to load into pandas / R.
     agg_csv = _write_gdpr_batch_summary_csv(results, output_path)
     print(f"\nAggregate CSV: {agg_csv}")
 
-    # Failure ledger — only written when at least one row failed so that
+    # Failure ledger - only written when at least one row failed so that
     # successful runs don't leave a stale empty artifact on disk.
     if failures:
         failure_path = output_path / "gdpr_batch_failures.json"
@@ -1958,7 +1958,7 @@ def _write_gdpr_batch_summary_csv(
 ) -> Path:
     """Write the aggregate per-policy GDPR summary CSV.
 
-    Pure data-shaping — no I/O beyond the CSV write, no LLM calls.
+    Pure data-shaping - no I/O beyond the CSV write, no LLM calls.
     Extracted from run_gdpr_batch so the aggregation logic is testable
     without standing up an LLM extraction backend.
 

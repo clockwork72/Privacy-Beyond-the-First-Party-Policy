@@ -1,5 +1,5 @@
 """
-scraper_v2.schema — versioned record types for the Polireasoner scraper v2.
+scraper_v2.schema - versioned record types for the Polireasoner scraper v2.
 
 WHY msgspec.Struct (justification, per FND-2 criterion 1)
 ---------------------------------------------------------
@@ -9,7 +9,7 @@ round-trip". msgspec.Struct gives all three for free and with zero extra deps
 
   * typed, *versioned* records with required vs defaulted fields;
   * strict decode-time validation: ``msgspec.json.decode(raw, type=SiteRecord)``
-    *rejects* unknown fields / wrong types — a real schema gate, not a dict;
+    *rejects* unknown fields / wrong types - a real schema gate, not a dict;
   * exact, fast JSON round-trip (encode -> bytes -> decode -> equal struct);
   * ``forbid_unknown_fields=True`` makes the gate adversarial-proof: a record
     that drifted from the schema fails to decode rather than silently passing.
@@ -32,34 +32,34 @@ spelled out so a schema-vs-findings auditor can check it requirement-by-defect:
     rejection_reason])
   wall_detected vs wall_blocking -> F15 / matrix-§0 (marker-fired is NOT blocked:
                                      69/270 bake-off rows had cosmetic markers on
-                                     fully-delivered pages — two SEPARATE fields)
+                                     fully-delivered pages - two SEPARATE fields)
   quarantine status              -> matrix-§5 + quarantine.json (short-circuit)
   schema_version                 -> F34-F37 (records must self-identify version)
 
 Later requirements (consent click, doc validation, PDF text, multi-doc) plug in
 by adding fields with defaults (back-compatible) or new doc records that reuse
-``Provenance`` / ``FetchEvidence`` — nothing here needs to be rewritten.
+``Provenance`` / ``FetchEvidence`` - nothing here needs to be rewritten.
 
-SCHEMA MIGRATION NOTE — v2 -> v3 (P0-2: default-ON consent capture)
+SCHEMA MIGRATION NOTE - v2 -> v3 (P0-2: default-ON consent capture)
 -------------------------------------------------------------------
 WHY: P0-2 adds a real browser consent-capture stage (load with images enabled,
 capture third-party network + cookies PRE-consent, click the CMP banner, scroll,
 RE-capture POST-consent). That two-phase tracking evidence had no home in the v2
 schema, so SCHEMA_VERSION is bumped 2 -> 3 and three things are added:
 
-  * ``TPObservation``  — one phase's third-party footprint (request hosts deduped
+  * ``TPObservation``  - one phase's third-party footprint (request hosts deduped
     to eTLD+1, tp/first-party cookie counts, image_requests_seen proving images
     were NOT blocked, request_count, window duration).
-  * ``ConsentEvidence`` — what CMP we detected, the selector we clicked, whether
+  * ``ConsentEvidence`` - what CMP we detected, the selector we clicked, whether
     the click succeeded, and DOM evidence.
-  * ``ConsentCapture`` — the per-site wrapper holding pre/post ``TPObservation``
+  * ``ConsentCapture`` - the per-site wrapper holding pre/post ``TPObservation``
     + ``ConsentEvidence`` + the methodology controls (equal settle windows; an
     optional no-click control phase). Attached to ``SiteRecord.consent_capture``.
 
 BACK-COMPATIBILITY (the gate stays adversarial-proof):
   * Every new field is ADDED WITH A DEFAULT. ``SiteRecord.consent_capture`` defaults
     to ``None``. So a v2 record (schema_version=2, no consent_capture key) STILL
-    DECODES under the v3 decoder — the missing key takes its default. The 12-site
+    DECODES under the v3 decoder - the missing key takes its default. The 12-site
     FND-2 demo records on disk remain decodable unchanged (regression criterion 5).
   * ``forbid_unknown_fields=True`` is preserved on every struct: a record that
     carries a field NOT in the schema still fails to decode. Only ADDING optional
@@ -68,7 +68,7 @@ BACK-COMPATIBILITY (the gate stays adversarial-proof):
     3. ``decode_record`` accepts both (it is a strict struct decode, not a version
     equality check); use ``require_version`` for an explicit gate when needed.
 
-SCHEMA MIGRATION NOTE — v3 -> v4 (P0-4: document-type validation)
+SCHEMA MIGRATION NOTE - v3 -> v4 (P0-4: document-type validation)
 -----------------------------------------------------------------
 WHY: P0-4 adds a STRUCTURE-aware document validator (``docvalidate.classify``)
 that decides whether a captured document is actually a privacy policy (vs the v1
@@ -76,15 +76,15 @@ failure modes: OneTrust marketing, ToS/cookie-only pages, stubs, AUPs, homepages
 Its verdict had no home in the v3 schema, so SCHEMA_VERSION is bumped 3 -> 4 and
 ONE field is added:
 
-  * ``DocumentRecord.doc_verdict`` — an optional ``docvalidate.DocVerdict``
+  * ``DocumentRecord.doc_verdict`` - an optional ``docvalidate.DocVerdict``
     (doc_class, is_privacy_policy, confidence 0..1, signals, scores,
     language_hint). The verdict is RECORDED on every captured document; it is
-    NEVER used to discard a document here (rejection routing is later scope —
+    NEVER used to discard a document here (rejection routing is later scope -
     P0-4 criterion 4: "verdict recorded WITHOUT discarding; measure, do not drop").
 
 BACK-COMPATIBILITY (the gate stays adversarial-proof, same rule as v2->v3):
   * ``DocumentRecord.doc_verdict`` is ADDED WITH A DEFAULT of ``None``. A v2/v3
-    record (no ``doc_verdict`` key) STILL DECODES under the v4 decoder — the
+    record (no ``doc_verdict`` key) STILL DECODES under the v4 decoder - the
     missing key takes its default. FND-2 / P0-2 demo records on disk remain
     decodable unchanged (regression criterion 5).
   * ``forbid_unknown_fields=True`` is preserved: a record carrying a field NOT in
@@ -95,7 +95,7 @@ BACK-COMPATIBILITY (the gate stays adversarial-proof, same rule as v2->v3):
   * ``DocVerdict`` lives in ``docvalidate.py`` (stdlib + msgspec only, no import of
     schema.py) so this import introduces NO circular dependency.
 
-SCHEMA MIGRATION NOTE — v4 -> v5 (P0-3: deterministic text cleaning)
+SCHEMA MIGRATION NOTE - v4 -> v5 (P0-3: deterministic text cleaning)
 --------------------------------------------------------------------
 WHY: P0-3 builds the real text-cleaning pass (``textclean.clean_dirty_text`` /
 ``extract_and_clean``) that v1 promised but never ran. The cleaned text's integrity
@@ -103,91 +103,91 @@ slots (``cleaned_sha256`` / ``cleaned_text_len``) ALREADY existed on
 ``DocumentRecord`` (added empty at v2), so most of P0-3 needs no schema change. The
 ONE new field is the cleaning-status flag the acceptance criterion names explicitly:
 
-  * ``DocumentRecord.cleaning_applied`` — bool, did the cleaner change the text?
+  * ``DocumentRecord.cleaning_applied`` - bool, did the cleaner change the text?
     Populated by the pipeline alongside cleaned_sha256/cleaned_text_len. BOTH the
     raw (raw_sha256/raw_text_len) and cleaned (cleaned_*) forms are persisted.
 
 BACK-COMPATIBILITY (the gate stays adversarial-proof, same rule as before):
   * ``cleaning_applied`` is ADDED WITH A DEFAULT of ``False``. A v2/v3/v4 record (no
-    ``cleaning_applied`` key) STILL DECODES under the v5 decoder — the missing key
+    ``cleaning_applied`` key) STILL DECODES under the v5 decoder - the missing key
     takes its default. FND-2 / P0-2 / P0-4 demo records on disk remain decodable.
   * ``forbid_unknown_fields=True`` is preserved: we ADD an optional field, never
     rename/retype. Records self-identify: v5 records say schema_version=5.
     ``decode_record`` accepts 2..5 (strict struct decode validates SHAPE);
     ``require_version`` is the explicit per-version gate.
 
-SCHEMA MIGRATION NOTE — v5 -> v6 (P0-1: vendor service-policy mapping)
+SCHEMA MIGRATION NOTE - v5 -> v6 (P0-1: vendor service-policy mapping)
 ---------------------------------------------------------------------
-WHY: P0-1 fixes THE #1 research defect — v1 mapped every vendor domain to its parent's
+WHY: P0-1 fixes THE #1 research defect - v1 mapped every vendor domain to its parent's
 GENERIC corporate policy (one Microsoft doc for 25 domains, one Google doc for 23) and
 some mappings were flatly wrong (cloudfront.net -> sentry.io). ``vendormap.map_vendor``
 now produces an evidence-based ``VendorMapping`` per vendor domain. That mapping (plus
 the observed tracking evidence + the fetched vendor policy) had no home in the v5 schema,
 so SCHEMA_VERSION is bumped 5 -> 6 and TWO things are added:
 
-  * ``ThirdPartyRecord`` — one observed third-party domain: tp_domain, observed_entity
-    (tracker attribution — EVIDENCE for alignment, not a URL lookup), categories,
+  * ``ThirdPartyRecord`` - one observed third-party domain: tp_domain, observed_entity
+    (tracker attribution - EVIDENCE for alignment, not a URL lookup), categories,
     prevalence, the ``VendorMapping``, and the fetched policy ``DocumentRecord`` (with
     its doc_verdict) when one was admissibly mapped. A flagged parent_corporate AND a
     rejected mapping are BOTH persisted with their signals (criterion 5).
-  * ``SiteRecord.third_parties`` — the per-site list of ThirdPartyRecord.
+  * ``SiteRecord.third_parties`` - the per-site list of ThirdPartyRecord.
 
 BACK-COMPATIBILITY (the gate stays adversarial-proof, same rule as every prior bump):
   * ``SiteRecord.third_parties`` is ADDED WITH A DEFAULT of ``[]``. A v2..v5 record (no
-    ``third_parties`` key) STILL DECODES under the v6 decoder — the missing key takes
+    ``third_parties`` key) STILL DECODES under the v6 decoder - the missing key takes
     this default. FND-2 / P0-2 / P0-4 / P0-3 demo records on disk remain decodable.
   * ``forbid_unknown_fields=True`` preserved: we ADD optional fields, never rename/
     retype. Records self-identify: v6 records say schema_version=6. ``decode_record``
     accepts 2..6 (strict struct decode validates SHAPE).
   * ``VendorMapping`` lives in ``vendormap.py`` (stdlib + msgspec only, no import of
-    schema.py) so this import introduces NO circular dependency — exactly like
+    schema.py) so this import introduces NO circular dependency - exactly like
     ``DocVerdict`` from ``docvalidate.py``.
 
-SCHEMA MIGRATION NOTE — v6 -> v7 (P0-7: jurisdiction + crawl-vantage first-class)
+SCHEMA MIGRATION NOTE - v6 -> v7 (P0-7: jurisdiction + crawl-vantage first-class)
 --------------------------------------------------------------------------------
 WHY: P0-7 makes jurisdiction and crawl vantage FIRST-CLASS (F25-F28). v1 recorded no
 jurisdiction/region anywhere and crawled from one vantage; the research compared an
 EU-framed site clause against a US-framed (gl=us) vendor clause and called it a
 contradiction. SCHEMA_VERSION is bumped 6 -> 7 and FOUR things are added:
 
-  * ``CrawlContext`` — the per-fetch crawl-vantage envelope (criterion 2): vantage,
+  * ``CrawlContext`` - the per-fetch crawl-vantage envelope (criterion 2): vantage,
     Accept-Language SENT, browser locale + timezone, and the URL region params used
-    (gl=/hl=/locale path) — so any consumer can tell WHAT variant was requested from
+    (gl=/hl=/locale path) - so any consumer can tell WHAT variant was requested from
     WHERE. Plus the variant-fetch provenance: variant_mechanism (gl_param / locale_path
     / cctld / country_subdomain / hreflang / none) and variant_of (the sibling URL this
     record is a regional variant OF). Attached to each ``DocumentRecord.crawl_context``.
-  * ``DocumentRecord.jurisdiction_scope`` — the ``jurisdiction.JurisdictionScope`` for
+  * ``DocumentRecord.jurisdiction_scope`` - the ``jurisdiction.JurisdictionScope`` for
     the document (scopes list, primary, confidence, signals). Multi-scope is the common
     case; never a forced single tag.
-  * ``ThirdPartyRecord.jurisdiction_mismatch`` + ``.mismatch_reason`` — the computed
+  * ``ThirdPartyRecord.jurisdiction_mismatch`` + ``.mismatch_reason`` - the computed
     flag (criterion 4) for a site-doc/vendor-doc scope pair: True only on DISJOINT
     scopes (eu-only vs us-only); overlapping/global scopes never mismatch.
-  * ``SiteRecord.crawl_context`` — the site-level default crawl vantage envelope.
+  * ``SiteRecord.crawl_context`` - the site-level default crawl vantage envelope.
 
 BACK-COMPATIBILITY (the gate stays adversarial-proof, same rule as every prior bump):
   * Every new field is ADDED WITH A DEFAULT (None / []). A v2..v6 record (no
     jurisdiction_scope / crawl_context / jurisdiction_mismatch key) STILL DECODES under
-    the v7 decoder — the missing key takes its default. All prior demo records on disk
+    the v7 decoder - the missing key takes its default. All prior demo records on disk
     remain decodable unchanged (regression criterion).
   * ``forbid_unknown_fields=True`` preserved: we ADD optional fields, never rename/
     retype. Records self-identify: v7 records say schema_version=7. ``decode_record``
     accepts 2..7 (strict struct decode validates SHAPE).
   * ``JurisdictionScope`` lives in ``jurisdiction.py`` (stdlib + msgspec only, no import
-    of schema.py) so this import introduces NO circular dependency — exactly like
+    of schema.py) so this import introduces NO circular dependency - exactly like
     ``DocVerdict`` / ``VendorMapping``.
   * HONEST SCOPE LIMIT (criterion 5): physical EU+US IP egress is NOT available from
     the cluster. ``crawl_vantage`` carries the single real vantage; multi-vantage data slots
     in later. No field here claims physical multi-vantage. Region-VARIANT fetching uses
-    URL mechanisms (gl=/locale paths) from the SAME vantage — that is what is recorded.
+    URL mechanisms (gl=/locale paths) from the SAME vantage - that is what is recorded.
 
-SCHEMA MIGRATION NOTE — v7 -> v8 (P0-9: archive store + effective date + temporal align)
+SCHEMA MIGRATION NOTE - v7 -> v8 (P0-9: archive store + effective date + temporal align)
 ---------------------------------------------------------------------------------------
 WHY: P0-9 closes the auditability/temporal defects (F32/F33/F63/F66). v1 kept NO archival
 copy of fetched bytes (dataset un-re-derivable), extracted NO structured effective date,
 and recorded no temporal discipline (23 Wayback snapshots stored as "direct" captures).
 SCHEMA_VERSION is bumped 7 -> 8 and THREE groups of fields are added:
 
-  * ``DocumentRecord.archive_ref`` / ``.archive_encoding`` / ``.archive_stored`` — the
+  * ``DocumentRecord.archive_ref`` / ``.archive_encoding`` / ``.archive_stored`` - the
     content-addressed ARCHIVE pointer (criterion 1). ``archive_ref`` is the sha256 of the
     RAW fetched bytes (== raw_sha256); the bytes live at archive/<aa>/<bb>/<sha256>[.gz]
     and cleaned_text is RE-DERIVABLE from them. ``archive_encoding`` is identity|gzip;
@@ -197,18 +197,18 @@ SCHEMA_VERSION is bumped 7 -> 8 and THREE groups of fields are added:
     / ``date_ambiguous`` / ``date_evidence`` fields are added to FetchEvidence so the KIND
     and the evidence travel with the date (criterion 2).
   * ``ThirdPartyRecord.temporal_mismatch`` + ``.temporal_mismatch_reason`` +
-    ``.site_effective_date`` / ``.vendor_effective_date`` — the CONSERVATIVE temporal-
+    ``.site_effective_date`` / ``.vendor_effective_date`` - the CONSERVATIVE temporal-
     alignment flag (criterion 4): True only when BOTH the site doc and the vendor doc carry
     effective-date evidence and they diverge beyond the config threshold (default >365d).
 
 BACK-COMPATIBILITY (the gate stays adversarial-proof, same rule as every prior bump):
   * Every new field is ADDED WITH A DEFAULT (None / False). A v2..v7 record (no archive_ref
-    / effective-date-kind / temporal_mismatch key) STILL DECODES under the v8 decoder — the
+    / effective-date-kind / temporal_mismatch key) STILL DECODES under the v8 decoder - the
     missing key takes its default. All prior demo records on disk remain decodable unchanged.
   * ``forbid_unknown_fields=True`` preserved: we ADD optional fields, never rename/retype.
     Records self-identify: v8 records say schema_version=8. ``decode_record`` accepts 2..8.
 
-SCHEMA MIGRATION NOTE — v8 -> v9 (P1-2: TP-detection coverage)
+SCHEMA MIGRATION NOTE - v8 -> v9 (P1-2: TP-detection coverage)
 -------------------------------------------------------------
 WHY: P1-2 fixes the TP-DETECTION-COVERAGE defects. v1 (a) labeled non-browser fallback
 fetches "browser_network" (a lie) and stored a structural zero-TP; (b) had a dead static
@@ -217,28 +217,28 @@ TPs); (d) counted CDN/CMP/infra hosts as data recipients. SCHEMA_VERSION is bump
 and the new fields all live on the consent-capture sub-tree (so a site with no capture is
 unaffected) plus a SOURCE label on every TPObservation:
 
-  * ``TPObservation.source`` (F16) — the producing mechanism (browser_network|static_html|
+  * ``TPObservation.source`` (F16) - the producing mechanism (browser_network|static_html|
     none). Set BY the code that builds the observation, so the v1 mislabel is impossible.
     ``.page_url`` / ``.page_role`` / ``.static_sensitivity_note`` carry interior-page +
     static provenance.
-  * ``ConsentCapture.static`` (F17) — the static_html TPObservation parsed from markup when
+  * ``ConsentCapture.static`` (F17) - the static_html TPObservation parsed from markup when
     browser capture is unavailable (or as a corroborating observation), with its honest
     references-not-fired sensitivity note.
-  * ``ConsentCapture.interior_pages`` (F47) — per-interior-page TPObservations from a
+  * ``ConsentCapture.interior_pages`` (F47) - per-interior-page TPObservations from a
     generic same-site link crawl (K from config); ``union_tp_hosts`` /
     ``added_tp_hosts_interior`` give the unioned footprint + the interior-only contribution.
-  * ``ConsentCapture.recipient_tags`` (F48) + ``RecipientTag`` struct — one tag per union
+  * ``ConsentCapture.recipient_tags`` (F48) + ``RecipientTag`` struct - one tag per union
     host (data_recipient|infrastructure|cmp|dual|unknown) from GENERIC signals (reuses the
     P0-1 infra detector + P0-2 CMP markers + tracker categories). METADATA only; nothing
     dropped. ``superset_holds`` is now recomputed on INCREMENTAL post-phase requests
     (the P0-2 cumulative-buffer carry-forward is CLOSED in capture.py).
 
 BACK-COMPATIBILITY: every new field has a default. A v2..v8 record (no source/static/
-interior_pages/recipient_tags key) STILL DECODES under the v9 decoder — the missing key
+interior_pages/recipient_tags key) STILL DECODES under the v9 decoder - the missing key
 takes its default; TPObservation.source defaults to browser_network (the only mechanism a
 pre-v9 record's observations could have come from). ``decode_record`` accepts 2..9.
 
-SCHEMA MIGRATION NOTE — v9 -> v10 (P1-9: stub-suspect vendor render escalation)
+SCHEMA MIGRATION NOTE - v9 -> v10 (P1-9: stub-suspect vendor render escalation)
 ------------------------------------------------------------------------------
 WHY: P1-9 fixes the VENDOR-POLICY STUB defect. v1 fetched vendor/third-party policies
 WITHOUT JS render, so JS-walled and accordion-collapsed vendor pages yielded truncated
@@ -250,13 +250,13 @@ and a no-change case is reported HONESTLY (no fabricated length). SCHEMA_VERSION
 9 -> 10 and ONE field group is added on the DocumentRecord sub-tree (so a doc that never
 escalated is unaffected):
 
-  * ``DocumentRecord.escalation`` (F21) + the ``EscalationProvenance`` struct — the WHOLE
+  * ``DocumentRecord.escalation`` (F21) + the ``EscalationProvenance`` struct - the WHOLE
     escalation record: whether it triggered, the trigger reason(s), before/after text
     lengths + word counts, the doc_verdict before/after, the GENERIC expansion actions
     taken (aria-expanded toggles, details/summary opens, show-more clicks, accordion
     expands) with counts, the consent click outcome, the engine used, and the honest
     outcome class (expanded | no_change | render_failed | not_triggered). ``after_*`` is
-    populated ONLY from the genuinely-rendered text — a render that adds nothing reports
+    populated ONLY from the genuinely-rendered text - a render that adds nothing reports
     no_change with after==before, never a fabricated length.
 
 BACK-COMPATIBILITY: ``DocumentRecord.escalation`` defaults to None, so a v2..v9 record (no
@@ -266,21 +266,21 @@ P1-5 (v10 -> v11): the vendor-coverage floor (F18 live lookup + revalidation, F5
 provenance). SCHEMA_VERSION is bumped 10 -> 11 and three field groups are added, all with
 defaults so a v2..v10 record STILL DECODES under the v11 decoder:
 
-  * ``ThirdPartyRecord.mapping_status`` (F18/criterion 2) — the revalidation verdict for an
+  * ``ThirdPartyRecord.mapping_status`` (F18/criterion 2) - the revalidation verdict for an
     existing mapping: live_valid | dead | redirected_revalidated | redirected_invalid |
     unreachable | unmapped. Default None (a record that was never revalidated is unaffected).
-  * ``ThirdPartyRecord.lookup`` + the ``VendorLookupTrail`` struct (F18/criterion 1) — the
+  * ``ThirdPartyRecord.lookup`` + the ``VendorLookupTrail`` struct (F18/criterion 1) - the
     live-lookup audit trail for a previously-UNMAPPED domain: the outcome census class,
     every candidate URL tried (own-domain common paths + footer links), its fetch result,
     docvalidate verdict, entity-alignment verdict, and why it was selected/rejected (F59).
-  * ``SiteRecord.index_provenance`` + the ``IndexProvenanceRecord`` struct (F52) — the
+  * ``SiteRecord.index_provenance`` + the ``IndexProvenanceRecord`` struct (F52) - the
     tracker-index provenance carried in every run: file path/size/entries/mtime, any embedded
     version (the F52 absence is recorded), the upstream source, and the refreshed upstream
     commit/date when reachable (OLD + NEW). The refresh is evidence, never silent.
 
 ``decode_record`` accepts 2..11.
 
-SCHEMA MIGRATION NOTE — v11 -> v12 (P1-4: language detection + word_count + filter marking)
+SCHEMA MIGRATION NOTE - v11 -> v12 (P1-4: language detection + word_count + filter marking)
 ------------------------------------------------------------------------------------------
 WHY: P1-4 fixes the LANGUAGE defects (F19/F23/F46). v1's third-party text cache carried NO
 language field, so non-English vendor policies LEAKED into the English-only research (F19);
@@ -288,59 +288,59 @@ v1's crude bidirectional English filter wrongly DROPPED 877 found policies while
 foreign docs leak (F23/F46). v2 principle: DETECT language on EVERYTHING, FILTER as marked
 metadata at ONE config-driven point (NEVER dropping a document), REPORT the full population
 mix. SCHEMA_VERSION is bumped 11 -> 12 and SIX fields are added on the DocumentRecord (so the
-detection + word_count + filter marking travel with EVERY document — FP, companion, AND
+detection + word_count + filter marking travel with EVERY document - FP, companion, AND
 vendor/TP alike, closing the F19 parity gap):
 
-  * ``DocumentRecord.language`` / ``.language_confidence`` / ``.language_method`` — the
+  * ``DocumentRecord.language`` / ``.language_confidence`` / ``.language_method`` - the
     ``langid.detect`` verdict on the cleaned text (criterion 1). short/empty/ambiguous ->
     "unknown" (criterion 5: unknown over a fabricated guess).
-  * ``DocumentRecord.word_count`` — first-class token count of the cleaned text (criterion 2).
-  * ``DocumentRecord.language_filtered`` + ``.language_filter_reason`` — the SINGLE-POINT,
+  * ``DocumentRecord.word_count`` - first-class token count of the cleaned text (criterion 2).
+  * ``DocumentRecord.language_filtered`` + ``.language_filter_reason`` - the SINGLE-POINT,
     config-driven filter MARKING (criterion 3): True iff the doc's language is not in the
-    run's research_languages set. METADATA only — NEVER drops; applied identically on FP /
+    run's research_languages set. METADATA only - NEVER drops; applied identically on FP /
     companion / vendor paths via the one ``pipeline.apply_language_filter`` code path (F23).
 
 BACK-COMPATIBILITY: every new field has a default (unknown / 0.0 / None / False). A v2..v11
-record (no language/word_count/language_filtered key) STILL DECODES under the v12 decoder —
+record (no language/word_count/language_filtered key) STILL DECODES under the v12 decoder -
 the missing key takes its default. ``decode_record`` accepts 2..12. ``langid`` is stdlib +
 msgspec only (no schema import) so this introduces NO circular dependency.
 
-SCHEMA MIGRATION NOTE — v12 -> v13 (P1-10: web-archive source class)
+SCHEMA MIGRATION NOTE - v12 -> v13 (P1-10: web-archive source class)
 -------------------------------------------------------------------
 WHY: P1-10 fixes the WEB-ARCHIVE defect (F22). v1 stored Wayback Machine snapshots
 (web.archive.org/web/<ts>/<original-url>) from 2023-2025 as the CURRENT "direct" first-
-party policy capture — 24 records silently pairing years-stale policy text against 2026
+party policy capture - 24 records silently pairing years-stale policy text against 2026
 tracker observations. v2 makes web archives a DISTINCT, DATED source class: a document
 whose URL/redirect chain touches a canonical web-archive SERVICE is classified
-source_type="web_archive" with the snapshot_date PARSED from the archive URL — NEVER
+source_type="web_archive" with the snapshot_date PARSED from the archive URL - NEVER
 direct (F22 impossible by construction). SCHEMA_VERSION is bumped 12 -> 13 and FIVE fields
 are added on the DocumentRecord (so the source class + snapshot provenance travel with
-EVERY document — home/policy/companion AND vendor/TP alike):
+EVERY document - home/policy/companion AND vendor/TP alike):
 
-  * ``DocumentRecord.source_type`` (criterion 1) — "direct" | "web_archive". The load-
+  * ``DocumentRecord.source_type`` (criterion 1) - "direct" | "web_archive". The load-
     bearing field: a web-archive snapshot is NEVER stored as direct. Default "direct" so a
     v2..v12 record (no source_type key) STILL DECODES as a direct capture (the honest
     back-compat reading: pre-v13 records had no archive detection).
-  * ``DocumentRecord.snapshot_date`` (criterion 1) — the ISO date (YYYY | YYYY-MM |
+  * ``DocumentRecord.snapshot_date`` (criterion 1) - the ISO date (YYYY | YYYY-MM |
     YYYY-MM-DD) PARSED from the archive URL's timestamp. None for a direct doc, and None
     (not a guess) for an archive URL whose timestamp is unparseable.
-  * ``DocumentRecord.archive_service`` — wayback | archive_today | google_cache | memento
-    | None — which canonical service supplied the snapshot (audit trail).
-  * ``DocumentRecord.archive_original_url`` — the URL the snapshot is OF (recovered from
+  * ``DocumentRecord.archive_service`` - wayback | archive_today | google_cache | memento
+    | None - which canonical service supplied the snapshot (audit trail).
+  * ``DocumentRecord.archive_original_url`` - the URL the snapshot is OF (recovered from
     the nested original in the archive URL); None for a direct doc.
-  * ``DocumentRecord.archive_candidate`` (criterion 2) — True on a DISCOVERY candidate doc
+  * ``DocumentRecord.archive_candidate`` (criterion 2) - True on a DISCOVERY candidate doc
     that points at an archive snapshot. Such a candidate is flagged, never silently
     attached as a current policy (the discovery-hygiene gate).
 
 BACK-COMPATIBILITY: every new field has a default (source_type="direct", others None/
 False). A v2..v12 record (no source_type/snapshot_date/archive_* key) STILL DECODES under
-the v13 decoder — the missing key takes its default. ``decode_record`` accepts 2..13.
+the v13 decoder - the missing key takes its default. ``decode_record`` accepts 2..13.
 ``archivesource`` is stdlib + msgspec only (no schema import) so this introduces NO cycle.
 
-SCHEMA MIGRATION NOTE — v13 -> v14 (P1-7: first-party entity survives the boundary + F29/F30)
+SCHEMA MIGRATION NOTE - v13 -> v14 (P1-7: first-party entity survives the boundary + F29/F30)
 --------------------------------------------------------------------------------------------
 WHY: P1-7 fixes the ENTITY defect (F29 + F30). v1 (a) DROPPED ``site_first_party_entity`` at
-the manifest boundary — the field was computed upstream but the manifest builder never
+the manifest boundary - the field was computed upstream but the manifest builder never
 emitted it, so the first party could not be matched against itself; and (b) counted entity
 labels LITERALLY ("Google LLC" / "Google" / "Google Inc" were three distinct entities),
 fragmenting every entity statistic and defeating the P0-8 per-entity vendor cap. v2 makes
@@ -348,74 +348,74 @@ the first-party entity FIRST-CLASS on the record AND normalizes labels to a cano
 (``entitynorm.normalize``). SCHEMA_VERSION is bumped 13 -> 14 and TWO fields are added on the
 SiteRecord (so the first-party entity travels WITH the record, never dropped downstream):
 
-  * ``SiteRecord.site_first_party_entity`` (criterion 1, F29) — the controlling first-party
+  * ``SiteRecord.site_first_party_entity`` (criterion 1, F29) - the controlling first-party
     entity for the site (raw observed label). Carried through INTACT so pair-construction can
     match a self-reference ("Sedo collects ...") to the first party. Default None so a
     v2..v13 record (no key) STILL DECODES under the v14 decoder.
-  * ``SiteRecord.site_first_party_entity_canonical`` (criterion 2/4, F30) — the canonical
+  * ``SiteRecord.site_first_party_entity_canonical`` (criterion 2/4, F30) - the canonical
     form of that entity (``entitynorm.normalize(...).base`` display) so the SAME first party
     spelled different ways aggregates as ONE entity. Default None.
 
 BACK-COMPATIBILITY: both new fields default to None. A v2..v13 record (no
-site_first_party_entity* key) STILL DECODES under the v14 decoder — the missing key takes its
+site_first_party_entity* key) STILL DECODES under the v14 decoder - the missing key takes its
 default. ``forbid_unknown_fields=True`` preserved (ADD optional fields, never rename/retype).
 ``decode_record`` accepts 2..14. ``entitynorm`` is stdlib + msgspec only (no schema import)
-so this introduces NO circular dependency — exactly like ``DocVerdict`` / ``VendorMapping`` /
+so this introduces NO circular dependency - exactly like ``DocVerdict`` / ``VendorMapping`` /
 ``JurisdictionScope``.
 
-SCHEMA MIGRATION NOTE — v14 -> v15 (P1-3: device provenance on EVERY capture — mobile + F67)
+SCHEMA MIGRATION NOTE - v14 -> v15 (P1-3: device provenance on EVERY capture - mobile + F67)
 --------------------------------------------------------------------------------------------
 WHY: P1-3 fixes the DEVICE-blindness defects. v1 crawled desktop-only with NO recorded
-viewport, so (a) mobile-specific third parties were invisible (F38/F39 — a mobile UA can
+viewport, so (a) mobile-specific third parties were invisible (F38/F39 - a mobile UA can
 trigger an m.* variant / different SDKs that the desktop crawl never sees) and (b) no record
-carried the viewport/UA actually used (F67 — the observation was un-reproducible). v2 adds a
+carried the viewport/UA actually used (F67 - the observation was un-reproducible). v2 adds a
 MOBILE capture profile (UA + viewport + device_scale_factor + is_mobile + has_touch) ALONGSIDE
 desktop and records the EXACT device on EVERY capture (desktop too). SCHEMA_VERSION is bumped
 14 -> 15 and ONE struct + device-provenance fields are added (all non-breaking):
 
-  * ``DeviceProfile`` (NEW struct) — the exact emulated device for a capture: ``name``
+  * ``DeviceProfile`` (NEW struct) - the exact emulated device for a capture: ``name``
     (desktop|mobile), ``user_agent``, ``viewport`` (width/height), ``device_scale_factor``,
     ``is_mobile``, ``has_touch``. This is DATA the capture writes from the config-driven
-    profile it actually launched — NOT a hard-coded site key. F67's "record the exact device"
+    profile it actually launched - NOT a hard-coded site key. F67's "record the exact device"
     is this struct attached to every observation + capture.
-  * ``TPObservation.device`` (criterion 2, F67) — the DeviceProfile that produced THIS
+  * ``TPObservation.device`` (criterion 2, F67) - the DeviceProfile that produced THIS
     observation. Default None so a v2..v14 observation (no key) STILL DECODES. Every NEW
     capture sets it on pre/post/interior/static observations, so the viewport/UA is recorded
-    ALWAYS — desktop captures too, not just mobile.
-  * ``ConsentCapture.device`` (criterion 1/2) — the DeviceProfile for the whole capture
+    ALWAYS - desktop captures too, not just mobile.
+  * ``ConsentCapture.device`` (criterion 1/2) - the DeviceProfile for the whole capture
     session (mirrors the per-observation device; the session-level provenance). Default None.
-  * ``ConsentCapture.device_profile_name`` — the short device label (desktop|mobile) for cheap
+  * ``ConsentCapture.device_profile_name`` - the short device label (desktop|mobile) for cheap
     filtering/aggregation without unpacking ``device``. Default None.
 
 BACK-COMPATIBILITY: every new field defaults to None. A v2..v14 record (no device key) STILL
-DECODES under the v15 decoder — the missing key takes its default. ``forbid_unknown_fields=True``
+DECODES under the v15 decoder - the missing key takes its default. ``forbid_unknown_fields=True``
 preserved (ADD optional fields, never rename/retype). ``decode_record`` accepts 2..15. The
 HONEST-RESIDUAL mandate (binding): a site where MOBILE capture FAILS still gets
-``device.name="mobile"`` + an honest ``error``/``verdict_class`` — NEVER a desktop fetch
+``device.name="mobile"`` + an honest ``error``/``verdict_class`` - NEVER a desktop fetch
 mislabeled mobile. The device is set BY the producing code from the profile it launched, so a
 mislabel is structurally impossible (same discipline as the F16 source label).
 
-SCHEMA MIGRATION NOTE — v15 -> v16 (P1-8: the COMPLETE replayable discovery trail — F59)
+SCHEMA MIGRATION NOTE - v15 -> v16 (P1-8: the COMPLETE replayable discovery trail - F59)
 ---------------------------------------------------------------------------------------
 WHY: P1-8 closes F59 end-to-end. The F59 STRUCTS (``Provenance.candidates_tried`` of
 ``Candidate``) exist since FND-2 and the COMPANION discovery path (P0-5) already fills them
 with winner+losers. But (a) ``Candidate`` lacked the criterion-1 ``source`` (which mechanism
-proposed it) and ``doc_verdict`` (what the fetch decided) FIELDS — they were buried in the
+proposed it) and ``doc_verdict`` (what the fetch decided) FIELDS - they were buried in the
 free-text ``note`` and so not machine-replayable; (b) the per-candidate ``http_status`` was
 never set on a fetched companion; and (c) THE VENDOR-MAPPING path (P0-1
 ``map_and_fetch_third_parties``) fetched + RANKED multiple candidate policy URLs but persisted
-ONLY the winning ``VendorMapping.policy_url`` — every LOSER (its score, why it lost, its
+ONLY the winning ``VendorMapping.policy_url`` - every LOSER (its score, why it lost, its
 http_status, its verdict) vanished from the record (the completeness-attack hole). v16 makes
 the COMPLETE attempt history reach the record for EVERY discovery path and adds an explicit cap
 + overflow count. SCHEMA_VERSION is bumped 15 -> 16 and THREE additions are made:
 
-  * ``Candidate.source`` (criterion 1) — the discovery MECHANISM that proposed the candidate
+  * ``Candidate.source`` (criterion 1) - the discovery MECHANISM that proposed the candidate
     (footer | path-probe | hub | header | policy_page | home_body | seed | tracker_radar |
-    observed | common_path). Set BY the producing code — unfalsifiable (the F16 discipline).
-  * ``Candidate.doc_verdict`` (criterion 1) — the docvalidate verdict the candidate's FETCH
+    observed | common_path). Set BY the producing code - unfalsifiable (the F16 discipline).
+  * ``Candidate.doc_verdict`` (criterion 1) - the docvalidate verdict the candidate's FETCH
     produced (doc_class / is_privacy_policy / confidence). None when the candidate was rejected
     BEFORE any fetch (that absence is itself replayable: "rejected pre-fetch, no verdict").
-  * ``Provenance.candidates_overflow`` (criterion 4) — # candidates dropped past the explicit
+  * ``Provenance.candidates_overflow`` (criterion 4) - # candidates dropped past the explicit
     ``CANDIDATE_TRAIL_CAP`` (winners never dropped). 0 == the list is complete (the common
     case). The "large lists not truncated" gate: a count, never a silent drop.
 
@@ -427,10 +427,10 @@ rejection_reason). ``vendormap.map_vendor`` now also returns its per-candidate r
 
 BACK-COMPATIBILITY: every new field has a default (None / 0 / []). A v2..v15 record (no
 source/doc_verdict/candidates_overflow/ranked_candidates key) STILL DECODES under the v16
-decoder — the missing key takes its default. ``forbid_unknown_fields=True`` preserved (ADD
+decoder - the missing key takes its default. ``forbid_unknown_fields=True`` preserved (ADD
 optional fields, never rename/retype). ``decode_record`` accepts 2..16.
 
-SCHEMA MIGRATION NOTE — v16 -> v17 (P1-6: policy_url provenance — HOW the doc was obtained, F37)
+SCHEMA MIGRATION NOTE - v16 -> v17 (P1-6: policy_url provenance - HOW the doc was obtained, F37)
 ----------------------------------------------------------------------------------------------
 WHY: P1-6 closes F37. Every captured document already carries the EVIDENCE of how it was
 obtained (its ``role``, its ``source_type``, and the per-candidate ``Candidate.source`` in the
@@ -439,20 +439,20 @@ audit had to re-derive it ad hoc per consumer. v17 adds ONE field on the Documen
 DETERMINISTIC PROJECTION of those already-recorded fields (no new data, no site keys), so every
 doc URL carries HOW it was obtained in a controlled vocabulary the F37 audit can check directly:
 
-  * ``DocumentRecord.how_obtained`` (criterion 4) — the obtaining MECHANISM:
+  * ``DocumentRecord.how_obtained`` (criterion 4) - the obtaining MECHANISM:
     direct_discovery | companion | vendor_lookup | archive | override | unknown.
     Set BY the producing code via ``derive_how_obtained`` from the doc's role + source_type
-    (an archive snapshot is ALWAYS "archive" regardless of role — F22 stays load-bearing), so
+    (an archive snapshot is ALWAYS "archive" regardless of role - F22 stays load-bearing), so
     the label is unfalsifiable (the F16 discipline). "override" marks a doc fetched from an
     operator-supplied URL (site_spec.policy_url override); "unknown" only on a doc with no
     decidable provenance (honest absence, never a guess). Default None keeps v2..v16 records
     decodable under the v17 decoder.
 
 BACK-COMPATIBILITY: the new field defaults to None. A v2..v16 record (no how_obtained key)
-STILL DECODES under the v17 decoder — the missing key takes its default. ``forbid_unknown_fields=
+STILL DECODES under the v17 decoder - the missing key takes its default. ``forbid_unknown_fields=
 True`` preserved (ADD an optional field, never rename/retype). ``decode_record`` accepts 2..17.
 
-SCHEMA MIGRATION NOTE — v18 -> v19 (P2-3: multi-load TP union + fixed/recorded env + decode + F14)
+SCHEMA MIGRATION NOTE - v18 -> v19 (P2-3: multi-load TP union + fixed/recorded env + decode + F14)
 ------------------------------------------------------------------------------------------------
 WHY: P2-3 STABILIZES the third-party observation (F14/F60/F71). v1 observed third parties from a
 SINGLE passive load (a tracker firing on one load but not another was randomly present/absent), did
@@ -462,28 +462,28 @@ verified substrate already does (P0-2 pre/post + P1-2 interior + P1-3 mobile), r
 each TP, FIXES + records locale+timezone per device profile, makes decoding deterministic+recorded, and
 FLAGS scheme downgrades. SCHEMA_VERSION is bumped 18 -> 19 and these additions are made (all non-breaking):
 
-  * ``DeviceProfile.locale`` / ``.timezone`` (criterion 2, F71) — the FIXED browser locale (e.g.
+  * ``DeviceProfile.locale`` / ``.timezone`` (criterion 2, F71) - the FIXED browser locale (e.g.
     "en-GB") + IANA timezone (e.g. "Europe/Paris") the capture context emulated. Now actually PASSED to
     browser.new_context AND recorded on every observation+capture (viewport already was; locale+tz were
     recorded only in CrawlContext but NOT held constant on the device). Defaults keep v2..v18 decodable.
   * ``LoadProvenance`` (NEW struct) + ``MultiLoadUnion`` (NEW struct) + ``ConsentCapture.multi_load_union``
-    (criterion 1, F60) — the multi-load union: ``union_hosts`` (the REPORTED site TP set across loads),
+    (criterion 1, F60) - the multi-load union: ``union_hosts`` (the REPORTED site TP set across loads),
     ``host_provenance`` (which load saw each TP), ``per_load`` (each load's id/device/role/phase/count),
     ``max_single_load`` + ``union_gain`` (union > any single load). Default None keeps v2..v18 decodable.
-  * ``DecodeProvenance`` (NEW struct) + ``DocumentRecord.decode_provenance`` (criterion 3, F14/F71) — the
+  * ``DecodeProvenance`` (NEW struct) + ``DocumentRecord.decode_provenance`` (criterion 3, F14/F71) - the
     deterministic charset resolution: ``charset`` used, ``charset_source`` (declared|bom|meta|heuristic|
     utf-8-default|fallback), the ordered ``candidates`` tried, ``resolution_order`` (the fixed order),
     ``had_replacement``. Recorded so two runs of the same bytes decode identically + auditably.
   * ``SchemeTransition`` (NEW struct) + ``DocumentRecord.scheme_downgraded`` + ``.scheme_transitions`` +
-    ``.initial_scheme`` / ``.final_scheme`` (criterion 3, F14) — an https->http downgrade is FLAGGED
+    ``.initial_scheme`` / ``.final_scheme`` (criterion 3, F14) - an https->http downgrade is FLAGGED
     (scheme_downgraded=True), not silently followed; every scheme-change hop in the redirect chain is
     recorded. Defaults (False / []) keep v2..v18 decodable.
 
 BACK-COMPATIBILITY: every new field has a default (None / False / []). A v2..v18 record (no
 multi_load_union / decode_provenance / scheme_downgraded / locale / timezone key) STILL DECODES under the
-v19 decoder — the missing key takes its default. ``forbid_unknown_fields=True`` preserved (ADD optional
+v19 decoder - the missing key takes its default. ``forbid_unknown_fields=True`` preserved (ADD optional
 fields, never rename/retype). ``decode_record`` accepts 2..19. The new structs live in this module (the
-pure decode/tpunion logic is in scraper_v2.decode / scraper_v2.tpunion, stdlib-only, no schema import —
+pure decode/tpunion logic is in scraper_v2.decode / scraper_v2.tpunion, stdlib-only, no schema import -
 NO circular dependency, same discipline as DocVerdict/VendorMapping).
 """
 
@@ -524,7 +524,7 @@ SCHEMA_VERSION_P04 = 4   # the P0-4 record schema; v4 records remain decodable (
 SCHEMA_VERSION_P02 = 3   # the P0-2 record schema; v3 records remain decodable (back-compat).
 SCHEMA_VERSION_FND2 = 2  # the FND-2 record schema; v2 records remain decodable (back-compat).
 
-# Engine identifiers — MUST match engines.py EngineName values.
+# Engine identifiers - MUST match engines.py EngineName values.
 ENGINE_DYNAMIC = "dynamic"        # native Chromium + secure DoH (PRIMARY)
 ENGINE_CURL = "curl_cffi"         # static curl_cffi, CURLOPT_RESOLVE (FALLBACK-1 / fast-path)
 ENGINE_STEALTHY = "stealthy"      # patchright Chromium + DoH (FALLBACK-2, narrow)
@@ -548,7 +548,7 @@ FAILURE_ERROR = "error"
 # --------------------------------------------------------------------------- #
 # TP-detection-coverage vocabularies (v9 / P1-2)
 # --------------------------------------------------------------------------- #
-# F16 — the TP-observation SOURCE: the ACTUAL mechanism that produced the host list.
+# F16 - the TP-observation SOURCE: the ACTUAL mechanism that produced the host list.
 # The v1 mislabel ("browser_network" on a non-browser fallback fetch) is impossible by
 # construction: each TPObservation carries the source of ITS OWN producing mechanism.
 TP_SOURCE_BROWSER = "browser_network"  # a real browser session observed FIRED requests
@@ -556,9 +556,9 @@ TP_SOURCE_STATIC = "static_html"       # parsed from static HTML markup (referen
 TP_SOURCE_NONE = "none"                # no observation mechanism ran (honest absence)
 TP_SOURCE_VALUES = (TP_SOURCE_BROWSER, TP_SOURCE_STATIC, TP_SOURCE_NONE)
 
-# F48 — recipient_class: is an observed TP host a DATA RECIPIENT or just infrastructure?
+# F48 - recipient_class: is an observed TP host a DATA RECIPIENT or just infrastructure?
 RECIPIENT_DATA = "data_recipient"   # a genuine data-practice recipient (ads/analytics/social)
-RECIPIENT_INFRA = "infrastructure"  # CDN / static asset / object store — likely NOT a recipient
+RECIPIENT_INFRA = "infrastructure"  # CDN / static asset / object store - likely NOT a recipient
 RECIPIENT_CMP = "cmp"               # a consent-management platform host (P0-2 CMP markers)
 RECIPIENT_DUAL = "dual"             # both infra AND recipient signals present (dual-nature)
 RECIPIENT_UNKNOWN = "unknown"       # no decisive generic signal either way
@@ -568,9 +568,9 @@ RECIPIENT_VALUES = (RECIPIENT_DATA, RECIPIENT_INFRA, RECIPIENT_CMP, RECIPIENT_DU
 # --------------------------------------------------------------------------- #
 # Stub-suspect vendor render-escalation vocabularies (v10 / P1-9)
 # --------------------------------------------------------------------------- #
-# F21 — the OUTCOME of an escalation attempt. ``expanded`` only when the rendered text is
+# F21 - the OUTCOME of an escalation attempt. ``expanded`` only when the rendered text is
 # genuinely LONGER than the curl-only text; ``no_change`` when the render added ~nothing
-# (the honest static-complete / already-full case — never a fabricated length);
+# (the honest static-complete / already-full case - never a fabricated length);
 # ``render_failed`` when the JS render itself errored; ``not_triggered`` when the original
 # fetch was NOT stub-suspect (no escalation ran).
 ESC_EXPANDED = "expanded"            # render+expansion produced materially MORE text
@@ -582,7 +582,7 @@ ESC_OUTCOME_VALUES = (ESC_EXPANDED, ESC_NO_CHANGE, ESC_RENDER_FAILED, ESC_NOT_TR
 # --------------------------------------------------------------------------- #
 # Discovery-candidate SOURCE vocabulary (v16 / P1-8 criterion 1).
 # The mechanism that PROPOSED a candidate. Set BY the producing code (never inferred
-# downstream), so the source label is unfalsifiable — the same discipline as the F16
+# downstream), so the source label is unfalsifiable - the same discipline as the F16
 # TPObservation.source. The criterion-1 list names footer/path-probe/hub/header; we add
 # the other concrete producers the verified discovery paths actually emit.
 # --------------------------------------------------------------------------- #
@@ -617,7 +617,7 @@ CANDIDATE_TRAIL_CAP = 200
 HOW_DIRECT = "direct_discovery"   # the site's own home/policy URL, discovered directly
 HOW_COMPANION = "companion"        # a companion (cookie/ccpa/children/regional/aup/secondary) doc
 HOW_VENDOR_LOOKUP = "vendor_lookup"  # a third-party/vendor policy fetched via vendor mapping/lookup
-HOW_ARCHIVE = "archive"            # a web-archive snapshot (source_type=web_archive) — F22 load-bearing
+HOW_ARCHIVE = "archive"            # a web-archive snapshot (source_type=web_archive) - F22 load-bearing
 HOW_OVERRIDE = "override"          # fetched from an operator-supplied URL (site_spec override)
 HOW_UNKNOWN = "unknown"            # no decidable provenance (honest absence, never a guess)
 HOW_OBTAINED_VALUES = (
@@ -636,7 +636,7 @@ def derive_how_obtained(*, role: str, source_type: str = "direct",
     """Project a document's obtaining MECHANISM from its role + source_type (F37).
 
     A pure, deterministic function (no I/O, no randomness) so the provenance label
-    is reproducible AND unfalsifiable — it is computed from fields the producing
+    is reproducible AND unfalsifiable - it is computed from fields the producing
     code already set, never inferred from free text. Precedence:
 
       1. ``source_type == "web_archive"`` -> ``archive`` (F22 stays load-bearing:
@@ -671,7 +671,7 @@ def cap_candidate_trail(candidates: "List[Candidate]", *, cap: int = CANDIDATE_T
 
     Returns ``(kept, overflow)`` where ``kept`` is at most ``cap`` candidates and
     ``overflow`` is how many were dropped past the cap (0 when nothing was dropped).
-    SELECTED (winning) candidates are NEVER dropped — they are pulled to the front so a
+    SELECTED (winning) candidates are NEVER dropped - they are pulled to the front so a
     winner can never fall off the tail; the remaining slots take the rest in order. This
     guarantees the replay of WHY-the-winner-won always survives the cap, and the loser
     prefix is honestly counted.
@@ -681,7 +681,7 @@ def cap_candidate_trail(candidates: "List[Candidate]", *, cap: int = CANDIDATE_T
     winners = [c for c in candidates if c.selected]
     losers = [c for c in candidates if not c.selected]
     if len(winners) >= cap:
-        # degenerate: more winners than the cap — keep winners, count the rest.
+        # degenerate: more winners than the cap - keep winners, count the rest.
         kept = winners[:cap]
         return kept, len(candidates) - len(kept)
     kept = winners + losers[: cap - len(winners)]
@@ -697,27 +697,27 @@ class Candidate(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
     The home-page stage has at most one candidate (the home URL itself); this
     struct is the load-bearing slot for the *policy-discovery* stage that lands
-    in a later requirement — it must already exist so the audit trail (every URL
+    in a later requirement - it must already exist so the audit trail (every URL
     tried, its score, why it was rejected) is persisted from day one.
 
-    v16 / P1-8 — the COMPLETE replayable discovery trail (F59)
+    v16 / P1-8 - the COMPLETE replayable discovery trail (F59)
     ---------------------------------------------------------
     The acceptance gate is "reconstruct WHY the selected policy won + why each
     runner-up lost PURELY from the persisted trail (no re-fetch)". For that, a
-    candidate must carry — for the WINNER and for every LOSER — not just url/score/
+    candidate must carry - for the WINNER and for every LOSER - not just url/score/
     selected/rejection_reason but also the SOURCE that proposed it and the DOC
     VERDICT the fetch produced. Two fields are added (both default None so v2..v15
     records still decode):
 
-      * ``source`` — the discovery MECHANISM that proposed this candidate:
+      * ``source`` - the discovery MECHANISM that proposed this candidate:
         footer | path-probe | hub | header | policy_page | home_body | seed |
         common_path | tracker_radar | observed. The criterion-1 vocabulary; set BY
-        the producing code (the source label can never be mislabeled — same
+        the producing code (the source label can never be mislabeled - same
         discipline as the F16 TPObservation.source).
-      * ``doc_verdict`` — the docvalidate verdict the candidate's FETCH produced
+      * ``doc_verdict`` - the docvalidate verdict the candidate's FETCH produced
         (doc_class / is_privacy_policy / confidence / signals). None for a candidate
         that was rejected BEFORE any fetch (discovery-time reject: duplicate /
-        cross-vendor / below-threshold) — that absence is itself replayable evidence
+        cross-vendor / below-threshold) - that absence is itself replayable evidence
         ("rejected pre-fetch, no verdict"). A fetched candidate (winner OR a verdict-
         rejected loser) carries the verdict that justified its disposition.
     """
@@ -752,7 +752,7 @@ class EngineAttempt(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
     Datadome/perimeterx are the hard vendors; keeping per-attempt evidence lets
     later requirements analyse them (carry-forward (c)). Note the two SEPARATE
-    wall fields — this is the F15 / matrix-§0 split, encoded at the leaf level.
+    wall fields - this is the F15 / matrix-§0 split, encoded at the leaf level.
     """
     engine: str
     url: str
@@ -793,21 +793,21 @@ class CrawlContext(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """Per-fetch crawl-vantage envelope (v7 / P0-7 criterion 2 + 3).
 
     Records WHAT regional variant was requested from WHERE, so a downstream consumer can
-    tell why a doc carries the framing it does (F25/F27 — v1 recorded NONE of this).
+    tell why a doc carries the framing it does (F25/F27 - v1 recorded NONE of this).
 
-      * ``crawl_vantage``    — WHERE we crawled from (the single physical egress; multi-
-                               vantage is deferred — see schema note, criterion 5).
-      * ``accept_language``  — the Accept-Language header SENT on the fetch.
-      * ``browser_locale``   — the browser/context locale (e.g. "en-GB").
-      * ``browser_timezone`` — the browser/context timezone (e.g. "Europe/Paris").
-      * ``region_params_used``— the URL region params/segments that selected this variant
+      * ``crawl_vantage``    - WHERE we crawled from (the single physical egress; multi-
+                               vantage is deferred - see schema note, criterion 5).
+      * ``accept_language``  - the Accept-Language header SENT on the fetch.
+      * ``browser_locale``   - the browser/context locale (e.g. "en-GB").
+      * ``browser_timezone`` - the browser/context timezone (e.g. "Europe/Paris").
+      * ``region_params_used`` - the URL region params/segments that selected this variant
                                (e.g. {"gl": "us", "hl": "en"} or {"locale_path": "en-us"}).
-      * ``variant_mechanism``— how a region variant was/could be derived for this URL:
+      * ``variant_mechanism`` - how a region variant was/could be derived for this URL:
                                gl_param | hl_param | locale_path | cctld |
-                               country_subdomain | hreflang | none (no mechanism — honest).
-      * ``variant_of``       — the sibling URL this record is a regional VARIANT of (set on
+                               country_subdomain | hreflang | none (no mechanism - honest).
+      * ``variant_of``       - the sibling URL this record is a regional VARIANT of (set on
                                the secondary variants fetched alongside the canonical one).
-      * ``variant_label``    — a short tag for the variant (e.g. "us", "eu", "uk").
+      * ``variant_label``    - a short tag for the variant (e.g. "us", "eu", "uk").
     """
     crawl_vantage: str = "eu-datacenter"
     accept_language: Optional[str] = None
@@ -822,16 +822,16 @@ class CrawlContext(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 class Provenance(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """Full reproducibility envelope for a record (F34-F37, F59, F61, F62).
 
-    v16 / P1-8 — bounded-but-honest candidate trail (criterion 4)
+    v16 / P1-8 - bounded-but-honest candidate trail (criterion 4)
     ------------------------------------------------------------
     ``candidates_tried`` holds the COMPLETE discovery attempt history (winner +
     every loser). A pathological page can mine thousands of footer anchors, so the
-    list carries an EXPLICIT cap (``cap_candidate_trail``) — but truncation is never
+    list carries an EXPLICIT cap (``cap_candidate_trail``) - but truncation is never
     silent: ``candidates_overflow`` records how many candidates were dropped past the
     cap, so a consumer always knows the persisted list is a prefix of N+overflow real
     attempts. ``candidates_overflow == 0`` means the list is complete (the common
     case). This is the "large lists not truncated (explicit cap + overflow count if
-    needed)" gate — a count, never a silent drop.
+    needed)" gate - a count, never a silent drop.
     """
     engine_used: Optional[str] = None        # winning engine (None if no fetch)
     dns_path: Optional[str] = None           # winning attempt's DNS strategy
@@ -845,10 +845,10 @@ class Provenance(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
 
 # --------------------------------------------------------------------------- #
-# Device profile (v15 / P1-3) — the EXACT emulated device for a capture (F67)
+# Device profile (v15 / P1-3) - the EXACT emulated device for a capture (F67)
 # --------------------------------------------------------------------------- #
 
-# Device-profile names — controlled vocabulary (NO site keys; generic device classes).
+# Device-profile names - controlled vocabulary (NO site keys; generic device classes).
 DEVICE_DESKTOP = "desktop"
 DEVICE_MOBILE = "mobile"
 DEVICE_NAMES = frozenset({DEVICE_DESKTOP, DEVICE_MOBILE})
@@ -858,22 +858,22 @@ class DeviceProfile(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """The EXACT emulated device for a capture (v15 / P1-3, F67).
 
     Recorded on EVERY observation + capture (desktop AND mobile) so the viewport/UA
-    actually used is ALWAYS in the record — v1's defect was a desktop-only crawl with no
+    actually used is ALWAYS in the record - v1's defect was a desktop-only crawl with no
     recorded viewport, making every observation un-reproducible AND mobile-only third
     parties (F38/F39) invisible. This struct is DATA the capture writes from the
-    config-driven profile it LAUNCHED — never a hard-coded per-site value:
+    config-driven profile it LAUNCHED - never a hard-coded per-site value:
 
-      * ``name``                 — desktop | mobile (the device class; generic).
-      * ``user_agent``           — the exact navigator.userAgent the context emulated.
-      * ``viewport_width`` / ``viewport_height`` — the exact context viewport (CSS px).
-      * ``device_scale_factor``  — window.devicePixelRatio the context emulated.
-      * ``is_mobile``            — the mobile meta-viewport flag passed to the context.
-      * ``has_touch``            — whether touch was emulated (navigator.maxTouchPoints>0).
-      * ``locale``               — (v19/P2-3, F71) the FIXED browser locale (e.g. "en-GB") the
+      * ``name``                 - desktop | mobile (the device class; generic).
+      * ``user_agent``           - the exact navigator.userAgent the context emulated.
+      * ``viewport_width`` / ``viewport_height`` - the exact context viewport (CSS px).
+      * ``device_scale_factor``  - window.devicePixelRatio the context emulated.
+      * ``is_mobile``            - the mobile meta-viewport flag passed to the context.
+      * ``has_touch``            - whether touch was emulated (navigator.maxTouchPoints>0).
+      * ``locale``               - (v19/P2-3, F71) the FIXED browser locale (e.g. "en-GB") the
                                    context emulated. PASSED to new_context AND recorded, held
                                    constant per profile (not drifting). Default None => v2..v18
                                    profiles (no locale key) still decode.
-      * ``timezone``             — (v19/P2-3, F71) the FIXED IANA timezone (e.g. "Europe/Paris")
+      * ``timezone``             - (v19/P2-3, F71) the FIXED IANA timezone (e.g. "Europe/Paris")
                                    the context emulated. Same fix/record discipline as locale.
 
     HONESTY: this records what was LAUNCHED. A mobile capture that FAILS still carries
@@ -893,7 +893,7 @@ class DeviceProfile(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
 
 # --------------------------------------------------------------------------- #
-# Consent capture structs (v3 / P0-2) — two-phase third-party tracking evidence
+# Consent capture structs (v3 / P0-2) - two-phase third-party tracking evidence
 # --------------------------------------------------------------------------- #
 
 class TPObservation(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
@@ -903,29 +903,29 @@ class TPObservation(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     consent click) or ``post`` (after click + scroll). The fields are exactly the
     P0-2 criterion-2 list:
 
-      * ``tp_request_hosts`` — DISTINCT third-party request hosts, deduped to
+      * ``tp_request_hosts`` - DISTINCT third-party request hosts, deduped to
         eTLD+1, where eTLD+1 != the site's eTLD+1. The load-bearing tracking signal.
-      * ``tp_cookie_count`` / ``first_party_cookie_count`` — cookies in the browser
+      * ``tp_cookie_count`` / ``first_party_cookie_count`` - cookies in the browser
         context at the end of the window, split by eTLD+1 vs the site's eTLD+1.
-      * ``tp_cookie_hosts`` — the third-party cookie owners (eTLD+1), for evidence.
-      * ``image_requests_seen`` — count of image-typed requests in the window;
+      * ``tp_cookie_hosts`` - the third-party cookie owners (eTLD+1), for evidence.
+      * ``image_requests_seen`` - count of image-typed requests in the window;
         PROVES images were NOT blocked (the v1 defect: blocked images killed pixels).
-      * ``request_count`` — total requests observed in the window (all types).
-      * ``window_s`` — the settle-window duration; equal pre/post is the control
+      * ``request_count`` - total requests observed in the window (all types).
+      * ``window_s`` - the settle-window duration; equal pre/post is the control
         that makes post>pre attributable to the click, not extra wall-clock.
-      * ``phase`` — "pre" | "post" | "noclick_control" | "static" | "interior".
+      * ``phase`` - "pre" | "post" | "noclick_control" | "static" | "interior".
 
     v9 / P1-2 additions
     -------------------
-      * ``source`` — the ACTUAL mechanism that produced THIS observation's host list
+      * ``source`` - the ACTUAL mechanism that produced THIS observation's host list
         (F16): browser_network (real fired requests), static_html (parsed markup
-        references — NOT fired requests, see sensitivity note), or none (no mechanism
+        references - NOT fired requests, see sensitivity note), or none (no mechanism
         ran). The v1 mislabel is impossible: a static/fallback observation can NEVER
         carry source=browser_network because the source is set BY the producing code.
-      * ``page_url`` / ``page_role`` — the page this observation came FROM (interior-page
+      * ``page_url`` / ``page_role`` - the page this observation came FROM (interior-page
         provenance, F47). The homepage observation carries page_role="home"; an interior
         observation carries page_role="interior" + the interior page URL.
-      * ``static_sensitivity_note`` — set on a static_html observation: a candid statement
+      * ``static_sensitivity_note`` - set on a static_html observation: a candid statement
         that static parsing sees host REFERENCES in markup, not fired network requests
         (a script that is present but never executes still counts; a request fired only by
         JS at runtime is invisible). This is the honest residual the mandate requires.
@@ -954,14 +954,14 @@ class TPObservation(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 class RecipientTag(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """Recipient-class tag for ONE observed third-party host (v9 / P1-2 F48).
 
-    METADATA only — nothing is dropped. Every observed TP host (union across all
+    METADATA only - nothing is dropped. Every observed TP host (union across all
     phases + interior pages + static) gets exactly one tag from generic signals:
 
-      * ``recipient_class`` — data_recipient | infrastructure | cmp | dual | unknown.
-      * ``reason``          — the human-readable signal trail (what fired the class).
-      * ``via_categories``  — the tracker categories that drove a data_recipient/dual.
-      * ``is_cmp`` / ``is_infrastructure`` — the two boolean sub-signals (audit).
-      * ``seen_request`` / ``seen_cookie`` — whether the host was seen as a request host
+      * ``recipient_class`` - data_recipient | infrastructure | cmp | dual | unknown.
+      * ``reason``          - the human-readable signal trail (what fired the class).
+      * ``via_categories``  - the tracker categories that drove a data_recipient/dual.
+      * ``is_cmp`` / ``is_infrastructure`` - the two boolean sub-signals (audit).
+      * ``seen_request`` / ``seen_cookie`` - whether the host was seen as a request host
         and/or a cookie owner (a cookie-setting host is a stronger recipient signal).
     """
     tp_host: str                                        # the eTLD+1
@@ -1004,20 +1004,20 @@ class MultiLoadUnion(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     substrate already does (P0-2 pre/post + P1-2 interior + P1-3 mobile), and retains WHICH
     load saw each TP:
 
-      * ``union_hosts``       — the REPORTED site-level TP set: the union of every load's TP
-                               request hosts (eTLD+1). This is the F60 fix — a tracker seen on
+      * ``union_hosts``       - the REPORTED site-level TP set: the union of every load's TP
+                               request hosts (eTLD+1). This is the F60 fix - a tracker seen on
                                ANY load is captured.
-      * ``union_count``       — len(union_hosts).
-      * ``host_provenance``   — host -> [load_id,...]: which load(s) saw each TP (the per-load
+      * ``union_count``       - len(union_hosts).
+      * ``host_provenance``   - host -> [load_id,...]: which load(s) saw each TP (the per-load
                                provenance the criterion mandates).
-      * ``per_load``          — one LoadProvenance per load (id/device/role/phase/count/hosts).
-      * ``cookie_union_hosts``— the union of third-party COOKIE owners across loads.
-      * ``max_single_load``   — the largest single-load TP count (the floor the union beats).
-      * ``max_single_load_id``— which load was the maximal single load.
-      * ``union_gain``        — union_count - max_single_load (>=0): TP hosts the union adds
+      * ``per_load``          - one LoadProvenance per load (id/device/role/phase/count/hosts).
+      * ``cookie_union_hosts`` - the union of third-party COOKIE owners across loads.
+      * ``max_single_load``   - the largest single-load TP count (the floor the union beats).
+      * ``max_single_load_id`` - which load was the maximal single load.
+      * ``union_gain``        - union_count - max_single_load (>=0): TP hosts the union adds
                                beyond the best single load (the F60 payload; >0 proves the
                                union captured a tracker no single load alone did).
-      * ``devices``           — the device profiles that contributed loads (desktop[/mobile]).
+      * ``devices``           - the device profiles that contributed loads (desktop[/mobile]).
     """
     union_hosts: List[str] = msgspec.field(default_factory=list)
     union_count: int = 0
@@ -1043,14 +1043,14 @@ class DecodeProvenance(msgspec.Struct, forbid_unknown_fields=True, kw_only=True)
     SAME bytes could land on different text. v2 resolves the charset in a FIXED order and RECORDS
     the decision so it is reproducible + auditable (computed by ``scraper_v2.decode.decode_bytes``):
 
-      * ``charset``          — the encoding actually used (normalized label).
-      * ``charset_source``   — which step won: declared | bom | meta | heuristic | utf-8-default |
+      * ``charset``          - the encoding actually used (normalized label).
+      * ``charset_source``   - which step won: declared | bom | meta | heuristic | utf-8-default |
                               fallback (the FIXED resolution order).
-      * ``declared_charset`` — the HTTP Content-Type charset the server sent (echoed; may be None).
-      * ``candidates``       — every (source, charset) considered, IN ORDER (the audit trail).
-      * ``resolution_order`` — the canonical fixed order (declared->bom->meta->heuristic->utf8->fallback).
-      * ``had_replacement``  — did the winning decode need replacement chars (an honest "imperfect").
-      * ``n_bytes``          — length of the decoded input.
+      * ``declared_charset`` - the HTTP Content-Type charset the server sent (echoed; may be None).
+      * ``candidates``       - every (source, charset) considered, IN ORDER (the audit trail).
+      * ``resolution_order`` - the canonical fixed order (declared->bom->meta->heuristic->utf8->fallback).
+      * ``had_replacement``  - did the winning decode need replacement chars (an honest "imperfect").
+      * ``n_bytes``          - length of the decoded input.
     """
     charset: str
     charset_source: str
@@ -1084,7 +1084,7 @@ class ConsentEvidence(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     ``selector_clicked`` is the exact selector or text-match used; ``click_ok`` is
     whether the accept click fired; ``dom_evidence`` is a human-readable trail.
     ``cmp_detected`` is True whenever a banner/container or TCF API was found, even
-    if the click failed — so "detected but not clicked" is distinguishable from
+    if the click failed - so "detected but not clicked" is distinguishable from
     "no CMP at all" (the two non-improving dissection classes).
     """
     cmp_detected: bool = False
@@ -1129,20 +1129,20 @@ class ConsentCapture(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
     # --- v9 / P1-2: source + interior crawl + static + recipient_class ------- #
     # Default values keep v2..v8 records decodable under the v9 decoder (back-compat).
-    #   * ``source`` — the homepage observation's producing mechanism (F16). On a
+    #   * ``source`` - the homepage observation's producing mechanism (F16). On a
     #     browser-captured site = browser_network; on a curl/fallback-only path the
     #     capture caller substitutes a static observation and sets source=static_html.
-    #     The v1 mislabel is structurally impossible — the field is set BY the producer.
-    #   * ``static`` — the static_html TPObservation (F17), present when browser capture
+    #     The v1 mislabel is structurally impossible - the field is set BY the producer.
+    #   * ``static`` - the static_html TPObservation (F17), present when browser capture
     #     was unavailable OR as a corroborating extra observation; carries the
     #     sensitivity note (references, not fired requests).
-    #   * ``interior_pages`` — per-interior-page TPObservations (F47), each with page_url
+    #   * ``interior_pages`` - per-interior-page TPObservations (F47), each with page_url
     #     + page_role="interior". The interior crawl unions these into the host total.
-    #   * ``union_tp_hosts`` — the UNION of TP hosts across home(pre/post) + interior +
+    #   * ``union_tp_hosts`` - the UNION of TP hosts across home(pre/post) + interior +
     #     static, deduped to eTLD+1. The honest site-level TP footprint (v1 was homepage
     #     post-only). ``added_tp_hosts_interior`` = hosts contributed ONLY by interior
     #     pages (the F47 added-TP demonstration).
-    #   * ``recipient_tags`` — one RecipientTag per union host (F48 METADATA; nothing
+    #   * ``recipient_tags`` - one RecipientTag per union host (F48 METADATA; nothing
     #     dropped). ``data_recipient_host_count`` is the count of genuine recipients.
     source: str = TP_SOURCE_BROWSER
     static: Optional[TPObservation] = None
@@ -1198,23 +1198,23 @@ class EscalationProvenance(msgspec.Struct, forbid_unknown_fields=True, kw_only=T
     stub_error / low confidence). Carries the WHOLE before/after story so the uplift is
     auditable AND a no-change case is honest:
 
-      * ``triggered`` / ``trigger_reasons`` — did escalation run, and WHY (the stub-suspect
+      * ``triggered`` / ``trigger_reasons`` - did escalation run, and WHY (the stub-suspect
         signals that fired: short_text / stub_verdict / low_confidence / collapsed_dom).
       * ``before_text_len`` / ``before_word_count`` / ``before_doc_class`` /
-        ``before_confidence`` — the ORIGINAL (pre-escalation) measurements.
+        ``before_confidence`` - the ORIGINAL (pre-escalation) measurements.
       * ``after_text_len`` / ``after_word_count`` / ``after_doc_class`` /
-        ``after_confidence`` — the RENDERED-AND-EXPANDED measurements. Populated ONLY from
+        ``after_confidence`` - the RENDERED-AND-EXPANDED measurements. Populated ONLY from
         the genuinely-rendered text; on render failure they stay equal to ``before_*``
         (NO fabricated length).
-      * ``expansion_actions`` — the GENERIC expansion actions taken (one ExpansionAction per
+      * ``expansion_actions`` - the GENERIC expansion actions taken (one ExpansionAction per
         shape) + ``total_expansions``. Evidence for criterion 2.
-      * ``consent_clicked`` / ``consent_vendor`` — the consent click outcome during render.
-      * ``engine_used`` — the render engine (dynamic browser); ``render_elapsed_s``.
-      * ``outcome`` — ESC_EXPANDED | ESC_NO_CHANGE | ESC_RENDER_FAILED | ESC_NOT_TRIGGERED.
-      * ``uplift_chars`` / ``uplift_words`` — after - before (>=0; 0 on no_change/failure).
-      * ``adopted`` — did the pipeline ADOPT the rendered text as the document's text? Only
+      * ``consent_clicked`` / ``consent_vendor`` - the consent click outcome during render.
+      * ``engine_used`` - the render engine (dynamic browser); ``render_elapsed_s``.
+      * ``outcome`` - ESC_EXPANDED | ESC_NO_CHANGE | ESC_RENDER_FAILED | ESC_NOT_TRIGGERED.
+      * ``uplift_chars`` / ``uplift_words`` - after - before (>=0; 0 on no_change/failure).
+      * ``adopted`` - did the pipeline ADOPT the rendered text as the document's text? Only
         when the render strictly improved AND the rendered verdict is at least as good.
-      * ``stage_log`` — human-readable trail.
+      * ``stage_log`` - human-readable trail.
     """
     triggered: bool = False
     trigger_reasons: List[str] = msgspec.field(default_factory=list)
@@ -1223,7 +1223,7 @@ class EscalationProvenance(msgspec.Struct, forbid_unknown_fields=True, kw_only=T
     before_word_count: int = 0
     before_doc_class: Optional[str] = None
     before_confidence: Optional[float] = None
-    # --- AFTER (rendered + expanded) — only from genuinely-rendered text ----- #
+    # --- AFTER (rendered + expanded) - only from genuinely-rendered text ----- #
     after_text_len: int = 0
     after_word_count: int = 0
     after_doc_class: Optional[str] = None
@@ -1254,7 +1254,7 @@ class DocumentRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
     The home page is captured as a DocumentRecord today; the policy / CCPA /
     cookie / PDF documents of later requirements are *additional* DocumentRecords
-    attached to the same SiteRecord — multi-doc (F11/F42) plugs in with no schema
+    attached to the same SiteRecord - multi-doc (F11/F42) plugs in with no schema
     rewrite.
     """
     role: str                                # home | policy | cookie | ccpa | children | pdf
@@ -1286,7 +1286,7 @@ class DocumentRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     # --- document-type verdict (v4 / P0-4) ---------------------------------- #
     # Default None => a v2/v3 record with no doc_verdict key STILL decodes under the
     # v4 decoder (back-compat gate). Recorded on every captured document; NEVER used
-    # to discard here (rejection routing is later scope — measure, do not drop).
+    # to discard here (rejection routing is later scope - measure, do not drop).
     doc_verdict: Optional[DocVerdict] = None
 
     # --- jurisdiction scopes + crawl context (v7 / P0-7) -------------------- #
@@ -1314,25 +1314,25 @@ class DocumentRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     # after==before, never a fabricated length). Default None => a v2..v9 record (no
     # escalation key) STILL decodes under the v10 decoder (back-compat gate). When a doc was
     # escalated, the cleaned_text fields reflect the ADOPTED text (rendered when it strictly
-    # improved, original otherwise) — escalation.adopted records which was kept.
+    # improved, original otherwise) - escalation.adopted records which was kept.
     escalation: Optional[EscalationProvenance] = None
 
     # --- language detection + word_count + single-point filter (v12 / P1-4) ---- #
     # Run on the SAME cleaned text downstream consumes (the ADOPTED text after any P1-9
-    # escalation). EVERY captured document carries these — home/policy/companion AND
+    # escalation). EVERY captured document carries these - home/policy/companion AND
     # vendor/TP docs alike (the F19 parity fix: v1's TP cache had no language field, so
     # non-English vendor policies leaked into the English-only research). Defaults keep
     # v2..v11 records decodable under the v12 decoder (back-compat gate).
-    #   * ``language``            — langid code (en/de/fr/.../ja/...) or "unknown"
+    #   * ``language``            - langid code (en/de/fr/.../ja/...) or "unknown"
     #     (short/empty/ambiguous -> unknown; NEVER a fabricated confident tag).
-    #   * ``language_confidence`` — langid confidence 0..1 (0.0 on unknown).
-    #   * ``language_method``     — which signal decided (script|stopword|...|short).
-    #   * ``word_count``          — first-class token count of the cleaned text (criterion 2).
-    #   * ``language_filtered``   — the SINGLE-POINT, config-driven FILTER MARKING (F23/F46):
+    #   * ``language_confidence`` - langid confidence 0..1 (0.0 on unknown).
+    #   * ``language_method``     - which signal decided (script|stopword|...|short).
+    #   * ``word_count``          - first-class token count of the cleaned text (criterion 2).
+    #   * ``language_filtered``   - the SINGLE-POINT, config-driven FILTER MARKING (F23/F46):
     #     True iff this document's language is NOT in the run's research_languages set.
-    #     METADATA ONLY — the document is NEVER dropped; the marking is applied identically
+    #     METADATA ONLY - the document is NEVER dropped; the marking is applied identically
     #     on FP, companion AND vendor paths (apply_language_filter, one code path).
-    #   * ``language_filter_reason`` — the human-readable filter adjudication.
+    #   * ``language_filter_reason`` - the human-readable filter adjudication.
     language: str = "unknown"
     language_confidence: float = 0.0
     language_method: Optional[str] = None
@@ -1369,7 +1369,7 @@ class DocumentRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     # declared->bom->meta->heuristic->utf-8->fallback, which step won, the candidates tried),
     # so two runs of the same bytes decode identically + auditably. scheme_downgraded flags an
     # https->http DOWNGRADE in the redirect chain (F14: a "secure" fetch silently finishing over
-    # plaintext) — FLAGGED, not silently followed; scheme_transitions records every scheme-change
+    # plaintext) - FLAGGED, not silently followed; scheme_transitions records every scheme-change
     # hop. Defaults (None / False / [] / None) keep v2..v18 records decodable under the v19 decoder.
     decode_provenance: Optional[DecodeProvenance] = None
     scheme_downgraded: bool = False                      # F14: any https->http hop in the chain
@@ -1383,7 +1383,7 @@ class DocumentRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     # isolated via generic structure + the P0-4 privacy markers, with its char offsets
     # in the ORIGINAL text. The cleaned_text/cleaned_sha256/word_count + doc_verdict on
     # THIS record reflect the SEGMENT (the privacy text downstream consumes); the FULL
-    # raw is NEVER lost — raw_sha256/raw_bytes + the content-addressed archive store the
+    # raw is NEVER lost - raw_sha256/raw_bytes + the content-addressed archive store the
     # whole original, and segment_info.char_start/char_end + original_chars let any
     # auditor recover it. A PURE privacy policy passes WHOLE (segmented=False, the
     # segment IS the whole doc); an oversize doc whose privacy section cannot be isolated
@@ -1393,7 +1393,7 @@ class DocumentRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
 
 # --------------------------------------------------------------------------- #
-# Third-party (vendor) record (v6 / P0-1) — one per observed third-party domain.
+# Third-party (vendor) record (v6 / P0-1) - one per observed third-party domain.
 # Carries the OBSERVED tracking evidence + the evidence-based VendorMapping + (when
 # fetched) the vendor policy DocumentRecord. This is the home of THE #1 research-defect
 # fix: the vendor policy is mapped to the policy that GOVERNS THE SERVICE, flagged
@@ -1423,11 +1423,11 @@ class VendorLookupCandidate(msgspec.Struct, forbid_unknown_fields=True, kw_only=
 class VendorLookupTrail(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """The live-lookup result for a previously-UNMAPPED tp_domain (v11 / P1-5 F18).
 
-      * ``outcome``        — the honest census class: mapped_validated | no_policy_found |
+      * ``outcome``        - the honest census class: mapped_validated | no_policy_found |
                              validation_failed | unreachable | infrastructure_non_recipient.
-      * ``policy_url``     — the validated, entity-aligned policy (None unless mapped).
-      * ``candidates``     — every URL tried with its verdict + reject reason (F59).
-      * ``mapping_signals``— the vendormap evidence trail for the accepted mapping.
+      * ``policy_url``     - the validated, entity-aligned policy (None unless mapped).
+      * ``candidates``     - every URL tried with its verdict + reject reason (F59).
+      * ``mapping_signals`` - the vendormap evidence trail for the accepted mapping.
     """
     outcome: str
     policy_url: Optional[str] = None
@@ -1465,18 +1465,18 @@ class IndexProvenanceRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=
 class ThirdPartyRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """One observed third-party domain on a site + its vendor-policy mapping (P0-1).
 
-      * ``tp_domain``      — the third-party eTLD+1 observed on the site.
-      * ``observed_entity``— the crawl's tracker-attributed owner (Tracker Radar). This
+      * ``tp_domain``      - the third-party eTLD+1 observed on the site.
+      * ``observed_entity`` - the crawl's tracker-attributed owner (Tracker Radar). This
                              is OBSERVED evidence about ownership (the same fact a human
                              reads off the tracker DB); it feeds entity-ALIGNMENT, never
                              a policy-URL lookup.
-      * ``categories`` / ``prevalence`` — observed tracking metadata.
-      * ``mapping``        — the VendorMapping (governs_service, service_specific,
+      * ``categories`` / ``prevalence`` - observed tracking metadata.
+      * ``mapping``        - the VendorMapping (governs_service, service_specific,
                              confidence, rejection_reason, signals). ALWAYS present so a
                              flagged parent_corporate AND a rejected mapping are both
                              persisted with provenance (criterion 5).
-      * ``policy_document``— the fetched vendor policy DocumentRecord (via the shared
-                             fetch_document unit, PDF inherited), with its doc_verdict —
+      * ``policy_document`` - the fetched vendor policy DocumentRecord (via the shared
+                             fetch_document unit, PDF inherited), with its doc_verdict -
                              present ONLY when a policy was admissibly mapped + fetched.
                              A rejected / unknown mapping carries no policy_document.
     """
@@ -1526,7 +1526,7 @@ class SiteRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """The versioned unit of output: one site, one record.
 
     Required (no default): the identity + version fields. Everything else has a
-    default so the schema is forward-compatible — later requirements add fields
+    default so the schema is forward-compatible - later requirements add fields
     with defaults and old records still decode.
     """
     schema_version: int                      # = SCHEMA_VERSION (F34-F37)
@@ -1595,7 +1595,7 @@ class SiteRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     # the first-party primary-policy discovery (footer SHAPES + JS await/scroll +
     # multilingual/non-Latin paths + best-of-N + docvalidate). This flag records whether
     # THIS site's primary policy was discovered+validated by the pipeline itself (True),
-    # honestly not-found (False), or discovery was not run (None — operator override or
+    # honestly not-found (False), or discovery was not run (None - operator override or
     # disabled). The full per-candidate trail lives in the policy/home doc's
     # provenance.candidates_tried (P1-8). Default None => v2..v17 records still decode.
     policy_discovered: Optional[bool] = None
@@ -1607,7 +1607,7 @@ class SiteRecord(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
 
 # --------------------------------------------------------------------------- #
-# Encode / decode helpers — the schema gate
+# Encode / decode helpers - the schema gate
 # --------------------------------------------------------------------------- #
 
 _ENCODER = msgspec.json.Encoder()
@@ -1622,7 +1622,7 @@ def encode_record(rec: SiteRecord) -> bytes:
 def decode_record(data: bytes | str) -> SiteRecord:
     """Decode + VALIDATE one JSON line into a SiteRecord.
 
-    Raises ``msgspec.ValidationError`` (or DecodeError) on any drift — unknown
+    Raises ``msgspec.ValidationError`` (or DecodeError) on any drift - unknown
     field, wrong type, missing required field. This IS the schema gate the
     acceptance criteria check.
     """
@@ -1645,7 +1645,7 @@ def require_version(rec: SiteRecord, *allowed: int) -> SiteRecord:
 
     ``decode_record`` is a strict STRUCT decode (it validates shape, not version
     value), so by design it decodes BOTH v2 (FND-2) and v3 (P0-2) records. Use
-    this helper where a caller needs to assert a specific version — e.g. the P0-2
+    this helper where a caller needs to assert a specific version - e.g. the P0-2
     pipeline asserts it emits v3, while the regression test asserts old demo
     records are still decodable as v2 OR v3.
     """

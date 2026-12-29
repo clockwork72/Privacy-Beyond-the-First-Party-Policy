@@ -1,20 +1,20 @@
 """
-scraper_v2.pairsample — de-biased, stratified site-vendor PAIR sampling (P0-8).
+scraper_v2.pairsample - de-biased, stratified site-vendor PAIR sampling (P0-8).
 
-WHY this exists (F2 / F31 / F51 — the pair-independence defect)
+WHY this exists (F2 / F31 / F51 - the pair-independence defect)
 --------------------------------------------------------------
 v1 fed PoliReasoner a set of (site, vendor) policy pairs and treated EVERY pair as an
 independent observation. The audit (audit/scraper_defects_for_polireasoner.md) proves
 the set is catastrophically concentrated:
 
-  * F2  — the 100-pair fed sample had only **33 distinct vendor policy texts**; ONE
+  * F2  - the 100-pair fed sample had only **33 distinct vendor policy texts**; ONE
           Google text appeared **47 times**, a second **11 times**; Google-entity pairs
           were **58/100**. "X% of sites contradict their vendor" was really "sites vs the
           SAME Google text, repeated."
-  * F31 — the full 5322-pair set is backed by only **393 distinct vendor policy URLs /
+  * F31 - the full 5322-pair set is backed by only **393 distinct vendor policy URLs /
           223 distinct entities**; template/umbrella policies (Hearst/Future/Google) are
           shared across 12-28 sites yet each pair counted as a separate finding.
-  * F51 — repeated-text pairs were never marked non-independent, so downstream CIs
+  * F51 - repeated-text pairs were never marked non-independent, so downstream CIs
           treated 47 identical-text Google pairs as 47 degrees of freedom.
 
 WHAT build_pairs DOES (criterion 1)
@@ -26,7 +26,7 @@ OR v1 fed-pair rows adapted via ``pairs_from_v1_rows``), build_pairs returns a
   (a) HARD CAP on any single vendor ENTITY's share of the sample (config.entity_cap,
       default 0.10).
   (b) HARD CAP on any single vendor POLICY-TEXT's share, keyed by the cleaned-text
-      content hash (config.text_cap, default 0.10) — the v1 failure was one Google TEXT
+      content hash (config.text_cap, default 0.10) - the v1 failure was one Google TEXT
       in 58/100, so the per-TEXT cap is the load-bearing one.
   (c) STRATIFICATION across the vendor-prevalence distribution (head/mid/tail by tercile)
       AND site categories; parent_corporate vendor mappings (P0-1) form their OWN stratum,
@@ -42,7 +42,7 @@ concentration_index}. Each repeated-TEXT pair is marked ``non_independent=true``
 ``cluster_id`` (the vendor cleaned_sha256) so downstream statistics can model the
 dependency. Site-side text clustering is ALSO reported (site_cluster_id) for completeness.
 
-CONCENTRATION INDEX — the documented choice: HHI (Herfindahl-Hirschman Index)
+CONCENTRATION INDEX - the documented choice: HHI (Herfindahl-Hirschman Index)
 ----------------------------------------------------------------------------
 We report HHI over vendor-TEXT shares: ``HHI = sum_i (n_i / N)^2`` where n_i is the count
 of pairs whose vendor text is hash i and N is the total pairs. HHI is bounded [1/k, 1]:
@@ -52,7 +52,7 @@ share a vendor text," and is exactly the quantity F2/F51 are about (text repetit
 ALSO surface the Gini over text-share counts as a secondary descriptor, but HHI is the
 named ``concentration_index``. (Both are recomputed by the adversarial verifier.)
 
-ORDER OF OPERATIONS — caps GLOBAL first, then stratify within what remains
+ORDER OF OPERATIONS - caps GLOBAL first, then stratify within what remains
 --------------------------------------------------------------------------
 The DESIGN guidance is explicit: apply the caps within the FULL sample (global), then
 stratify within what survives. The algorithm:
@@ -63,7 +63,7 @@ stratify within what survives. The algorithm:
        entity ceiling = floor(entity_cap * N)   (>= 1)
   2. GLOBAL CAP PASS: iterate candidates in a deterministic, seed-shuffled order and ADMIT
      a candidate only while BOTH its text cluster and its entity cluster are below their
-     ceilings. This yields the capped pool — no single text/entity can exceed its share by
+     ceilings. This yields the capped pool - no single text/entity can exceed its share by
      construction (the ceiling is the count, the share is count/N).
   3. STRATIFY: partition the capped pool into strata = prevalence-tercile (head/mid/tail)
      x site-category x governs_service(parent_corporate vs full/other). Within each
@@ -73,7 +73,7 @@ stratify within what survives. The algorithm:
      so no stratum is silently dropped.
   4. EFFECTIVE-N + non-independence marking over the FINAL sample.
 
-DEGENERATE-INPUT HONESTY (criterion 4) — NEVER silent relaxation
+DEGENERATE-INPUT HONESTY (criterion 4) - NEVER silent relaxation
 ----------------------------------------------------------------
 If the universe is so concentrated that the cap cannot be met at the requested N (e.g. a
 mega-vendor is 90% of the universe and the tail cannot backfill), the global cap pass
@@ -82,10 +82,10 @@ admits FEWER than N pairs. We DO NOT relax the cap to hit N. Instead the achieva
 dominating cluster, its universe share, the cap, the ceiling, how many pairs were dropped
 to honor the cap, and the achieved effective-N. The caller sees the true denominator.
 
-THE GENERALIZATION RULE (binding — the mandate)
+THE GENERALIZATION RULE (binding - the mandate)
 -----------------------------------------------
 PURE selection logic. There is NO vendor/site-keyed branch anywhere: "Google", "google.com",
-"onetrust", site names — none appear. Every decision keys on the GENERAL attributes of a
+"onetrust", site names - none appear. Every decision keys on the GENERAL attributes of a
 pair (its entity token, its text hash, its prevalence tercile, its category, its
 governs_service flag). A source grep for any vendor/site domain finds ZERO branches. The
 caps and strata are computed from the universe's own distribution, so a synthetic universe
@@ -125,16 +125,16 @@ UNKNOWN_ENTITY = "(no-entity)"
 # Config
 # --------------------------------------------------------------------------- #
 class SampleConfig(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
-    """The sampler's configuration — recorded verbatim in the run manifest (criterion 1d).
+    """The sampler's configuration - recorded verbatim in the run manifest (criterion 1d).
 
-      * ``entity_cap`` — max share of the sample any single vendor ENTITY may hold (0..1).
-      * ``text_cap``   — max share any single vendor POLICY-TEXT (content hash) may hold.
-      * ``seed``       — determinism seed; same seed+config+universe => identical output.
-      * ``target_n``   — desired sample size; None means "as large as the caps allow"
+      * ``entity_cap`` - max share of the sample any single vendor ENTITY may hold (0..1).
+      * ``text_cap``   - max share any single vendor POLICY-TEXT (content hash) may hold.
+      * ``seed``       - determinism seed; same seed+config+universe => identical output.
+      * ``target_n``   - desired sample size; None means "as large as the caps allow"
                          (the full capped pool). A target larger than the capped pool is
                          honestly clamped (you cannot manufacture pairs).
-      * ``n_terciles`` — number of prevalence strata (default 3 = head/mid/tail).
-      * ``min_ceiling``— the floor on a per-cluster ceiling so a tiny N still admits >=1
+      * ``n_terciles`` - number of prevalence strata (default 3 = head/mid/tail).
+      * ``min_ceiling`` - the floor on a per-cluster ceiling so a tiny N still admits >=1
                          per cluster (prevents a 0-ceiling lockout on small samples).
     """
     entity_cap: float = 0.10
@@ -146,28 +146,28 @@ class SampleConfig(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
 
 
 # --------------------------------------------------------------------------- #
-# Universe model — ONE candidate pair (decoupled from schema for testability)
+# Universe model - ONE candidate pair (decoupled from schema for testability)
 # --------------------------------------------------------------------------- #
 class PairCandidate(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
-    """One (site, vendor) candidate pair — the atom of the universe.
+    """One (site, vendor) candidate pair - the atom of the universe.
 
     Decoupled from schema.SiteRecord so the sampler is unit-testable with plain structs
     and runs over BOTH v1 rows and v2 records via thin adapters. Required fields are the
     minimum the caps + strata need; the rest carry provenance for the effective-N report.
 
-      * ``pair_id``        — stable id (v1 pair_id, or "<site>__<vendor>" for v2).
-      * ``site_etld1``     — the first-party site eTLD+1.
-      * ``site_text_hash`` — content hash of the SITE policy text (site-side clustering /
+      * ``pair_id``        - stable id (v1 pair_id, or "<site>__<vendor>" for v2).
+      * ``site_etld1``     - the first-party site eTLD+1.
+      * ``site_text_hash`` - content hash of the SITE policy text (site-side clustering /
                              n_distinct_site_texts). May be None (then site_etld1 is used).
-      * ``site_category``  — the site's category (stratification axis).
-      * ``vendor_etld1``   — the vendor (third-party) eTLD+1.
-      * ``vendor_entity``  — the vendor's controlling entity (the ENTITY-cap key).
-      * ``vendor_text_hash``— content hash of the VENDOR policy text == cleaned_sha256
+      * ``site_category``  - the site's category (stratification axis).
+      * ``vendor_etld1``   - the vendor (third-party) eTLD+1.
+      * ``vendor_entity``  - the vendor's controlling entity (the ENTITY-cap key).
+      * ``vendor_text_hash`` - content hash of the VENDOR policy text == cleaned_sha256
                              (the TEXT-cap key + cluster_id). This is the F2 fix.
-      * ``vendor_prevalence``— observed tracker prevalence (head/mid/tail tercile axis).
-      * ``governs_service``— P0-1 mapping verdict; ``parent_corporate`` pairs form their
+      * ``vendor_prevalence`` - observed tracker prevalence (head/mid/tail tercile axis).
+      * ``governs_service`` - P0-1 mapping verdict; ``parent_corporate`` pairs form their
                              own stratum (reported, not hidden).
-      * ``vendor_pick_rank``— optional v1 pick_rank (top/bottom/only) — provenance only.
+      * ``vendor_pick_rank`` - optional v1 pick_rank (top/bottom/only) - provenance only.
     """
     pair_id: str
     site_etld1: str
@@ -222,7 +222,7 @@ class SampledPair(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     cluster_id: str                   # == vendor_text_hash cluster (text identity)
     site_cluster_id: str              # site-text cluster (site-side clustering, completeness)
     non_independent: bool             # True iff this pair shares its vendor-text cluster
-    stratum: str                      # "<tercile>|<category>|<governs>" — the assigned stratum
+    stratum: str                      # "<tercile>|<category>|<governs>" - the assigned stratum
     prevalence_tercile: str
     site_category: str
     governs_service: str
@@ -254,7 +254,7 @@ class ConcentrationWarning(msgspec.Struct, forbid_unknown_fields=True, kw_only=T
     dominating_cluster_kind: Optional[str] = None   # "text" | "entity"
     universe_share: float = 0.0       # the dominating cluster's share of the UNIVERSE
     cap: float = 0.0                  # the configured cap that bound it
-    ceiling_count: int = 0            # floor(cap * target_n) — the admitted ceiling
+    ceiling_count: int = 0            # floor(cap * target_n) - the admitted ceiling
     universe_count: int = 0           # how many universe pairs are in the cluster
     target_n: int = 0
     achieved_n: int = 0
@@ -263,7 +263,7 @@ class ConcentrationWarning(msgspec.Struct, forbid_unknown_fields=True, kw_only=T
 
 
 class StratumFill(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
-    """Per-stratum fill report (strata are reported, never hidden — criterion 1c)."""
+    """Per-stratum fill report (strata are reported, never hidden - criterion 1c)."""
     stratum: str
     prevalence_tercile: str
     site_category: str
@@ -307,7 +307,7 @@ def _ordered(seed: int, cands: Sequence[PairCandidate]) -> List[PairCandidate]:
 
 
 # --------------------------------------------------------------------------- #
-# Prevalence terciles (head/mid/tail) — computed from the universe distribution
+# Prevalence terciles (head/mid/tail) - computed from the universe distribution
 # --------------------------------------------------------------------------- #
 def _tercile_edges(prevs: Sequence[float], n_terciles: int) -> List[float]:
     """Cut points splitting the prevalence range into n equal-count terciles.
@@ -333,7 +333,7 @@ def _tercile_of(prev: Optional[float], edges: Sequence[float]) -> str:
     """Map a prevalence value to head/mid/tail using the universe edges.
 
     HEAD = highest prevalence (above the top edge), TAIL = lowest. A None prevalence is
-    placed in TAIL (unknown prevalence is treated as long-tail — the conservative bucket).
+    placed in TAIL (unknown prevalence is treated as long-tail - the conservative bucket).
     """
     if prev is None:
         return STRATUM_TAIL
@@ -438,7 +438,7 @@ def build_pairs(pairs: Sequence[PairCandidate], config: SampleConfig) -> PairSam
         univ_text_counts[text_key[c.pair_id]] = univ_text_counts.get(text_key[c.pair_id], 0) + 1
         univ_ent_counts[ent_key[c.pair_id]] = univ_ent_counts.get(ent_key[c.pair_id], 0) + 1
 
-    # ---- (2) GLOBAL CAP PASS — WATER-FILL to a SELF-CONSISTENT sample size. -------------
+    # ---- (2) GLOBAL CAP PASS - WATER-FILL to a SELF-CONSISTENT sample size. -------------
     # The cap is on the realized SHARE of the FINAL sample: count_c / N_sample <= cap. The
     # naive "ceiling = floor(cap * target_n)" bounds count_c, but when the universe is over-
     # concentrated the admitted pool is SMALLER than target_n, so count_c / N_admitted can
@@ -508,7 +508,7 @@ def build_pairs(pairs: Sequence[PairCandidate], config: SampleConfig) -> PairSam
             capped = capped[:best]
         else:
             # even N=1 not strictly satisfiable under the share cap (e.g. a single cluster
-            # universe): admit with the min_ceiling floor (1 per cluster) — the unavoidable
+            # universe): admit with the min_ceiling floor (1 per cluster) - the unavoidable
             # tiny-N floor. The concentration_warning carries the math; caps_hold reflects it.
             capped, dropped_text, dropped_entity = _admit(target_n, use_floor=True)
 
@@ -538,7 +538,7 @@ def build_pairs(pairs: Sequence[PairCandidate], config: SampleConfig) -> PairSam
     # strata so no stratum is silently dropped; otherwise keep the whole capped pool. The
     # caps already bound shares, so proportional stratified draw preserves them (it only
     # removes pairs, which cannot increase a share above its ceiling/target ratio... but to
-    # be safe we keep the cap invariant by drawing within ceilings — see below).
+    # be safe we keep the cap invariant by drawing within ceilings - see below).
     final: List[PairCandidate]
     if capped_pool_size <= target_n:
         final = list(capped)
@@ -601,7 +601,7 @@ def build_pairs(pairs: Sequence[PairCandidate], config: SampleConfig) -> PairSam
     # ---- (4b) DEGENERATE-INPUT HONESTY: did we fail to fill target_n because of a cap? --
     # The warning explains the failure to reach the REQUESTED target_n, so its ceiling math
     # is the target-N ceiling floor(cap*target_n) (the count a cluster could hold IF we hit
-    # target_n) — that is the number the auditor reasons about ("to reach 1000 the mega text
+    # target_n) - that is the number the auditor reasons about ("to reach 1000 the mega text
     # could hold at most 100, but the rest of the universe cannot backfill the other 900").
     warn_text_ceiling = max(cfg.min_ceiling, int(math.floor(cfg.text_cap * target_n))) \
         if target_n > 0 else 0
@@ -616,7 +616,7 @@ def build_pairs(pairs: Sequence[PairCandidate], config: SampleConfig) -> PairSam
     )
 
     # ---- caps_hold check (the realized share is <= cap, modulo the min_ceiling floor on
-    # tiny N where a single mandatory pair can exceed the share — that case is reported,
+    # tiny N where a single mandatory pair can exceed the share - that case is reported,
     # not hidden). We compute it honestly against the achieved n.
     caps_hold = _caps_hold(eff, cfg)
 
@@ -684,7 +684,7 @@ def _build_warning(*, universe_size: int, target_n: int, achieved_n: int,
                    univ_text_counts: Dict[str, int], univ_ent_counts: Dict[str, int],
                    text_ceiling: int, ent_ceiling: int, text_cap: float, entity_cap: float,
                    dropped_text: int, dropped_entity: int) -> ConcentrationWarning:
-    """Build the math-bearing concentration warning (criterion 4) — NO silent relaxation.
+    """Build the math-bearing concentration warning (criterion 4) - NO silent relaxation.
 
     The warning TRIGGERS when we could not reach target_n AND a cap is the cause (a cluster
     in the universe exceeds its ceiling, so admitting its surplus would have broken the cap).
@@ -766,7 +766,7 @@ def pairs_from_site_records(site_records: Sequence, *,
 
     For each SiteRecord, each ThirdPartyRecord with a fetched ``policy_document`` becomes a
     PairCandidate. The vendor TEXT hash is the policy document's ``cleaned_sha256`` (the
-    P0-9 content identity — the per-text cap key). The site text hash is the site's own
+    P0-9 content identity - the per-text cap key). The site text hash is the site's own
     home/policy document cleaned_sha256 when available. Duck-typed; no schema import here so
     pairsample stays decoupled (and the test can pass plain objects).
 
@@ -837,14 +837,14 @@ def pairs_from_v1_rows(rows: Sequence[dict], *, clean_fn=None,
 
     Maps each v1 fed-pair row to the universe model. The vendor TEXT hash is the
     cleaned_sha256 of the row's ``vendor_policy_text`` (cleaned the same way the v2 pipeline
-    cleans — so the per-text cap is keyed by P0-9-equivalent content identity, NOT by URL).
+    cleans - so the per-text cap is keyed by P0-9-equivalent content identity, NOT by URL).
     This is the F2 fix made measurable: the audit's "one Google text in 58/100" is a
     text-hash concentration, which this adapter reproduces exactly.
 
     ``clean_fn`` should be ``textclean.clean_dirty_text`` (passed by the measure script so
     pairsample has no textclean import dependency). ``text_hash_cache`` memoizes hashing of
     identical raw texts (the v1 set has byte-identical Google texts repeated thousands of
-    times — caching makes the full 5322/5372-row pass fast).
+    times - caching makes the full 5322/5372-row pass fast).
     """
     cache = text_hash_cache if text_hash_cache is not None else {}
     out: List[PairCandidate] = []

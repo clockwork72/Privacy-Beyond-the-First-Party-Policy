@@ -1,5 +1,5 @@
 """
-scraper_v2.archivesource — web-archive source-class detection (P1-10 / F22).
+scraper_v2.archivesource - web-archive source-class detection (P1-10 / F22).
 
 WHY (the F22 defect)
 --------------------
@@ -9,7 +9,7 @@ records (23 web.archive.org + 1 archive.today family) silently pairing years-sta
 policy text against 2026 tracker observations. v2 makes web archives a DISTINCT, DATED
 source class: a fetched document whose URL (or redirect chain) touches a canonical web-
 archive service is classified ``source_type="web_archive"`` with the ``snapshot_date``
-PARSED from the archive URL — NEVER ``direct`` (F22 impossible by construction).
+PARSED from the archive URL - NEVER ``direct`` (F22 impossible by construction).
 
 This module ALSO supplies the signal that closes a documented P0-9 residual (the VF3
 past-tense "archived-display" demotion): archived-display pages that say "the following
@@ -30,7 +30,7 @@ returns a frozen result with:
     matched_on       : str | None          ("requested" | "final" | "redirect:<host>")
     signals          : tuple[str, ...]     (audit trail)
 
-DESIGN — SHAPE, NOT IDENTITY (generalization mandate)
+DESIGN - SHAPE, NOT IDENTITY (generalization mandate)
 -----------------------------------------------------
 Detection keys on the SHAPE of canonical web-archive *services*, never a per-site
 allowlist:
@@ -48,7 +48,7 @@ allowlist:
    ``/o/<shortcode>/<original-url>``. A URL is a SNAPSHOT only when it (a) embeds a
    nested ``http(s)://`` original, OR (b) carries a snapshot-shaped timestamp/shortcode
    path segment. The service's OWN content pages (``archive.is/gdpr``, ``/faq``,
-   ``/terms``) embed NO nested URL and are NOT timestamp/shortcode shaped — they stay
+   ``/terms``) embed NO nested URL and are NOT timestamp/shortcode shaped - they stay
    ``direct`` (the self-hosted-path-must-stay-direct rule; the v1 ``archive.is/gdpr``
    record is archive.today's OWN gdpr page, not a snapshot of another site).
 
@@ -62,16 +62,16 @@ allowlist:
 
 5. SELF-HOST GUARD (the hard negative). A site that self-hosts an ``/archive/`` or
    ``/web/`` path on ITS OWN domain (``example.com/archive/2019/post``,
-   ``news.com/web/2020/story``) is NOT a web-archive service — the host is not a
+   ``news.com/web/2020/story``) is NOT a web-archive service - the host is not a
    canonical archive host, so it stays ``direct``. Only the canonical archive HOSTS
    (web.archive.org, archive.today-family, webcache.googleusercontent, mementoweb) gate
    the wayback/snapshot path shapes.
 
 NO FABRICATION. A wayback URL with NO parseable timestamp still classifies as
 ``web_archive`` (the source class is certain) but ``snapshot_date=None`` (the date is
-unknown — null, not a guess). A non-archive URL is ALWAYS ``direct``.
+unknown - null, not a guess). A non-archive URL is ALWAYS ``direct``.
 
-The module is stdlib-only (re + urllib + datetime) — no schema import, no third-party.
+The module is stdlib-only (re + urllib + datetime) - no schema import, no third-party.
 """
 from __future__ import annotations
 
@@ -95,10 +95,10 @@ SVC_GOOGLE_CACHE = "google_cache"
 SVC_MEMENTO = "memento"
 
 # Default temporal policy for archive docs in current pairs (criterion 3).
-#   "exclude" — archive docs are OUT-OF-SCOPE for current-pair temporal_mismatch
+#   "exclude" - archive docs are OUT-OF-SCOPE for current-pair temporal_mismatch
 #               (the safe default: a 2024 snapshot must not be paired against a 2026
 #               tracker observation as if it were current). The doc stays in records.
-#   "align"   — archive docs are kept IN-SCOPE and aligned by snapshot_date (the date
+#   "align"   - archive docs are kept IN-SCOPE and aligned by snapshot_date (the date
 #               that travels into temporal_mismatch is the snapshot_date, not a fetch ts).
 ARCHIVE_SCOPE_EXCLUDE = "exclude"
 ARCHIVE_SCOPE_ALIGN = "align"
@@ -108,13 +108,13 @@ DEFAULT_ARCHIVE_SCOPE = ARCHIVE_SCOPE_EXCLUDE
 # --------------------------------------------------------------------------- #
 # Canonical archive HOST shapes. Keyed on the registrable service host, NOT on a
 # broad allowlist of arbitrary sites. A site that merely has "/archive/" in its path
-# is NOT here — only the canonical archive SERVICES.
+# is NOT here - only the canonical archive SERVICES.
 # --------------------------------------------------------------------------- #
 
 # Wayback: web.archive.org is canonical; the broader *.archive.org also serves /web/<ts>/.
 # We require the /web/<ts>/ path shape for a non-"web." archive.org host so that
 # archive.org's OWN content pages (archive.org/details/..., archive.org/about) are NOT
-# mis-flagged — only the wayback /web/ replay endpoint is.
+# mis-flagged - only the wayback /web/ replay endpoint is.
 _WAYBACK_HOST_RX = re.compile(r"(^|\.)web\.archive\.org$", re.I)
 _ARCHIVE_ORG_HOST_RX = re.compile(r"(^|\.)archive\.org$", re.I)
 
@@ -151,7 +151,7 @@ _WAYBACK_QUERY_TS_RX = re.compile(r"(?:^|&)(?:date|timestamp)=(\d{4,14})", re.I)
 # the ROBUST signal is a nested http(s) original, so we lead with that.
 #
 # The archive.today timestamp is a leading PURE-DIGIT path segment immediately before the
-# nested original — generalised to 4..14 digits EXACTLY like wayback (year-only /2022/,
+# nested original - generalised to 4..14 digits EXACTLY like wayback (year-only /2022/,
 # YYYYMM, full YYYYMMDDhhmmss). A digit segment followed by a nested http(s) original is a
 # timestamp; a digit segment NOT followed by a nested url is treated as a shortcode (no
 # date). This is the SAME generic digit-run shape the wayback parser uses.
@@ -192,12 +192,12 @@ ARCHIVED_DISPLAY_RX = re.compile(
     r"(?:version|policy|notice|page)\b|"
     # standalone "archived version/copy/page/on"
     r"\barchived\s+(?:version|copy|page|on)\b|"
-    # parenthetical/standalone "(archived)" — no \b (parens are non-word chars). This is
+    # parenthetical/standalone "(archived)" - no \b (parens are non-word chars). This is
     # the display badge real archived pages carry; a normal policy never writes "(archived)".
     r"\(\s*archived\s*\)|"
     # "no longer in effect"
     r"\bno\s+longer\s+in\s+effect\b|"
-    # multilingual past-effect markers (fr/de/es) — NOTE: these only fire against text that
+    # multilingual past-effect markers (fr/de/es) - NOTE: these only fire against text that
     # retains accents (raw cleaned text), not the accent-stripped normalized form docdates
     # uses; the English markers above carry the documented VF3 residual.
     r"\b(?:était|étaient|a\s+été)\s+en\s+vigueur\b|"
@@ -243,7 +243,7 @@ _DIRECT = ArchiveClassification(source_type=SOURCE_DIRECT, signals=("direct: no 
 
 
 # --------------------------------------------------------------------------- #
-# Timestamp parsing — GENERIC over 4..14 digit runs (year-only .. full second).
+# Timestamp parsing - GENERIC over 4..14 digit runs (year-only .. full second).
 # --------------------------------------------------------------------------- #
 
 _MIN_YEAR = 1990
@@ -261,7 +261,7 @@ def parse_snapshot_timestamp(ts: Optional[str]) -> Tuple[Optional[str], int, Opt
       4      YYYY              -> year  (the v1 /web/2024/ shape)
       10     YYYYMMDDhh        -> day
     Partial/odd lengths fall back to the most precise prefix we can validate (YYYYMM then
-    YYYY). An invalid/out-of-range run yields (None, 0, raw) — NEVER a fabricated date.
+    YYYY). An invalid/out-of-range run yields (None, 0, raw) - NEVER a fabricated date.
     """
     if not ts or not ts.isdigit():
         return None, 0, ts
@@ -310,7 +310,7 @@ def parse_snapshot_timestamp(ts: Optional[str]) -> Tuple[Optional[str], int, Opt
 def _archive_service_for_host(host: Optional[str]) -> Optional[str]:
     """Return the archive service id for a host, or None if it is not a canonical
     archive SERVICE host. (archive.org without the wayback /web/ path is handled by the
-    caller — this returns SVC_WAYBACK for archive.org so the caller can require the path.)
+    caller - this returns SVC_WAYBACK for archive.org so the caller can require the path.)
     """
     if not host:
         return None
@@ -514,7 +514,7 @@ def _classify_single(url: Optional[str]) -> Optional[ArchiveClassification]:
     return None
 
 
-# archive.today serves its OWN content under short word slugs. These are NOT snapshots —
+# archive.today serves its OWN content under short word slugs. These are NOT snapshots -
 # they are the service's own pages and must stay DIRECT (the archive.is/gdpr case). This
 # is a SERVICE-content list (pages archive.today itself publishes), NOT a per-site policy
 # allowlist; it exists solely to keep the archive SERVICE's own policy direct.
@@ -554,7 +554,7 @@ def classify_url(
     c = _classify_single(final_url)
     if c is not None:
         return _annotate_nesting(c.__class__(**{**_asdict(c), "matched_on": "final"}))
-    # 3) redirect chain — entries may be full URLs or bare hosts. A full-URL hop is
+    # 3) redirect chain - entries may be full URLs or bare hosts. A full-URL hop is
     #    classified normally; a bare archive host (no path) flags the doc minimally
     #    (source is archive, snapshot date unknown).
     for hop in (redirect_chain or []):

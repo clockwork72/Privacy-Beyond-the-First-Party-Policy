@@ -1,14 +1,14 @@
 """
-scraper_v2.engines — the FND-1 engine decision chain, codified.
+scraper_v2.engines - the FND-1 engine decision chain, codified.
 
 This module owns ONLY the "which engine, when" decision and the normalisation of
 each engine's response into a uniform :class:`EngineResult`. It does NOT own DNS
 (that is ``resolver``) and it does NOT own per-site orchestration (that is
 ``pipeline``). Keeping it this thin is deliberate: later requirements (consent
 click, PDF download fast-path, doc validation) call the same ``run_chain`` /
-``fetch_with_engine`` with a different ``EngineConfig`` — no chain rewrite.
+``fetch_with_engine`` with a different ``EngineConfig`` - no chain rewrite.
 
-THE CHAIN (verbatim from FND-1 matrix §4 — codified, with trigger conditions):
+THE CHAIN (verbatim from FND-1 matrix §4 - codified, with trigger conditions):
 
   PRE-FLIGHT : resolver.resolve_many() every host ONCE. No IPs => failure_class
                = dns, SKIP all browser engines (don't burn 3x90s on NXDOMAIN).
@@ -22,12 +22,12 @@ THE CHAIN (verbatim from FND-1 matrix §4 — codified, with trigger conditions)
                It uniquely recovers browser-targeted defenses (pennlive datadome,
                cornell SPA-timeout).
 
-  FALLBACK-2 : stealthy  (fetch_dynamic(fetcher=StealthyFetcher)) — NARROW. ONLY
+  FALLBACK-2 : stealthy  (fetch_dynamic(fetcher=StealthyFetcher)) - NARROW. ONLY
                when wall_vendor==perimeterx AND both prior engines failed
-               (patchright is fingerprinted MORE than native Chromium — FND-1).
+               (patchright is fingerprinted MORE than native Chromium - FND-1).
 
 All timeouts and trigger conditions live in :class:`EngineConfig` (a dataclass),
-NOT in buried constants — FND-1 carry-forward (b): the browser tail is p90 86.8s,
+NOT in buried constants - FND-1 carry-forward (b): the browser tail is p90 86.8s,
 max 198s, so timeouts MUST be config.
 """
 
@@ -55,7 +55,7 @@ ENGINE_STEALTHY = "stealthy"
 
 
 # --------------------------------------------------------------------------- #
-# Wall-marker detection (cosmetic vs blocking — the F15 / matrix-§0 split)
+# Wall-marker detection (cosmetic vs blocking - the F15 / matrix-§0 split)
 # --------------------------------------------------------------------------- #
 # vendor -> compiled body markers. Presence => wall_detected=True. Blocking is
 # decided SEPARATELY (status, tiny rendered text) in classify_result.
@@ -82,7 +82,7 @@ _COMPILED_MARKERS = {
 def detect_wall(body_text: str) -> Optional[str]:
     """Return the first vendor whose challenge marker fires in ``body_text``.
 
-    This is "marker fired" ONLY (wall_detected). It does NOT mean blocked — a
+    This is "marker fired" ONLY (wall_detected). It does NOT mean blocked - a
     cosmetic CMP/cookie marker on a fully-delivered page also matches (matrix §0:
     69/270 bake-off rows). Blocking is decided downstream from status + text_len.
     """
@@ -96,7 +96,7 @@ def detect_wall(body_text: str) -> Optional[str]:
 
 
 # --------------------------------------------------------------------------- #
-# Config — every timeout + trigger condition is here, NOT a buried constant
+# Config - every timeout + trigger condition is here, NOT a buried constant
 # --------------------------------------------------------------------------- #
 
 @dataclass(frozen=True)
@@ -169,7 +169,7 @@ class EngineResult:
     # v1 stored NO Last-Modified/ETag on the HTML path (only the PDF fast-path captured
     # them) and kept NO raw bytes, so the dataset was un-auditable and drift-blind. These
     # carry the server's temporal headers AND the raw page bytes (for the archive store)
-    # for EVERY engine in the chain — dynamic/stealthy (browser) and curl (static).
+    # for EVERY engine in the chain - dynamic/stealthy (browser) and curl (static).
     http_last_modified: Optional[str] = None    # server Last-Modified header (F32/F33)
     http_etag: Optional[str] = None             # server ETag header (F32/F33)
     content_type: Optional[str] = None          # server Content-Type header
@@ -178,7 +178,7 @@ class EngineResult:
     # raw_body above holds the EXTRACTED TEXT (the P0-9 archive contract: cleaner input,
     # re-derivable). The static TP extractor needs the MARKUP, which the text extraction
     # strips. raw_html holds the served HTML markup (resp.html_content / .body / .content)
-    # when the engine exposes it — the SAME pre-render HTML P0-9 deliberately did not
+    # when the engine exposes it - the SAME pre-render HTML P0-9 deliberately did not
     # archive (it differs from the rendered text). Used ONLY by the static fallback;
     # never hashed/archived (keeps the P0-9 round-trip closed).
     raw_html: Optional[str] = None
@@ -241,7 +241,7 @@ def _extract_html(resp) -> Optional[str]:
     ``html_content`` (a property) or ``body``/``content`` (bytes/str); curl_cffi responses
     expose ``.text``/``.content``. We try the markup-bearing attributes IN ORDER and return
     the first that LOOKS like HTML (contains a tag). Returns None when no markup is
-    available (e.g. a pre-extracted text-only response) — the caller then has no static
+    available (e.g. a pre-extracted text-only response) - the caller then has no static
     evidence, which is honest.
     """
     candidates = []
@@ -358,7 +358,7 @@ def _run_timed(fn: Callable, url: str, engine: str, cfg: EngineConfig,
         # archived bytes reproduces the record's cleaned_sha256). For the dynamic/stealthy
         # browser engines ``text`` is the rendered page text the pipeline processes; for
         # curl it is the response text. Using this (not the pre-render .body HTML) keeps
-        # raw_sha256 == archive_ref == hash of the cleaner's input — a closed round-trip.
+        # raw_sha256 == archive_ref == hash of the cleaner's input - a closed round-trip.
         # The pre-render raw HTML differs from the rendered text the cleaner consumes, so
         # archiving it would make re-derivation non-reproducible.
         res.raw_body = text.encode("utf-8", "replace") if text else None
@@ -401,12 +401,12 @@ def fetch_stealthy_engine(url: str, cfg: EngineConfig = DEFAULT_CONFIG) -> Engin
 
 
 # --------------------------------------------------------------------------- #
-# PDF / binary fast-path (P0-6) — curl_cffi, BINARY-SAFE (returns raw bytes)
+# PDF / binary fast-path (P0-6) - curl_cffi, BINARY-SAFE (returns raw bytes)
 # --------------------------------------------------------------------------- #
 
 @dataclass
 class BinaryFetchResult:
-    """A raw binary fetch (PDF download) — distinct from the text EngineResult.
+    """A raw binary fetch (PDF download) - distinct from the text EngineResult.
 
     The text path (``EngineResult.body_text``) is LOSSY for binary content: it
     decodes/extracts text, which destroys PDF bytes. PDF capture needs the RAW
@@ -565,7 +565,7 @@ def run_chain(
     feeds a stub runner). In production it defaults to :func:`fetch_with_engine`.
 
     The curl fast-path (PDF / known non-JS) short-circuits the browser entirely
-    per ``cfg.curl_fast_path_roles`` — the 16x-faster mandatory path.
+    per ``cfg.curl_fast_path_roles`` - the 16x-faster mandatory path.
     """
     runner = engine_runner or fetch_with_engine
     attempts: List[EngineResult] = []

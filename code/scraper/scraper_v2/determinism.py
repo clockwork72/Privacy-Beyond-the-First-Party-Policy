@@ -1,5 +1,5 @@
 """
-scraper_v2.determinism — the pair-run differ + the ENUMERATED volatile-field set (P1-6 F36).
+scraper_v2.determinism - the pair-run differ + the ENUMERATED volatile-field set (P1-6 F36).
 
 The P1-6 determinism gate (criterion 2): the SAME input run twice with the SAME seeds must
 produce BYTE-IDENTICAL records MODULO an explicitly-enumerated set of honestly-volatile fields.
@@ -15,20 +15,20 @@ WHY these fields are volatile (the honest non-determinism, per the GENERALIZATIO
 Determinism here is a property of the CODE, not the live web. Two classes of field legitimately
 vary between two real runs and are NOT code non-determinism:
 
-  1. WALL-CLOCK fields — the moment WE fetched: ``fetch_ts`` (per fetch), ``started_ts`` /
+  1. WALL-CLOCK fields - the moment WE fetched: ``fetch_ts`` (per fetch), ``started_ts`` /
      ``finished_ts`` / ``elapsed_s`` / ``created_ts`` (per record/run), and the per-attempt
      ``elapsed_s`` / ``window_s``. These are timestamps + durations; identical code at two
      wall-clock moments writes two different clocks. Justified: time is not an input.
-  2. LIVE-CONTENT fields — what the live server returned: the fetched bytes + everything
+  2. LIVE-CONTENT fields - what the live server returned: the fetched bytes + everything
      DERIVED from them (``raw_sha256`` / ``cleaned_sha256`` / ``*_text_len`` / ``raw_bytes`` /
      ``word_count`` / ``archive_ref`` / server ``http_*`` headers / ``resolved_ips`` ...).
      A site can change its policy text or a CDN can vary bytes between two runs; that is the
-     LIVE WEB changing, not our code. Justified ONLY for live runs — a determinism eval that
+     LIVE WEB changing, not our code. Justified ONLY for live runs - a determinism eval that
      wants to prove CODE determinism feeds STUBBED/CACHED content (mask_live_content=False),
      so these fields must ALSO be byte-stable. The eval runs in that mode (see scripts/p16).
 
-Everything NOT in the enumerated set — verdicts, roles, source_type, how_obtained, candidate
-sources, jurisdiction scopes, mapping decisions, the whole discovery trail — MUST be byte-
+Everything NOT in the enumerated set - verdicts, roles, source_type, how_obtained, candidate
+sources, jurisdiction scopes, mapping decisions, the whole discovery trail - MUST be byte-
 identical run-to-run, or the run is non-deterministic and the gate FAILS.
 """
 
@@ -42,13 +42,13 @@ from typing import Dict, List, Optional
 # in the nested record tree (a field of this name at any depth is masked).
 # --------------------------------------------------------------------------- #
 
-# Class 1: wall-clock — timestamps + durations. ALWAYS volatile (time is not an input).
+# Class 1: wall-clock - timestamps + durations. ALWAYS volatile (time is not an input).
 VOLATILE_WALLCLOCK = frozenset({
     "fetch_ts", "started_ts", "finished_ts", "created_ts",
     "elapsed_s", "window_s", "recorded_at", "file_mtime_iso",
 })
 
-# Class 2: live-content — the fetched bytes + everything DERIVED from them. Volatile ONLY for
+# Class 2: live-content - the fetched bytes + everything DERIVED from them. Volatile ONLY for
 # LIVE runs; a CODE-determinism eval feeds stubbed/cached content so these are byte-stable too.
 VOLATILE_LIVE_CONTENT = frozenset({
     "raw_sha256", "cleaned_sha256", "raw_bytes", "raw_text_len", "cleaned_text_len",
@@ -57,7 +57,7 @@ VOLATILE_LIVE_CONTENT = frozenset({
     "content_type", "effective_date", "date_evidence", "snapshot_date",
     "size_bytes", "n_entries", "upstream_commit", "upstream_committed_at",
     # v19/P2-3: the multi-load TP union + per-load provenance is computed from LIVE observed
-    # requests (live ad rotation varies them between runs — the very instability P2-3 reduces
+    # requests (live ad rotation varies them between runs - the very instability P2-3 reduces
     # but cannot eliminate). The DECODE provenance n_bytes is the live byte count. These are
     # live-content-derived, so they are volatile for LIVE pair-runs (masked); a stubbed CODE-
     # determinism eval feeds identical bytes/observations so they are byte-stable there too.
@@ -70,7 +70,7 @@ VOLATILE_LIVE_CONTENT = frozenset({
 # run_id is derived from the manifest identity (code+deps+seeds+config); for a CODE-determinism
 # pair-run on identical inputs it is STABLE, so it is NOT volatile. It is listed here only to be
 # masked when comparing two runs whose manifests intentionally differ (different site_manifest
-# path in `extra`) — the differ exposes a `mask_run_id` toggle for that case.
+# path in `extra`) - the differ exposes a `mask_run_id` toggle for that case.
 RUN_ID_FIELDS = frozenset({"run_id"})
 
 
@@ -78,10 +78,10 @@ def volatile_fields(*, mask_live_content: bool = True,
                     mask_run_id: bool = False) -> frozenset:
     """The active volatile set for a comparison.
 
-    * ``mask_live_content=True`` (default) — a LIVE pair-run: mask wall-clock AND live-content.
-    * ``mask_live_content=False`` — a CODE-determinism eval with stubbed/cached content: mask
+    * ``mask_live_content=True`` (default) - a LIVE pair-run: mask wall-clock AND live-content.
+    * ``mask_live_content=False`` - a CODE-determinism eval with stubbed/cached content: mask
       ONLY wall-clock; live-content fields MUST be byte-stable (the strong gate).
-    * ``mask_run_id`` — also mask run_id (only when the two runs' manifests intentionally differ).
+    * ``mask_run_id`` - also mask run_id (only when the two runs' manifests intentionally differ).
     """
     s = set(VOLATILE_WALLCLOCK)
     if mask_live_content:

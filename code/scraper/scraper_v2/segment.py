@@ -1,5 +1,5 @@
 """
-scraper_v2.segment — GENERIC privacy-portion segmentation of concatenated legal
+scraper_v2.segment - GENERIC privacy-portion segmentation of concatenated legal
 hubs + oversize flagging (P2-4 / F57).
 
 WHY this exists
@@ -7,28 +7,28 @@ WHY this exists
 v1 fed giant CONCATENATED legal hubs to the model WHOLE. A single "policy.txt"
 routinely glued together a contract index plus the full text of Terms & Conditions,
 multiple EULAs, membership terms, an acceptable-use policy, a cookie policy AND the
-privacy policy — the largest stored hub is ~685k words, of which the actual privacy
+privacy policy - the largest stored hub is ~685k words, of which the actual privacy
 policy is ~28k words (~4%). The privacy portion DROWNED in unrelated legal text, and
 v1 never flagged that a 685k-word "policy" was pathological (F57).
 
 This module isolates the PRIVACY PORTION of such a hub using GENERIC document
-STRUCTURE — heading detection + section boundaries + the privacy-section markers
-P0-4 already validates (``docvalidate.SEC_*``) — with NO per-site keys and NO
+STRUCTURE - heading detection + section boundaries + the privacy-section markers
+P0-4 already validates (``docvalidate.SEC_*``) - with NO per-site keys and NO
 grep-for-a-known-string. It also flags oversize. Crucially it is HONEST:
 
   * a PURE privacy policy (the whole doc IS the privacy policy, e.g. a single
-    ~219k-word Global Privacy Statement) passes through WHOLE — segmentation fires
+    ~219k-word Global Privacy Statement) passes through WHOLE - segmentation fires
     ONLY on a multi-section hub where a privacy section is a PROPER SUBSET;
   * an oversize doc whose privacy section cannot be isolated is kept WHOLE and
-    flagged ``oversize_unsegmented`` — NEVER silently truncated.
+    flagged ``oversize_unsegmented`` - NEVER silently truncated.
 
 DESIGN (criterion 1/2/5)
 ------------------------
 1. HEADING DETECTION (generic, multilingual-safe because it is structural):
    markdown ATX headings (``#``..``######``), ALL-CAPS/Title-Case short standalone
    lines, and numbered section leads ("1." / "Section 5."). We pick a single
-   "spine level" — the heading granularity that partitions the doc into a sane
-   number of top-level sections — and cut the doc into contiguous SECTION SPANS at
+   "spine level" - the heading granularity that partitions the doc into a sane
+   number of top-level sections - and cut the doc into contiguous SECTION SPANS at
    that level (each span keeps its exact ``[start,end)`` char offsets).
 
 2. SECTION SCORING reuses P0-4 markers. For each top-level section we score the
@@ -43,7 +43,7 @@ DESIGN (criterion 1/2/5)
 
 4. NO-OVER-SEGMENT GUARD: if there is no multi-section spine, or the WHOLE document
    is already privacy-dominant (privacy markers throughout, no competitor takes a
-   majority of the mass), we DO NOT cut — the segment IS the whole doc and
+   majority of the mass), we DO NOT cut - the segment IS the whole doc and
    ``segmented=False``. A pure policy is returned verbatim.
 
 5. OVERSIZE (F57): a doc longer than ``oversize_threshold_words`` is flagged. We
@@ -52,7 +52,7 @@ DESIGN (criterion 1/2/5)
    a privacy section, the doc is kept whole and flagged ``oversize_unsegmented``.
 
 No new deps: stdlib ``re`` + msgspec, and the already-validated
-``scraper_v2.docvalidate`` markers. Same import discipline as ``DocVerdict`` — this
+``scraper_v2.docvalidate`` markers. Same import discipline as ``DocVerdict`` - this
 module is imported BY ``schema`` (for the SegmentInfo struct), never the reverse, so
 there is no cycle.
 """
@@ -84,22 +84,22 @@ MAX_SPINE_SECTIONS = 4_000
 class SegmentInfo(msgspec.Struct, forbid_unknown_fields=True, kw_only=True):
     """Result of segmenting one document (criterion 1/2; persisted on the record).
 
-    * ``segmented``        — did we cut a privacy portion out of a larger hub?
+    * ``segmented``        - did we cut a privacy portion out of a larger hub?
       False == the doc passed through WHOLE (pure policy / not a hub / unsegmentable).
-    * ``segment_text``     — the text downstream consumes (the privacy portion if
+    * ``segment_text``     - the text downstream consumes (the privacy portion if
       segmented, else the original text verbatim). NEVER a truncation.
-    * ``char_start`` / ``char_end`` — the segment's offsets in the ORIGINAL text
+    * ``char_start`` / ``char_end`` - the segment's offsets in the ORIGINAL text
       ([start,end); start==0 & end==len when not segmented).
-    * ``original_chars`` / ``original_words`` — size of the WHOLE original doc.
-    * ``segment_words``    — word count of the selected segment.
-    * ``oversize``         — original_words > the configured threshold (F57).
-    * ``oversize_unsegmented`` — oversize AND we could NOT isolate a privacy
+    * ``original_chars`` / ``original_words`` - size of the WHOLE original doc.
+    * ``segment_words``    - word count of the selected segment.
+    * ``oversize``         - original_words > the configured threshold (F57).
+    * ``oversize_unsegmented`` - oversize AND we could NOT isolate a privacy
       section, so the doc was KEPT WHOLE and flagged (never truncated).
-    * ``reason``           — the controlled-vocabulary decision class.
-    * ``spine_level``      — the heading kind/level used to cut (None if no spine).
-    * ``n_sections``       — number of top-level sections the spine produced.
-    * ``privacy_section_titles`` — the heading text of the selected privacy span.
-    * ``signals``          — ordered, human-readable evidence the auditor reads.
+    * ``reason``           - the controlled-vocabulary decision class.
+    * ``spine_level``      - the heading kind/level used to cut (None if no spine).
+    * ``n_sections``       - number of top-level sections the spine produced.
+    * ``privacy_section_titles`` - the heading text of the selected privacy span.
+    * ``signals``          - ordered, human-readable evidence the auditor reads.
     """
     segmented: bool
     segment_text: str
@@ -127,7 +127,7 @@ R_OVERSIZE_UNSEG = "oversize_unsegmented"     # oversize + unsegmentable -> kept
 
 
 # --------------------------------------------------------------------------- #
-# Word counting — reuse P0-4's CJK-aware counter so word_count is consistent
+# Word counting - reuse P0-4's CJK-aware counter so word_count is consistent
 # everywhere (segment, docvalidate, the eval).
 # --------------------------------------------------------------------------- #
 def word_count(text: str) -> int:
@@ -227,7 +227,7 @@ def _is_clean_title(title: str) -> bool:
         return False
     if _FRAGMENT_LEAD_RX.match(t):
         return False
-    # a heading is not a full sentence (no terminal . / ; mid-stream) — allow a
+    # a heading is not a full sentence (no terminal . / ; mid-stream) - allow a
     # trailing colon. Count words; a clean title is a short phrase.
     words = t.split()
     if len(words) > 12:
@@ -240,7 +240,7 @@ def _choose_spine(headings: List[_Heading]) -> Optional[Tuple[str, int]]:
 
     Prefer ATX headings (the cleanest structure). Among ATX levels, the spine is the
     SHALLOWEST level (smallest "#") that (a) yields a sane number of sections and
-    (b) whose headings are PREDOMINANTLY clean section titles — a level dominated by
+    (b) whose headings are PREDOMINANTLY clean section titles - a level dominated by
     numbered legal sub-clauses / sentence fragments ("i. Company represents and
     warrants...") is mid-document numbering, NOT a structural spine, and is skipped
     in favour of the real heading level. If ATX has no clean level, fall back to
@@ -267,7 +267,7 @@ def _choose_spine(headings: List[_Heading]) -> Optional[Tuple[str, int]]:
 
 
 # --------------------------------------------------------------------------- #
-# Section scoring — reuse P0-4 markers (criterion 1: reuse P0-4 boundary markers).
+# Section scoring - reuse P0-4 markers (criterion 1: reuse P0-4 boundary markers).
 # --------------------------------------------------------------------------- #
 _PRIV_SECTION_RX = (
     DV.SEC_COLLECT, DV.SEC_USE, DV.SEC_SHARE, DV.SEC_RIGHTS,
@@ -398,13 +398,13 @@ def _select_privacy_span(sections: List[_Section]) -> Optional[Tuple[int, int]]:
 
 
 # --------------------------------------------------------------------------- #
-# Competing legal block — the thing segmentation exists to separate privacy FROM.
+# Competing legal block - the thing segmentation exists to separate privacy FROM.
 # --------------------------------------------------------------------------- #
 # A section is a COMPETING non-privacy legal block when its competitor structure
 # clearly dominates its privacy structure with margin AND it carries enough
 # competitor mass to be a real contract/license/AUP/marketing block (not a privacy
 # section that merely name-drops "terms"). This is what a hub has and a pure policy
-# does not — segmentation fires ONLY when such a block coexists with privacy.
+# does not - segmentation fires ONLY when such a block coexists with privacy.
 def _is_competing_legal(s: "_Section") -> bool:
     """A section that is a genuine NON-privacy legal/contract block.
 
@@ -416,7 +416,7 @@ def _is_competing_legal(s: "_Section") -> bool:
 
     The decisive signal is the CONTRACT SPINE: a true contract section wins via
     TOS_HARD agreement/arbitration/license language (comp_label == "tos") and does
-    so by a LARGE MULTIPLICATIVE MARGIN over its privacy structure — a ToS that
+    so by a LARGE MULTIPLICATIVE MARGIN over its privacy structure - a ToS that
     incidentally name-drops "personal data" still has comp >> priv by many times,
     whereas a privacy subsection has comp within ~2x of priv at most. The keyword-
     density competitors (AUP / marketing / cookie) NEVER on their own mark a section
@@ -445,14 +445,14 @@ def _competing_legal_mass(sections: List["_Section"]) -> int:
 
 
 # --------------------------------------------------------------------------- #
-# Whole-doc privacy dominance — the NO-OVER-SEGMENT gate (criterion 5).
+# Whole-doc privacy dominance - the NO-OVER-SEGMENT gate (criterion 5).
 # --------------------------------------------------------------------------- #
 def _whole_is_privacy_dominant(text: str, sections: List[_Section]) -> bool:
     """True when the WHOLE document is a privacy policy (so we must NOT cut it).
 
     The DECISIVE test is: a privacy policy has NO substantial competing non-privacy
     legal block. Segmentation exists only to separate the privacy portion FROM such
-    a block; if there is nothing to separate, the doc passes whole — no matter how
+    a block; if there is nothing to separate, the doc passes whole - no matter how
     the privacy content is split across topical subsections (the Microsoft-Privacy-
     Statement failure: 15 topical privacy subsections, ZERO ToS/EULA block).
 
@@ -533,7 +533,7 @@ def segment_privacy(
 
     # NO-OVER-SEGMENT GATE (criterion 5): a doc that is privacy throughout passes
     # whole. The decisive test is the ABSENCE of a substantial competing non-privacy
-    # legal block — segmentation exists only to separate privacy FROM such a block,
+    # legal block - segmentation exists only to separate privacy FROM such a block,
     # so with nothing to separate the doc is returned verbatim regardless of how the
     # privacy content is split across topical subsections, and regardless of spurious
     # ALL-CAPS pseudo-headings (a flat policy with CAPS defined-terms is NOT a hub).

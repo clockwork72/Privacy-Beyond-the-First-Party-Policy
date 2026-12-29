@@ -112,19 +112,19 @@ DATA_ONTOLOGY = {
 
 # Sensitivity levels aligned with GDPR special categories (Art. 9) and DPV risk levels.
 DATA_SENSITIVITY = {
-    # Abstract parent categories — inherit highest child sensitivity
+    # Abstract parent categories - inherit highest child sensitivity
     "personal data": "HIGH",
     "contact information": "HIGH",
     "device information": "MEDIUM",
     "behavioral data": "MEDIUM",
     "geolocation": "HIGH",
-    # CRITICAL — GDPR Art. 9 special categories
+    # CRITICAL - GDPR Art. 9 special categories
     "health data": "CRITICAL",
     "biometric data": "CRITICAL",
     "race or ethnicity": "CRITICAL",
     "medical records": "CRITICAL",
     "medical conditions": "CRITICAL",
-    # HIGH — directly identifying or financially sensitive
+    # HIGH - directly identifying or financially sensitive
     "precise geolocation": "HIGH",
     "financial data": "HIGH",
     "email address": "HIGH",
@@ -140,7 +140,7 @@ DATA_SENSITIVITY = {
     "tax id": "HIGH",
     "call records": "HIGH",
     "email content": "HIGH",
-    # MEDIUM — pseudonymous or contextually identifying
+    # MEDIUM - pseudonymous or contextually identifying
     "name": "MEDIUM",
     "browsing history": "MEDIUM",
     "search queries": "MEDIUM",
@@ -170,7 +170,7 @@ DATA_SENSITIVITY = {
     "professional data": "MEDIUM",
     "employment information": "MEDIUM",
     "education information": "MEDIUM",
-    # LOW — non-identifying or aggregatable
+    # LOW - non-identifying or aggregatable
     "browser type": "LOW",
     "operating system": "LOW",
     "coarse geolocation": "LOW",
@@ -720,8 +720,8 @@ def normalize_data_type_with_flag(raw: str) -> tuple[str, bool]:
 
     is_canonical=False when the string was passthrough (not a known synonym,
     not a canonical type, no fuzzy match above threshold). Callers that need
-    to skip uncanonical nodes in structural reasoning — most importantly
-    ALIGNED_TO edge generation in graph.merge_graphs — should use this
+    to skip uncanonical nodes in structural reasoning - most importantly
+    ALIGNED_TO edge generation in graph.merge_graphs - should use this
     variant so that extractor hallucinations don't contaminate cross-policy
     alignment.
     """
@@ -810,7 +810,7 @@ def data_types_related(dt1: str, dt2: str) -> bool:
 @functools.lru_cache(maxsize=65536)
 def data_subsumes(general: str, specific: str) -> bool:
     """Check if the general data type subsumes the specific one.
-    Memoised — ontology parent walks are expensive and results are
+    Memoised - ontology parent walks are expensive and results are
     deterministic within a run."""
 
     general_norm = normalize_data_type(general)
@@ -824,7 +824,7 @@ def data_subsumes(general: str, specific: str) -> bool:
 
 # The ontology root ("personal data" / "personal information") subsumes every
 # other type. G2 item 3: cross-policy structural reasoning must never use it as
-# the *matching* (subsuming) type — otherwise a first-party blanket "personal
+# the *matching* (subsuming) type - otherwise a first-party blanket "personal
 # data" clause matches an arbitrary vendor practice on any subtype (the
 # dominant G1 omnibus false positive). Exact self-match (root == root, same
 # field) stays allowed; the guard lives in patterns._cross_policy_data_match /

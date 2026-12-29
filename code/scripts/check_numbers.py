@@ -59,7 +59,7 @@ class Checker:
         if failed:
             print(f"{RED}FAILED{RESET}: " + ", ".join(r[2] for r in failed))
             return 1
-        print(f"{GREEN}PASSED{RESET} — every checked number matches the paper.")
+        print(f"{GREEN}PASSED{RESET}. All checked values match the paper.")
         return 0
 
 
@@ -82,7 +82,7 @@ def collect() -> Checker:
     T = tab["Total"]
 
     # ---- Section 6.1.1  Availability of privacy policies ---------------------
-    s = "Section 6.1.1 — availability (Table: none; prose)"
+    s = "Section 6.1.1 · Policy availability"
     c.anchored(s, "1P population", 7488, anchors["population_crux_passing"]["observed"])
     c.anchored(s, "1Ps the crawler reached", 5827, anchors["crawler_reached"]["observed"])
     c.anchored(s, "1Ps with a validated policy", 4314, anchors["sites_validated_policy_any_lang"]["observed"])
@@ -114,7 +114,7 @@ def collect() -> Checker:
                a["sites_validated_policy_any_lang"]["observed"] - a["sites_validated_policy_en"]["observed"])
 
     # ---- Section 6.1.2  Disclosure of third-party recipients -----------------
-    s = "Section 6.1.2 — recipient disclosure"
+    s = "Section 6.1.2 · Recipient disclosure"
     recipients = json.loads((DATA / "recipients.json").read_text())
     total = recipients["eu-recipient-observations-total"]
     named, category, absent = [recipients[f"eu-{key}-count"] for key in ("named","category-only","absent")]
@@ -126,7 +126,7 @@ def collect() -> Checker:
         c.anchored(s, name + " %", share, round(100 * number / total, 1))
 
     # ---- Section 6.2.1  General results (Table 3) ----------------------------
-    s = "Section 6.2.1 — general results (Table 3)"
+    s = "Section 6.2.1 · General results (Table 3)"
     c.computed(s, "candidate statement pairs", 31098, n["n_candidates"])
     c.computed(s, "confirmed mismatches", 5740, n["n_confirmed"])
     c.computed(s, "pairs with >=1 mismatch", 2438, n["pairs_with_mismatch"])
@@ -151,7 +151,7 @@ def collect() -> Checker:
         c.computed(s, f"{label} 3Ps", tps, tab[key]["third_parties_3P"])
 
     # ---- Section 6.2.2  Types and directions ---------------------------------
-    s = "Section 6.2.2 — types and directions"
+    s = "Section 6.2.2 · Types and directions"
     d = n["directions"]["ALL"]
     c.computed(s, "1P more protective", 4108, d["FP-stricter"])
     c.computed(s, "1P more protective %", 71.6, n["directions_pct"]["FP-stricter"])
@@ -166,7 +166,7 @@ def collect() -> Checker:
                round(100 * tr["difference"] / (tr["contradiction"] + tr["difference"]), 1))
     c.computed(s, "not same processing", 4305, tr["not_comparable"])
     c.computed(s, "compatible", 411, tr["compatible"])
-    # Table 4 — practices described in only one policy
+    # Table 4 · Practices described in only one policy
     # NOTE: the three rows of Table 4 do not use the same silence variant.
     # Retention is the pattern-specific axis (P4); consent and sharing are the
     # general axis (G). See the data dictionary for each axis.
@@ -184,7 +184,7 @@ def collect() -> Checker:
                round(100 * silence["analyses"]["paired_policy|retention|P4"]["pairs"] / 5910, 1))
 
     # ---- Section 6.2.3  What the mismatches are about ------------------------
-    s = "Section 6.2.3 — objects and actions"
+    s = "Section 6.2.3 · Objects and actions"
     c.computed(s, "data types with a mismatch", 51, n["objects"]["distinct_types_with_mismatch"])
     c.computed(s, "mismatches on personal data", 3710, n["objects"]["personal_data"])
     c.computed(s, "statement occurrences (Table 5)", 11480, n["actions"]["statement_occurrences"])
@@ -196,7 +196,7 @@ def collect() -> Checker:
         c.computed(s, action + " %", pct_val, n["actions"]["pct"][action])
 
     # ---- Section 6.2.4  Across categories ------------------------------------
-    s = "Section 6.2.4 — categories"
+    s = "Section 6.2.4 · Categories"
     cats = n["website_categories"]
     for label, pct in [("Gambling", 73.2), ("Adult", 59.1), ("News & Media", 54.1),
                        ("Government", 53.8), ("Web Infrastructure", 28.0)]:
@@ -209,7 +209,7 @@ def collect() -> Checker:
         c.computed(s, f"cell {cell} %", pct, cells.get(cell, {}).get("pct"))
 
     # ---- Section 5  Evaluation ------------------------------------------------
-    s = "Section 5 — evaluation"
+    s = "Section 5 · Evaluation"
     yes = sum(r["answer"] == "Yes" for r in human)
     c.computed(s, "legal review yes", 116, yes)
     c.computed(s, "legal review sample", 120, len(human))

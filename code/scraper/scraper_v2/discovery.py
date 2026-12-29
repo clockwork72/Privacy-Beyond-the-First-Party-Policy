@@ -1,5 +1,5 @@
 """
-scraper_v2.discovery — robust first-party PRIMARY-policy discovery (P2-1).
+scraper_v2.discovery - robust first-party PRIMARY-policy discovery (P2-1).
 
 WHY THIS EXISTS (the v1 discovery-failure class: 861 sites)
 -----------------------------------------------------------
@@ -7,44 +7,44 @@ v1 loaded the homepage FINE (status ok / home_ok=true) for 861 sites yet found N
 privacy policy (status=policy_not_found). The audit traced this to FIVE concrete
 dead-ends, each a finding this module closes:
 
-  * F43 — v1 only looked inside the literal ``<footer>`` element. Modern sites put
+  * F43 - v1 only looked inside the literal ``<footer>`` element. Modern sites put
     their legal links in ``<div role="contentinfo">`` / ``<section>`` / ``<nav>`` /
     a ``class="footer"`` / ``class="legal"`` block. v1 missed every non-``<footer>``
     SHAPE, so a perfectly visible "Privacy Policy" link was invisible to it.
-  * F44 — JS-rendered / lazy footers. Many sites (SPAs, IntersectionObserver lazy
+  * F44 - JS-rendered / lazy footers. Many sites (SPAs, IntersectionObserver lazy
     footers) only inject the footer into the DOM AFTER the page settles and the user
     scrolls to the bottom. v1's single passive grab read the pre-render DOM and saw
     no footer at all. This module AWAITS + SCROLLS the JS footer BY DEFAULT (reusing
-    the verified P0-2/P0-5 scroll+settle machinery — companions.fetch_html).
-  * F45 — premature caps/timeouts. v1 probed a tiny fixed path list with a short
+    the verified P0-2/P0-5 scroll+settle machinery - companions.fetch_html).
+  * F45 - premature caps/timeouts. v1 probed a tiny fixed path list with a short
     timeout and stopped at the first miss. The discovery BUDGET here is config,
     generous, and RECORDED in provenance; every candidate lands in the P1-8 trail.
-  * F68 — the path list was too narrow (English-only: /privacy, /privacy-policy). It
+  * F68 - the path list was too narrow (English-only: /privacy, /privacy-policy). It
     missed locale-prefixed paths (/en/privacy, /fr/confidentialite) AND non-Latin /
     non-English policy words (datenschutz, confidentialité, privacidad, политика
     конфиденциальности, 隐私, プライバシー, 개인정보처리방침, ...). The path/anchor
     list here is GENERIC + multilingual + non-Latin.
-  * F69 — v1 took the FIRST path that returned 200, not the BEST. A 200 from /privacy
+  * F69 - v1 took the FIRST path that returned 200, not the BEST. A 200 from /privacy
     can be a soft-404 or a cookie page. This module gathers candidates from BOTH the
     footer-SHAPE DOM AND the path probes, scores them (anchor-text strength + path
-    hint + DOM locality + first-party + non-root), and takes the BEST-of-N — the
+    hint + DOM locality + first-party + non-root), and takes the BEST-of-N - the
     pipeline then VALIDATES the winner with docvalidate (the honest not-found guard).
 
 WHAT THIS MODULE DOES (and does NOT do)
 ---------------------------------------
 This module is PURE: it parses HTML (lxml) and ENUMERATES URLs. It NEVER fetches and
-it NEVER decides "this IS the policy" — that is docvalidate's job, called by the
+it NEVER decides "this IS the policy" - that is docvalidate's job, called by the
 pipeline on the FETCHED candidate. Discovery proposes; docvalidate disposes. This is
 the binding honesty guard (GENERALIZATION MANDATE): a site with genuinely no
-discoverable policy stays not-found because no candidate passes docvalidate — never a
+discoverable policy stays not-found because no candidate passes docvalidate - never a
 forced wrong capture.
 
-  * ``discover_primary_candidates(home_html, home_url, site, cfg)`` — mines the home
+  * ``discover_primary_candidates(home_html, home_url, site, cfg)`` - mines the home
     DOM across all footer SHAPES + emits common-path probe candidates, returns a
     RANKED list of ``schema.Candidate`` (role="policy"), each tagged source
     (footer/header/home_body/path-probe), score, and a note. The pipeline fetches the
     selected ones (best-of-N) and validates with docvalidate.
-  * ``policy_path_candidates(home_url, site, cfg)`` — the GENERIC multilingual +
+  * ``policy_path_candidates(home_url, site, cfg)`` - the GENERIC multilingual +
     non-Latin common-policy path leaves (F68), absolutised against the home URL.
 
 NO SITE KEYS. Every signal is a generic footer SHAPE, a generic multilingual path/
@@ -84,7 +84,7 @@ def host_of(url: str) -> str:
 # 1. MULTILINGUAL + NON-LATIN policy ANCHOR text (F68). A link whose visible text
 #    (or aria-label / title) matches one of these is a privacy-policy candidate.
 #    Languages: en/fr/de/es/it/pt/nl + the non-Latin scripts the v1-failure class is
-#    full of — ru (Cyrillic), zh (CJK), ja (Kana), ko (Hangul), ar, tr, pl, cs, nl,
+#    full of - ru (Cyrillic), zh (CJK), ja (Kana), ko (Hangul), ar, tr, pl, cs, nl,
 #    sv, fi, el, th, vi. These are GENERIC privacy WORDS, not site keys.
 # --------------------------------------------------------------------------- #
 
@@ -124,7 +124,7 @@ POLICY_ANCHOR = _rx(
     r"adatv[ée]delem", r"adatkezel[ée]s",
     r"confiden[țt]ialitate", r"protec[țt]ia datelor",
     r"απόρρητο", r"προστασία (δεδομένων|προσωπικών)",
-    # ru / uk / bg / sr (Cyrillic) — privacy / personal-data protection
+    # ru / uk / bg / sr (Cyrillic) - privacy / personal-data protection
     r"конфиденциальност", r"приватност", r"политика конфиденциальности",
     r"защита (персональных |личных )?данных", r"обработк[аи] (персональных )?данных",
     r"персональных данных",
@@ -139,7 +139,7 @@ POLICY_ANCHOR = _rx(
     r"quyền riêng tư", r"chính sách (bảo mật|riêng tư)", r"bảo mật",
 )
 
-# Cookie-only anchor (a weaker PRIMARY signal — scored lower, still proposed).
+# Cookie-only anchor (a weaker PRIMARY signal - scored lower, still proposed).
 COOKIE_ANCHOR = _rx(
     r"\bcookies?\b", r"politique (des |relative aux )?cookies", r"cookie-?richtlinie",
     r"pol[ií]tica de cookies", r"informativa (sui )?cookie", r"cookiebeleid",
@@ -147,14 +147,14 @@ COOKIE_ANCHOR = _rx(
 )
 
 
-# P2-1R — REUSE the canonical multilingual privacy lexicon (do NOT fork it). docvalidate.
+# P2-1R - REUSE the canonical multilingual privacy lexicon (do NOT fork it). docvalidate.
 # TITLE_PRIVACY is the P0-4R privacy-TITLE recognizer (politique de confidentialité,
 # datenschutz*, プライバシー/個人情報保護方針, 개인정보처리방침, política de privacidad,
 # informativa privacy, política de privacidade, privacybeleid, Greek απορρήτου incl. the
 # INFLECTED forms, Arabic/Turkish/Nordic/Slavic/Baltic/CJK ...). An anchor's visible text
 # is a short title-like string, so the SAME recognizer that validates a privacy-policy
 # TITLE downstream is exactly the right recognizer to PROPOSE that link as a role=policy
-# primary candidate upstream — and sharing it makes lexicon DRIFT (a word docvalidate knows
+# primary candidate upstream - and sharing it makes lexicon DRIFT (a word docvalidate knows
 # but discovery doesn't, e.g. the Greek genitive Απορρήτου) structurally impossible. The
 # import is LAZY + cached (no module-load cycle; docvalidate does not import discovery).
 _TITLE_PRIVACY_CACHE: "Optional[re.Pattern]" = None
@@ -162,7 +162,7 @@ _TITLE_PRIVACY_CACHE: "Optional[re.Pattern]" = None
 
 def _title_privacy() -> "Optional[re.Pattern]":
     """The shared docvalidate.TITLE_PRIVACY matcher (lazy, cached). None if unavailable
-    (discovery stays usable with its own POLICY_ANCHOR alone — a fail-soft, never a crash)."""
+    (discovery stays usable with its own POLICY_ANCHOR alone - a fail-soft, never a crash)."""
     global _TITLE_PRIVACY_CACHE
     if _TITLE_PRIVACY_CACHE is None:
         try:
@@ -174,7 +174,7 @@ def _title_privacy() -> "Optional[re.Pattern]":
 
 
 def is_privacy_anchor_text(text: str) -> bool:
-    """True iff ``text`` is a privacy-policy anchor — discovery's own multilingual
+    """True iff ``text`` is a privacy-policy anchor - discovery's own multilingual
     POLICY_ANCHOR OR the SHARED docvalidate.TITLE_PRIVACY lexicon (P2-1R lexicon reuse).
     Either matching is sufficient, so a privacy WORD known to docvalidate is never missed
     by discovery (no English-leaning / Latin-leaning gap)."""
@@ -189,7 +189,7 @@ def is_privacy_anchor_text(text: str) -> bool:
 # --------------------------------------------------------------------------- #
 # 2. MULTILINGUAL + NON-LATIN common-policy PATH leaves (F68). Probed when the DOM
 #    yields nothing (or to corroborate a DOM hit). Each is a generic privacy path
-#    fragment — NOT a site key. We also probe a small set of LOCALE prefixes so a
+#    fragment - NOT a site key. We also probe a small set of LOCALE prefixes so a
 #    locale-routed site (/en/privacy, /fr-fr/confidentialite) is reached.
 # --------------------------------------------------------------------------- #
 
@@ -232,7 +232,7 @@ COMMON_POLICY_PATHS: Tuple[str, ...] = (
     "trust/privacy", "site/privacy", "global/privacy",
 )
 
-# LOCALE prefixes prepended to each leaf (F68 locale-routing). Small, generic set —
+# LOCALE prefixes prepended to each leaf (F68 locale-routing). Small, generic set -
 # the high-frequency language/locale segments seen across the global corpus.
 LOCALE_PREFIXES: Tuple[str, ...] = (
     "", "en", "en-us", "en-gb", "fr", "fr-fr", "de", "de-de", "es", "es-es",
@@ -242,7 +242,7 @@ LOCALE_PREFIXES: Tuple[str, ...] = (
 
 
 # --------------------------------------------------------------------------- #
-# 3. Budget config (F45) — generous, recorded in provenance.
+# 3. Budget config (F45) - generous, recorded in provenance.
 # --------------------------------------------------------------------------- #
 
 @dataclass
@@ -252,17 +252,17 @@ class DiscoveryBudget:
     Generous enough to beat v1's premature caps. Every value lands in the provenance
     stage_log (``budget_provenance``) so the run is reproducible + auditable.
 
-      * ``max_path_probes``     — how many common-path candidates to PROPOSE (the
+      * ``max_path_probes``     - how many common-path candidates to PROPOSE (the
                                   pipeline fetches at most ``max_fetch`` of the best).
-      * ``max_fetch``           — best-of-N: how many ranked candidates the pipeline
+      * ``max_fetch``           - best-of-N: how many ranked candidates the pipeline
                                   actually FETCHES + validates (F69). v1 effectively =1.
-      * ``min_select_score``    — a candidate below this is recorded but never fetched.
-      * ``await_scroll``        — AWAIT + scroll the JS footer by DEFAULT (F44).
-      * ``scroll_settle_ms`` / ``networkidle_ms`` — the JS-footer await budget (F44),
+      * ``min_select_score``    - a candidate below this is recorded but never fetched.
+      * ``await_scroll``        - AWAIT + scroll the JS footer by DEFAULT (F44).
+      * ``scroll_settle_ms`` / ``networkidle_ms`` - the JS-footer await budget (F44),
                                   generous vs v1's short single-grab.
-      * ``dynamic_timeout_ms`` / ``static_timeout_s`` — per-fetch budgets (F45).
-      * ``max_candidates``      — hard ceiling on candidates RECORDED (bloat guard).
-      * ``probe_locales``       — probe locale-prefixed paths (F68); off => bare leaves.
+      * ``dynamic_timeout_ms`` / ``static_timeout_s`` - per-fetch budgets (F45).
+      * ``max_candidates``      - hard ceiling on candidates RECORDED (bloat guard).
+      * ``probe_locales``       - probe locale-prefixed paths (F68); off => bare leaves.
     """
     max_path_probes: int = 120
     max_fetch: int = 6
@@ -310,10 +310,10 @@ _POLICY_HREF = _rx(
     r"/(ochrana[-_]?osobnich|confidentialitate|adatvedelem|aporrit|konfidentsialnost)\b",
     r"/(yinsi|privacy[-_]?(cn|jp|kr|ru))\b",
     # P2-1R: localized COMPOUND "policy-of-privacy" path segments where the privacy WORD is
-    # not the first segment token — politique-de-confidentialite (fr), politica-de-privacidad
+    # not the first segment token - politique-de-confidentialite (fr), politica-de-privacidad
     # /privacidade (es/pt), datenschutz-erklaerung, gizlilik-politikasi (tr), polityka-
     # prywatnosci (pl). The privacy STEM is required (cookies/aviso-legal/news-politics do NOT
-    # match — those stay legal-hub/none). The stem is bounded by a path/word boundary ('/' '-'
+    # match - those stay legal-hub/none). The stem is bounded by a path/word boundary ('/' '-'
     # '_') on the LEFT so it is a real path token, never a substring of an unrelated word.
     r"[/_-](confidentialite|privacidad|privacidade|datenschutz|prywatnosci|"
     r"riservatezza|aporriton?|gizlilik|adatvedelem|integritetspolicy)\b",
@@ -323,7 +323,7 @@ _POLICY_HREF = _rx(
 # LEGAL-HUB hint (F43/F69 generalization): real sites often put the privacy link behind
 # a generic "Legal" / "Legal Notices" / "Policies" / "Terms" footer anchor whose HREF
 # carries no "privacy" token (colorado.gov -> /legal-notices, artic.edu -> a legal hub).
-# A footer-shape anchor matching THIS is proposed as a candidate at a LOWER score — it is
+# A footer-shape anchor matching THIS is proposed as a candidate at a LOWER score - it is
 # worth FETCHING because the legal page is the privacy policy OR links to it (the hub the
 # pipeline follows). docvalidate still decides; a non-privacy legal/terms page is rejected.
 # NO site keys: every token is a generic legal-document word across languages.
@@ -356,7 +356,7 @@ class DomAnchor:
 
 # The footer SHAPES we detect (F43): the literal <footer>, an element with
 # role=contentinfo, a <nav>, AND class/id-marked footer/legal/bottom/copyright blocks.
-# Detection walks each anchor's ancestry (see _ancestor_shape) — generic SHAPES, NO
+# Detection walks each anchor's ancestry (see _ancestor_shape) - generic SHAPES, NO
 # site keys. _FOOTER_SHAPES is the set scored as the legal-FOOTER locality.
 _FOOTER_SHAPES = frozenset({
     "footer", "contentinfo", "section_legal", "class_footer", "class_legal",
@@ -371,7 +371,7 @@ def _ancestor_shape(a) -> str:
     contentinfo SHAPES rank above nav above class-marked legal/footer/bottom/copyright),
     else "home_body". Walking ancestors per-anchor avoids the lxml ``id()``-collision
     trap (each ``.xpath()`` call mints NEW element wrappers, so cross-call ``id()``
-    matching is unsafe) — this reads the anchor's own ancestry, which is stable.
+    matching is unsafe) - this reads the anchor's own ancestry, which is stable.
     """
     n = a.getparent()
     hops = 0
@@ -415,9 +415,9 @@ def extract_footer_shape_anchors(home_html: str, base_url: str) -> List[DomAncho
     SHAPE it sat in (footer / contentinfo / nav / class_footer / class_legal /
     class_bottom / class_copyright) so the per-site evidence can report "found via which
     footer shape". The shape is determined by walking each anchor's ANCESTORS (a single,
-    stable traversal — no fragile cross-xpath ``id()`` matching). An anchor in NO footer
+    stable traversal - no fragile cross-xpath ``id()`` matching). An anchor in NO footer
     shape is still returned (in_legal_region=False, shape="home_body") so a home-body
-    privacy link is not lost — it just scores lower. NO site keys: every selector is a
+    privacy link is not lost - it just scores lower. NO site keys: every selector is a
     generic structural SHAPE.
     """
     if not home_html or "<" not in home_html:
@@ -515,7 +515,7 @@ def policy_path_candidates(home_url: str, site: str = "",
     Absolutised against the home ORIGIN (scheme+host). With ``cfg.probe_locales`` the
     locale-prefixed variants (/en/privacy, /fr-fr/confidentialite) are included so a
     locale-routed site is reached. De-duped, capped at ``cfg.max_path_probes``. NO site
-    keys — every leaf is a generic privacy path token.
+    keys - every leaf is a generic privacy path token.
     """
     try:
         p = urlparse(home_url if "://" in (home_url or "") else f"https://{home_url}")
@@ -540,12 +540,12 @@ def policy_path_candidates(home_url: str, site: str = "",
         out.append(url)
         return len(out) < cfg.max_path_probes
 
-    # PASS 1: every BARE leaf first (all languages reached within budget — F68 coverage).
+    # PASS 1: every BARE leaf first (all languages reached within budget - F68 coverage).
     for leaf in COMMON_POLICY_PATHS:
         if not _emit("", leaf):
             return out
     # PASS 2: locale-prefixed variants for the HIGH-VALUE leaves, leaf-outer/locale-inner
-    # so EVERY locale gets the top privacy leaves (breadth across locales — a locale-routed
+    # so EVERY locale gets the top privacy leaves (breadth across locales - a locale-routed
     # site like /fr/privacy or /ja-jp/privacy-policy is reached) before we spend budget on
     # rarer leaf+locale combos. Only runs after every language's bare leaf is already in.
     high_value = ("privacy", "privacy-policy", "datenschutz", "confidentialite",
@@ -597,14 +597,14 @@ def score_dom_anchor(a: DomAnchor, site_e1: str) -> Optional[Tuple[float, str]]:
     # P2-1R: privacy-anchor recognition REUSES the shared docvalidate.TITLE_PRIVACY lexicon
     # (via is_privacy_anchor_text) so a localized/non-Latin privacy WORD docvalidate knows
     # but discovery's own POLICY_ANCHOR doesn't (e.g. the Greek genitive Απορρήτου) is still
-    # proposed as a role=policy primary candidate — no English/Latin-leaning gap, no fork.
+    # proposed as a role=policy primary candidate - no English/Latin-leaning gap, no fork.
     priv_anchor = is_privacy_anchor_text(text)
     cookie_anchor = bool(text) and bool(COOKIE_ANCHOR.search(text))
     href_hit = bool(_POLICY_HREF.search(path_q))
     in_footer = a.shape in _FOOTER_SHAPES
     # LEGAL-HUB signal (F43/F69): a footer-shape "Legal"/"Legal Notices"/"Policies"/
     # "Terms"/"Imprint" anchor whose href carries no privacy token is STILL worth
-    # fetching — the legal page is the privacy policy OR links to it. Only counts inside a
+    # fetching - the legal page is the privacy policy OR links to it. Only counts inside a
     # footer SHAPE (a body "terms" link is noise). docvalidate rejects a non-privacy page.
     legal_anchor = (in_footer or a.shape == "nav") and bool(text) and bool(_LEGAL_ANCHOR.search(text))
     legal_href = (in_footer or a.shape == "nav") and bool(_LEGAL_HREF.search(path_q))
@@ -620,7 +620,7 @@ def score_dom_anchor(a: DomAnchor, site_e1: str) -> Optional[Tuple[float, str]]:
         score += 1.2
         bits.append(f"cookie_anchor~'{text[:30]}'")
     elif legal_anchor or legal_href:
-        # a generic legal-hub link in the footer — propose at a MODERATE score (below a
+        # a generic legal-hub link in the footer - propose at a MODERATE score (below a
         # direct privacy link, above a blind path probe) so it is fetched best-of-N and
         # validated/hub-followed. The non-Latin/multilingual legal words count too.
         score += 1.6
@@ -662,7 +662,7 @@ def _path_probe_score(url: str, site_e1: str) -> Tuple[float, str]:
     """Score a path-probe candidate (F68/F69). A bare common-path probe is a real but
     UNCORROBORATED candidate: the href hint fires, no anchor text, first-party by
     construction. Scored so a strong DOM (anchor + footer) candidate outranks a blind
-    probe — yet a probe still clears ``min_select_score`` so a footer-less site
+    probe - yet a probe still clears ``min_select_score`` so a footer-less site
     (the SPA / JS-only case where the DOM mine yields nothing) is still reached."""
     bits = ["path_probe"]
     score = 0.0
@@ -684,7 +684,7 @@ def _path_probe_score(url: str, site_e1: str) -> Tuple[float, str]:
 
 
 # --------------------------------------------------------------------------- #
-# 8. PUBLIC entry point — discover ranked PRIMARY-policy candidates (F43+F68+F69).
+# 8. PUBLIC entry point - discover ranked PRIMARY-policy candidates (F43+F68+F69).
 # --------------------------------------------------------------------------- #
 
 def discover_primary_candidates(
@@ -707,7 +707,7 @@ def discover_primary_candidates(
     ranked best-first, the top ``cfg.max_fetch`` above ``cfg.min_select_score`` marked
     ``selected=True`` (the best-of-N the pipeline fetches + validates with docvalidate).
     EVERY candidate (selected + below-threshold + duplicate) is returned so the P1-8
-    trail (criterion 4) is complete. Discovery proposes; docvalidate disposes — a site
+    trail (criterion 4) is complete. Discovery proposes; docvalidate disposes - a site
     with no validatable candidate stays not-found (the honest guard).
     """
     site_e1 = etld1(site) if site else etld1(host_of(home_url))
@@ -806,7 +806,7 @@ def html_has_policy_links(html: str, base_url: str, site: str = "") -> bool:
 
     True iff mining the footer SHAPES yields at least one scored primary-policy candidate.
     Used to decide whether the cheap STATIC home HTML is enough (most sites serve their
-    footer statically) or whether we must escalate to the slow JS render (F44 — a genuine
+    footer statically) or whether we must escalate to the slow JS render (F44 - a genuine
     SPA/lazy footer). Pure (no fetch)."""
     if not html:
         return False
@@ -820,11 +820,11 @@ def html_has_policy_links(html: str, base_url: str, site: str = "") -> bool:
 def fetch_home_html_js_aware(home_url: str, *, cfg=None,
                              budget: DiscoveryBudget = DEFAULT_BUDGET,
                              html_fetch_fn=None, site: str = ""):
-    """Fetch the home RAW HTML — STATIC-first, escalating to the JS footer render (F44).
+    """Fetch the home RAW HTML - STATIC-first, escalating to the JS footer render (F44).
 
     Strategy (F44 + F45 budget): the MAJORITY of sites serve their legal footer in the
     STATIC HTML, so we try the cheap static curl FIRST. If that HTML already exposes a
-    primary-policy link (``html_has_policy_links``), we use it — fast + reliable. ONLY when
+    primary-policy link (``html_has_policy_links``), we use it - fast + reliable. ONLY when
     the static HTML has NO discoverable policy link (a genuine JS-only / lazy SPA footer)
     do we ESCALATE to the verified ``companions.fetch_html(prefer_dynamic, scroll_footer)``
     render that awaits + scrolls the lazy footer. This keeps discovery fast on the common
@@ -856,7 +856,7 @@ def fetch_home_html_js_aware(home_url: str, *, cfg=None,
         static_hf.engine = (static_hf.engine or "curl_cffi")
         return static_hf
 
-    # 2) ESCALATE to the JS render (await+scroll the lazy footer — F44).
+    # 2) ESCALATE to the JS render (await+scroll the lazy footer - F44).
     try:
         dyn_hf = companions.fetch_html(home_url, cfg=ecfg, prefer_dynamic=True,
                                        scroll_footer=budget.await_scroll)
@@ -873,11 +873,11 @@ def fetch_home_html_js_aware(home_url: str, *, cfg=None,
 
 # --------------------------------------------------------------------------- #
 # 10. CHEAP static path-probe pre-filter (F45 budget efficiency). A common-path probe
-#     (/privacy, /datenschutz, /en/privacy ...) is MOSTLY a 404 — running each through
+#     (/privacy, /datenschutz, /en/privacy ...) is MOSTLY a 404 - running each through
 #     the full browser engine chain is wasteful + slow. A single cheap curl GET tells
 #     us in one round-trip whether the path EXISTS (2xx, HTML) before we spend the
 #     expensive validating fetch. DOM-mined footer candidates (already proven present in
-#     the rendered page) skip this — they go straight to the validating fetch. This is a
+#     the rendered page) skip this - they go straight to the validating fetch. This is a
 #     BUDGET optimisation only: it never changes WHICH doc validates (docvalidate still
 #     decides), it just avoids browser fetches on dead probe paths. Injectable for pytest.
 # --------------------------------------------------------------------------- #
@@ -899,7 +899,7 @@ def static_path_exists(url: str, *, cfg=None, static_fetch_fn=None
             from scraper_v2 import resolver as _r  # noqa: PLC0415
             # FAST existence check: the budget's static timeout + NO retries, so a dead
             # probe path fails in ONE round-trip (a genuinely-no-policy site has many dead
-            # probes — retries would make the honest not-found pathologically slow).
+            # probes - retries would make the honest not-found pathologically slow).
             resp = _r.fetch_static(url, timeout=timeout_s, retries=0)
         from scraper_v2 import companions  # noqa: PLC0415
         status, final_url, html = companions._response_html(resp)

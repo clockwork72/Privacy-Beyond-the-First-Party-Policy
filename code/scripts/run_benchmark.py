@@ -91,7 +91,7 @@ def cmd_long(a: argparse.Namespace) -> int:
                 if choice.get("finish_reason") == "length":
                     err = "truncated"
                 content = choice["message"].get("content") or ""
-            except Exception as exc:  # noqa: BLE001 — recorded, not raised
+            except Exception as exc:  # noqa: BLE001 - recorded, not raised
                 err = type(exc).__name__
             found = None if err else D.parse(content)
             failed += int(found is None)

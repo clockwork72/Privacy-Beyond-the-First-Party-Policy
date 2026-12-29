@@ -19,4 +19,6 @@ The first command uses the archived corpus pipeline. Configure the two endpoints
 
 The second command sends one combined prompt per pair. The default inputs are short invented policies. Pass `--manifest` pointing to a file in the format of `out/synthetic.json` to use other inputs you are allowed to process. Paths are relative to the working directory. Use `--runs 3` for three requests per pair. The client saves parsed responses and retries failed requests when restarted. Its score subcommand reports parse coverage only. Published F1 checks use the saved scored counts in the data release. Keep local inputs and outputs private.
 
-The historical corpus extraction prompt is exposed by `code/prompts/unified_prompts.py`. Table 7 uses the additional p1106 prompt and reflection templates under `code/prompts`. The direct comparison prompt is in `code/scripts/direct.py`.
+The historical corpus extraction prompt is exposed by `code/prompts/unified_prompts.py`. The direct comparison prompt is in `code/scripts/direct.py`.
+
+For Table 7, the plain-text templates in `code/prompts` use spaced double hyphens for readability. Use `load_evaluation_prompt("prompt_2026-11-06-a.txt")` in the same registry to recover the exact model inputs, including the original punctuation. The other two filenames are `exhaustion_prompt.txt` and `reflection_prompt.txt`.

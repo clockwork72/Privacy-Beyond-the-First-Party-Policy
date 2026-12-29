@@ -1,11 +1,11 @@
 """
-scraper_v2.decode — DETERMINISTIC charset resolution + scheme-downgrade detection (P2-3 / F14/F71).
+scraper_v2.decode - DETERMINISTIC charset resolution + scheme-downgrade detection (P2-3 / F14/F71).
 
 WHY THIS EXISTS
 ---------------
 v1's text decode was inconsistent: different fetch paths decoded bytes -> str with
 whatever the underlying library happened to guess, in no fixed order, and the choice
-was never recorded — so two runs of the SAME bytes could land on DIFFERENT text (a
+was never recorded - so two runs of the SAME bytes could land on DIFFERENT text (a
 silent source of run-to-run instability), and an audit could not tell HOW a document
 was decoded. v1 also followed https->http redirect DOWNGRADES silently, so a record
 could claim a "secure" fetch that actually finished over plaintext http.
@@ -14,21 +14,21 @@ This module owns BOTH fixes as PURE, deterministic, recorded functions (no I/O, 
 network, no browser), so they are unit-testable with no venv-only deps and so an
 adversarial verifier can recompute the decode/downgrade decision from the raw bytes.
 
-THE CHARSET-RESOLUTION ORDER (criterion 3 — declared -> BOM -> meta -> heuristic, RECORDED)
+THE CHARSET-RESOLUTION ORDER (criterion 3 - declared -> BOM -> meta -> heuristic, RECORDED)
 ------------------------------------------------------------------------------------------
 ``decode_bytes(raw, declared_charset=...)`` resolves the text encoding by trying, IN A
 FIXED ORDER, the candidate charsets each source proposes, and returns the FIRST candidate
 that decodes the bytes WITHOUT replacement/loss. The order is:
 
-  1. ``declared``  — the HTTP ``Content-Type: ...; charset=<x>`` the server SENT.
-  2. ``bom``       — a leading byte-order-mark (UTF-8/UTF-16-LE/BE/UTF-32) — authoritative
+  1. ``declared``  - the HTTP ``Content-Type: ...; charset=<x>`` the server SENT.
+  2. ``bom``       - a leading byte-order-mark (UTF-8/UTF-16-LE/BE/UTF-32) - authoritative
                      when present; the BOM bytes are stripped from the decoded text.
-  3. ``meta``      — a ``<meta charset=...>`` / ``<meta http-equiv=Content-Type ...>`` /
+  3. ``meta``      - a ``<meta charset=...>`` / ``<meta http-equiv=Content-Type ...>`` /
                      XML ``encoding=`` declaration found in the HEAD bytes.
-  4. ``heuristic`` — a statistical detector (charset_normalizer when available) over the
+  4. ``heuristic`` - a statistical detector (charset_normalizer when available) over the
                      bytes; its single best guess.
-  5. ``utf-8``     — the modern-web default, tried before the last-resort fallback.
-  6. ``fallback``  — windows-1252 / latin-1 with replacement; ALWAYS decodes (never raises),
+  5. ``utf-8``     - the modern-web default, tried before the last-resort fallback.
+  6. ``fallback``  - windows-1252 / latin-1 with replacement; ALWAYS decodes (never raises),
                      so a record is produced even for genuinely-broken bytes, and the chosen
                      source is recorded as ``fallback`` (honest: "we could not decode cleanly").
 
@@ -38,16 +38,16 @@ six steps won), ``candidates`` (every (source, charset) considered, in order), a
 is fixed and the inputs are bytes + a declared label, the decode is DETERMINISTIC: the same
 (bytes, declared) always yields the same text + the same recorded provenance.
 
-SCHEME-DOWNGRADE DETECTION (criterion 3 — flag https->http, never silently follow)
+SCHEME-DOWNGRADE DETECTION (criterion 3 - flag https->http, never silently follow)
 ----------------------------------------------------------------------------------
 ``analyze_scheme_transitions(url_chain)`` walks an ORDERED url chain (request URL ->
 redirect targets -> final URL) and reports, deterministically:
 
-  * ``scheme_downgraded`` — True iff any hop goes from ``https`` to ``http`` (the F14 defect).
-  * ``transitions``       — every scheme transition hop ([from_scheme, to_scheme, from_url,
+  * ``scheme_downgraded`` - True iff any hop goes from ``https`` to ``http`` (the F14 defect).
+  * ``transitions``       - every scheme transition hop ([from_scheme, to_scheme, from_url,
                             to_url, downgrade]) so the chain is fully auditable.
-  * ``initial_scheme`` / ``final_scheme`` — the endpoints.
-  * ``downgrade_hops``    — the subset of transitions that are downgrades.
+  * ``initial_scheme`` / ``final_scheme`` - the endpoints.
+  * ``downgrade_hops``    - the subset of transitions that are downgrades.
 
 The flag is EVIDENCE, not enforcement: this module records the downgrade; the caller decides
 policy. A downgrade is never silently dropped from the record.
@@ -70,7 +70,7 @@ SRC_META = "meta"             # <meta charset> / xml encoding= in the head bytes
 SRC_HEURISTIC = "heuristic"   # statistical detector (charset_normalizer)
 SRC_UTF8 = "utf-8-default"    # the modern-web default, before the last-resort fallback
 SRC_FALLBACK = "fallback"     # windows-1252 with replacement (always decodes)
-# The canonical resolution ORDER — declared -> BOM -> meta -> heuristic -> utf-8 -> fallback.
+# The canonical resolution ORDER - declared -> BOM -> meta -> heuristic -> utf-8 -> fallback.
 # This tuple IS the recorded order; tests assert against it so the order can never drift.
 CHARSET_RESOLUTION_ORDER = (
     SRC_DECLARED, SRC_BOM, SRC_META, SRC_HEURISTIC, SRC_UTF8, SRC_FALLBACK,
@@ -126,13 +126,13 @@ class DecodeResult:
     and can be unit-tested with only the stdlib. The caller copies the recorded fields
     onto the schema struct (DecodeProvenance). Attributes:
 
-      * ``text``            — the decoded text (BOM stripped when a BOM won).
-      * ``charset``         — the encoding actually used (normalized label).
-      * ``charset_source``  — which resolution step won (one of CHARSET_RESOLUTION_ORDER).
-      * ``declared_charset``— the declared label the caller passed (echoed for audit; may be None).
-      * ``candidates``      — [(source, charset)] every candidate considered, in order.
-      * ``had_replacement`` — did the WINNING decode require replacement characters?
-      * ``n_bytes``         — length of the raw input.
+      * ``text``            - the decoded text (BOM stripped when a BOM won).
+      * ``charset``         - the encoding actually used (normalized label).
+      * ``charset_source``  - which resolution step won (one of CHARSET_RESOLUTION_ORDER).
+      * ``declared_charset`` - the declared label the caller passed (echoed for audit; may be None).
+      * ``candidates``      - [(source, charset)] every candidate considered, in order.
+      * ``had_replacement`` - did the WINNING decode require replacement characters?
+      * ``n_bytes``         - length of the raw input.
     """
 
     __slots__ = ("text", "charset", "charset_source", "declared_charset",
@@ -218,7 +218,7 @@ def detect_heuristic_charset(raw: bytes) -> Optional[str]:
 
     charset_normalizer is a transitive dependency of the fetch stack (requests/curl_cffi)
     so it is present in the venv; if it is somehow absent, return None (the resolution
-    falls through to utf-8/fallback) rather than crashing — deterministic either way.
+    falls through to utf-8/fallback) rather than crashing - deterministic either way.
     """
     if not raw:
         return None
@@ -333,7 +333,7 @@ def decode_bytes(raw: bytes, *, declared_charset: Optional[str] = None,
                             declared_charset=declared, candidates=candidates,
                             had_replacement=got[1], n_bytes=n)
 
-    # 6) FALLBACK (windows-1252 / replace — ALWAYS decodes; honest "could not decode cleanly")
+    # 6) FALLBACK (windows-1252 / replace - ALWAYS decodes; honest "could not decode cleanly")
     text, fb_charset, had_repl = _fallback_decode(raw)
     candidates.append((SRC_FALLBACK, fb_charset))
     return DecodeResult(text=text, charset=fb_charset, charset_source=SRC_FALLBACK,
@@ -342,7 +342,7 @@ def decode_bytes(raw: bytes, *, declared_charset: Optional[str] = None,
 
 
 # --------------------------------------------------------------------------- #
-# Scheme-downgrade detection (criterion 3 — flag https->http, never silent)
+# Scheme-downgrade detection (criterion 3 - flag https->http, never silent)
 # --------------------------------------------------------------------------- #
 
 def _scheme_of(url: str) -> str:
@@ -356,12 +356,12 @@ class SchemeAnalysis:
     """The deterministic scheme-transition analysis of an ordered url chain (P2-3 crit 3).
 
     Plain object (no schema dependency). Attributes:
-      * ``scheme_downgraded`` — any https->http hop occurred (the F14 flag).
-      * ``initial_scheme`` / ``final_scheme`` — chain endpoints.
-      * ``transitions``       — [{from_scheme,to_scheme,from_url,to_url,downgrade}] per hop
+      * ``scheme_downgraded`` - any https->http hop occurred (the F14 flag).
+      * ``initial_scheme`` / ``final_scheme`` - chain endpoints.
+      * ``transitions``       - [{from_scheme,to_scheme,from_url,to_url,downgrade}] per hop
                                 where the scheme CHANGED (a same-scheme hop is not a transition).
-      * ``downgrade_hops``    — the subset of transitions that are https->http downgrades.
-      * ``chain``             — the ordered url chain analyzed (echoed for audit).
+      * ``downgrade_hops``    - the subset of transitions that are https->http downgrades.
+      * ``chain``             - the ordered url chain analyzed (echoed for audit).
     """
 
     __slots__ = ("scheme_downgraded", "initial_scheme", "final_scheme",
@@ -391,7 +391,7 @@ def analyze_scheme_transitions(url_chain: List[Optional[str]]) -> SchemeAnalysis
     """Walk an ORDERED url chain and report scheme transitions + any https->http downgrade.
 
     ``url_chain`` is [request_url, redirect_1, ..., final_url] (Nones/empties skipped). A
-    DOWNGRADE is any hop whose scheme goes from https to http — the F14 defect (a "secure"
+    DOWNGRADE is any hop whose scheme goes from https to http - the F14 defect (a "secure"
     fetch that silently finished over plaintext). The result records every scheme-CHANGE hop
     so the chain is auditable, and ``scheme_downgraded`` is True iff any hop is a downgrade.
     Pure + deterministic: the same chain always yields the same analysis.

@@ -49,7 +49,7 @@ def main() -> int:
     for p in produced:
         print("  ", p)
     if not produced:
-        print("  (none — check matplotlib is installed)")
+        print("  (none - check matplotlib is installed)")
         return 1
     return 0
 

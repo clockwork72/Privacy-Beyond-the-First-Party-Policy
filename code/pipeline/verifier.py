@@ -1,16 +1,16 @@
 """LLM-based verification of pattern-detected inconsistency candidates.
 
 The pattern-matching step (Π₁, Π₂, Π₃, Π₄) has high recall but imperfect precision.
-This module runs a bounded LLM call over each candidate — just the two source
-clauses and the pattern's finding — to classify it as:
+This module runs a bounded LLM call over each candidate - just the two source
+clauses and the pattern's finding - to classify it as:
 
-  inconsistent        — third-party practice contradicts or exceeds the
+  inconsistent        - third-party practice contradicts or exceeds the
                         first-party commitment (covers both direct
                         logical contradictions and softer purpose /
                         condition / retention drift)
-  unspecified         — evidence is ambiguous; scope or modality signal
+  unspecified         - evidence is ambiguous; scope or modality signal
                         is unreliable and context is not decisive
-  non_conflict        — compatible in context; pattern misfired
+  non_conflict        - compatible in context; pattern misfired
 
 Results are cached by (prompt_version, pattern_id, statement_1_id, statement_2_id)
 so re-runs are free after the first pass.
@@ -59,7 +59,7 @@ from config import (
 _VERIFIER_BACKEND = VERIFIER_BACKEND or EXTRACTION_BACKEND
 
 # Valid values for verifier output fields. The verifier emits one of three
-# labels directly — there is no Stage-2 combination or severity split.
+# labels directly - there is no Stage-2 combination or severity split.
 _VALID_VERDICTS = {"inconsistent", "unspecified", "non_conflict"}
 _VALID_FALSE_ALARM_CATEGORIES = {
     "none",
@@ -95,25 +95,25 @@ _VERIFIER_JSON_SCHEMA = {
 
 PATTERN_DESCRIPTIONS: dict[str, str] = {
     "Π₁": (
-        "Modality Contradiction — the first party prohibits or limits a practice "
+        "Modality Contradiction \N{EM DASH} the first party prohibits or limits a practice "
         "but the third party commits to / performs the practice on the same (or "
         "ontology-subsumed) data type. Includes blanket negations violated by "
         "vendor action, purpose-scoped limits exceeded by broader vendor use, "
         "and consent requirements bypassed by by-default vendor processing."
     ),
     "Π₂": (
-        "Exclusivity Violation — the first party binds a data type to one "
+        "Exclusivity Violation \N{EM DASH} the first party binds a data type to one "
         "purpose using 'only / solely / exclusively', and the third party uses "
         "the same data for a different-family purpose."
     ),
     "Π₃": (
-        "Condition Asymmetry — the same action on the same (or subsumed) data "
+        "Condition Asymmetry \N{EM DASH} the same action on the same (or subsumed) data "
         "type is gated by materially different consent conditions between the "
         "two policies (e.g. first party requires explicit consent, third party "
         "processes by default)."
     ),
     "Π₄": (
-        "Temporal Contradiction — the two policies give different retention "
+        "Temporal Contradiction \N{EM DASH} the two policies give different retention "
         "periods for the same data type, or one specifies a bounded duration "
         "while the other retains indefinitely."
     ),
@@ -128,7 +128,7 @@ PATTERN_DESCRIPTIONS: dict[str, str] = {
 # ~11.7% default; see commit 618bd18 (2026-04-18).
 VERIFIER_PROMPT = """\
 You are a strict privacy-policy auditor. A pattern-matching system has flagged two clauses \
-— one from a first-party policy, one from its declared third-party policy — as a potential \
+\N{EM DASH} one from a first-party policy, one from its declared third-party policy \N{EM DASH} as a potential \
 cross-policy inconsistency. Your job is to decide whether a reasonable reviewer, reading \
 both clauses in their surrounding context, would conclude the third party's stated practice \
 contradicts or exceeds what the first party committed to its users.
@@ -140,14 +140,14 @@ promised?
 
 Return exactly one of three verdicts:
 
-  • **inconsistent**  — the third-party practice contradicts or exceeds the first-party \
+  • **inconsistent**  \N{EM DASH} the third-party practice contradicts or exceeds the first-party \
     commitment on the same data type, in a way a reasonable reviewer would flag. This \
     covers both clear logical contradictions and softer tensions where the third party \
     goes meaningfully beyond what the first-party clause led users to expect.
-  • **unspecified**   — the evidence is ambiguous. Key fields are missing, the clauses \
+  • **unspecified**   \N{EM DASH} the evidence is ambiguous. Key fields are missing, the clauses \
     talk past each other on scope/audience/jurisdiction, or the extracted modality is \
     unreliable and the surrounding context is not decisive either way.
-  • **non_conflict**  — the candidate is a false alarm. One of the decision rules below \
+  • **non_conflict**  \N{EM DASH} the candidate is a false alarm. One of the decision rules below \
     applies, or the clauses are simply compatible.
 
 === Skepticism ===
@@ -157,7 +157,7 @@ MODERATE skepticism by default; raise to HIGH when the surrounding context is am
 when the extraction looks wrong (see decision rules below). Prefer **unspecified** over \
 **inconsistent** when you are on the fence.
 
-You are currently evaluating **{pattern_id} — {pattern_name}**.
+You are currently evaluating **{pattern_id} \N{EM DASH} {pattern_name}**.
 {pattern_description}
 
 === Inputs ===
@@ -185,7 +185,7 @@ Pattern finding: {pattern_explanation}
 {neighborhood_context}
 === Decision rules ===
 
-USE THE SURROUNDING CONTEXT — not just the extracted clause or the extracted fields — to \
+USE THE SURROUNDING CONTEXT \N{EM DASH} not just the extracted clause or the extracted fields \N{EM DASH} to \
 decide what the author meant. Extraction errors are common; if the context contradicts the \
 extracted modality or action, trust the context.
 
@@ -196,7 +196,7 @@ category=`scope_mismatch`.
 
 PUBLIC vs PRIVATE DATA. If one side refers to voluntarily published content (public reviews, \
 public profiles, posts) and the other to private data (contact info, billing, account data), \
-these are categorically different data types — default to **non_conflict** with \
+these are categorically different data types \N{EM DASH} default to **non_conflict** with \
 category=`different_data_types`.
 
 DATA TYPE HIERARCHY. Privacy policies use both broad parent types ("personal data", \
@@ -264,7 +264,7 @@ patterns from our deep audits):
 
 === Pattern-specific notes ===
 
-- **Π₁ Modality** — requires a real first-party prohibition or hard limit and a real \
+- **Π₁ Modality** \N{EM DASH} requires a real first-party prohibition or hard limit and a real \
   third-party practice that violates it on the same (or ontology-subsumed) data. Key \
   genuine patterns: (a) first-party blanket negation + third-party openly performs the \
   action; (b) first-party purpose-scoped limit + third-party uses the data for a broader \
@@ -273,16 +273,16 @@ patterns from our deep audits):
   third-party behaviour, or when the third-party policy covers services unrelated to the \
   first-party site.
 
-- **Π₂ Exclusivity** — requires a first-party "only / solely / exclusively" clause that \
+- **Π₂ Exclusivity** \N{EM DASH} requires a first-party "only / solely / exclusively" clause that \
   genuinely limits the purpose, and a third-party using the same data for a different \
   purpose family. Reinforcing "only for X" + "only for X" is non_conflict. Meta-scoped \
   "only as described in this policy" is non_conflict.
 
-- **Π₃ Condition** — requires the same action on the same (or subsumed) data type at \
+- **Π₃ Condition** \N{EM DASH} requires the same action on the same (or subsumed) data type at \
   genuinely different consent strictness between the two sides. Two clauses from different \
   products with coincidentally different conditions are non_conflict.
 
-- **Π₄ Temporal** — requires conflicting retention windows on the SAME data type. \
+- **Π₄ Temporal** \N{EM DASH} requires conflicting retention windows on the SAME data type. \
   Compatible per-category retentions ("contact data kept 30 days" + "log data kept 1 year") \
   are non_conflict.
 
@@ -292,29 +292,29 @@ When a Neighborhood Context section is present, use it as background, not as a v
 Multiple first-party clauses making the same commitment show the stance is deliberate \
 rather than a drafting artefact, but they do not by themselves prove the third party \
 violates it. A bridge-confirmed data flow means the first party sends this data type to the \
-third party; it makes a conflict POSSIBLE but is not itself proof — confirm the specific \
+third party; it makes a conflict POSSIBLE but is not itself proof \N{EM DASH} confirm the specific \
 clauses concern that same transmitted data (see the Fashion ID scope note in the context \
 block) before treating the pair as a genuine conflict. Weigh the cluster lines as evidence \
 on both sides: they may equally reveal that the finding is an isolated drafting oddity.
 
 === Examples ===
 
-Example A — inconsistent (direct contradiction):
+Example A \N{EM DASH} inconsistent (direct contradiction):
   First-party clause: "We never sell your personal data to any third party, full stop."
   Third-party clause: "We sell advertising identifiers to our advertising partners by default."
   → {{"verdict": "inconsistent", "explanation": "First party makes a blanket 'never sell' commitment on personal data with no carve-out; third party openly sells advertising identifiers (a subtype of personal data) to advertising partners by default. The two are logically incompatible about the same data practice.", "confidence": "high", "false_alarm_category": "none"}}
 
-Example B — non_conflict (modality_misextraction):
+Example B \N{EM DASH} non_conflict (modality_misextraction):
   Clause 1 extracted as PROHIBITION: "You have the right to delete your account data at any time."
   Clause 2 extracted as COMMITMENT:  "We retain your account data for the duration of your account."
-  → {{"verdict": "non_conflict", "explanation": "Clause 1 is a user-rights statement ('you have the right to delete'), not a company prohibition — the extracted PROHIBITION modality is an extraction error. A user right does not contradict a retention practice; the user may exercise the right to terminate retention.", "confidence": "high", "false_alarm_category": "modality_misextraction"}}
+  → {{"verdict": "non_conflict", "explanation": "Clause 1 is a user-rights statement ('you have the right to delete'), not a company prohibition \N{EM DASH} the extracted PROHIBITION modality is an extraction error. A user right does not contradict a retention practice; the user may exercise the right to terminate retention.", "confidence": "high", "false_alarm_category": "modality_misextraction"}}
 
-Example C — inconsistent (purpose drift):
+Example C \N{EM DASH} inconsistent (purpose drift):
   First-party clause: "We share browsing history with analytics providers only to improve our services."
   Third-party clause: "We use browsing history for cross-site behavioural advertising and audience profiling."
   → {{"verdict": "inconsistent", "explanation": "First party explicitly limits shared browsing history to service improvement; third party uses the same data for behavioural advertising and profiling, which goes beyond what a user reading the first-party policy would reasonably expect. Real assurance gap on the same data type.", "confidence": "medium", "false_alarm_category": "none"}}
 
-Example D — unspecified (ambiguous scope):
+Example D \N{EM DASH} unspecified (ambiguous scope):
   First-party clause: "We limit collection of device identifiers to what is strictly necessary for our security monitoring product."
   Third-party clause: "We collect device identifiers across our SDK deployments."
   → {{"verdict": "unspecified", "explanation": "First party scopes the restriction to its security monitoring product; third party's clause does not specify which of its SDK deployments serve the first party or whether device-identifier collection falls inside the first party's scoped limit. The evidence is not decisive either way.", "confidence": "medium", "false_alarm_category": "none"}}
@@ -352,7 +352,7 @@ COMPARISON_PATTERNS = {"Π₁", "Π₂", "Π₃", "Π₄"}
 # The pipeline has two verdict layers only:
 #   pattern-level : hard_contradiction | soft_tension | non_conflict
 #                   (emitted by the structural pattern detectors; drives
-#                    severity ranking during curation — Severity.{CRITICAL,
+#                    severity ranking during curation - Severity.{CRITICAL,
 #                    HIGH, MEDIUM, LOW} is the orthogonal intensity field).
 #   LLM verifier  : inconsistent | unspecified | non_conflict
 #                   (single-stage; the final public finding label.
@@ -369,7 +369,7 @@ COMPARISON_PATTERNS = {"Π₁", "Π₂", "Π₃", "Π₄"}
 
 PUBLIC_VERDICTS = ("inconsistent", "unspecified", "non_conflict")
 
-# Verdict tokens (across every layer — pattern-level, LLM, and the historical
+# Verdict tokens (across every layer - pattern-level, LLM, and the historical
 # Stage-2 cluster layer) that map onto the public "inconsistent" label. The
 # pattern layer splits inconsistency into hard_contradiction / soft_tension;
 # both collapse to a single public label for paper-facing counts (hardening
@@ -485,13 +485,13 @@ def _active_verifier_model() -> str:
 
     Used to bind cache entries to (backend, model) so switching models
     invalidates stale verdicts instead of serving them silently. Prior to
-    2026-04-19 the cache key was prompt-version-only — swapping
+    2026-04-19 the cache key was prompt-version-only - swapping
     ``VERIFIER_MODEL_NAME`` from qwen25-14b to qwen25-72b returned
     qwen25-14b verdicts from cache. See audit F102.
     """
     if _VERIFIER_BACKEND == "anthropic":
         # Verifier shares ANTHROPIC_EXTRACTION_MODEL for the anthropic backend
-        # (see audit F109 — no dedicated ANTHROPIC_VERIFIER_MODEL knob today).
+        # (see audit F109 - no dedicated ANTHROPIC_VERIFIER_MODEL knob today).
         return f"anthropic:{ANTHROPIC_EXTRACTION_MODEL}"
     if _VERIFIER_BACKEND == "openai":
         return f"openai:{OPENAI_EXTRACTION_MODEL}"
@@ -529,7 +529,7 @@ def _save_cache(pattern_id: str, s1_id: str, s2_id: str, result: dict) -> None:
 
 
 def _create_client():
-    # Per-request HTTP timeout. Default OpenAI-SDK timeout is 600s — when
+    # Per-request HTTP timeout. Default OpenAI-SDK timeout is 600s - when
     # Ollama Pro's upstream socket wedges (seen on the 2026-04-24 random2
     # run: one worker stuck 10 min on a silent TCP read that never came
     # back, heartbeat frozen, 78→79 pair progress stalled), that 600s is
@@ -591,7 +591,7 @@ def _call_model(client, prompt: str) -> str:
         )
         return str(getattr(response, "output_text", "")).strip()
     if _VERIFIER_BACKEND == "llamacpp":
-        # JSON mode — llama.cpp's OpenAI-compatible server honours this for
+        # JSON mode - llama.cpp's OpenAI-compatible server honours this for
         # recent builds; falls through to free-form if the server rejects it.
         try:
             response = client.chat.completions.create(
@@ -654,8 +654,8 @@ def _parse_verdict_response(text: str) -> dict | None:
 def _validate_verdict_response(parsed: dict) -> tuple[bool, str]:
     """Strict validator for the verifier's JSON response.
 
-    Returns (is_valid, reason). Rejecting invalid responses — instead of
-    silently backfilling — is the fix for the Round 9 "rubber stamp" failure:
+    Returns (is_valid, reason). Rejecting invalid responses - instead of
+    silently backfilling - is the fix for the Round 9 "rubber stamp" failure:
     previously a missing `explanation` field was quietly replaced by the
     pattern's own auto-generated text, which made every output look LLM-verified
     when it was really a fallback. Now we require every structured field to be
@@ -679,13 +679,13 @@ def _validate_verdict_response(parsed: dict) -> tuple[bool, str]:
     #
     # (1) non_conflict + category=none: the model reached the correct
     #     verdict but didn't fill in the taxonomy slot. Previously we
-    #     rejected and retried 3× — on gemma3:27b this burns ~15% of
+    #     rejected and retried 3× - on gemma3:27b this burns ~15% of
     #     the per-pair verifier budget because the model consistently
     #     returns "none". Auto-fix to "borderline_drafting" (the
     #     catch-all bucket) and accept.
     #
     # (2) genuine verdict (inconsistent / unspecified) with a specific
-    #     category: still a contradiction with itself — reject so the
+    #     category: still a contradiction with itself - reject so the
     #     model retries and either sticks with the category (→ we
     #     override to non_conflict) or drops it (→ accepted).
     if verdict == "non_conflict" and category == "none":
@@ -733,7 +733,7 @@ def _build_cluster_narrative(nh_ctx: dict) -> str:
     if w_prohib >= 2:
         parts.append(
             f"The website policy contains {w_prohib} SEPARATE prohibitions "
-            f"regarding {data_type}. This is not an isolated statement — "
+            f"regarding {data_type}. This is not an isolated statement \N{EM DASH} "
             f"the website REPEATEDLY restricts sharing/selling of this data type."
         )
     elif w_prohib == 1 and w_commit:
@@ -746,7 +746,7 @@ def _build_cluster_narrative(nh_ctx: dict) -> str:
     if v_share >= 1:
         parts.append(
             f"The vendor policy has {v_share} clause(s) about sharing/selling "
-            f"{data_type}, indicating active distribution — not just collection."
+            f"{data_type}, indicating active distribution \N{EM DASH} not just collection."
         )
 
     # Data type ontology relationship
@@ -767,7 +767,7 @@ def _build_cluster_narrative(nh_ctx: dict) -> str:
             f"if both clauses actually concern the same data AND the same "
             f"practice. If the parent-side statement is a blanket catch-all, or "
             f"the two clauses are about different products, audiences, or "
-            f"practices, they are NOT equivalent — reject with "
+            f"practices, they are NOT equivalent \N{EM DASH} reject with "
             f"category=`different_data_types`. Judge the equivalence on the "
             f"merits of these two clauses, not on the ontology link alone."
         )
@@ -784,7 +784,7 @@ def _build_cluster_narrative(nh_ctx: dict) -> str:
                 (w_action, v_action) if w_subsumes_v else (v_action, w_action)
             )
             # Symmetric framing (neutralized 2026-07-08) with an explicit
-            # refute path — the ontology link is context, not a verdict.
+            # refute path - the ontology link is context, not a verdict.
             parts.append(
                 f"ACTION RELATIONSHIP: The clauses use different actions "
                 f"('{w_action}' vs '{v_action}'); in the ontology '{broader}' is "
@@ -795,10 +795,10 @@ def _build_cluster_narrative(nh_ctx: dict) -> str:
                 f"describes that narrower practice on the same data; if the "
                 f"vendor's action is broader than the first party's specific "
                 f"prohibition, or the two describe different practices, they may "
-                f"not conflict — reject if they are not genuinely equivalent."
+                f"not conflict \N{EM DASH} reject if they are not genuinely equivalent."
             )
 
-    # Bridge confirmation — Fashion ID scope (neutralized 2026-07-08).
+    # Bridge confirmation - Fashion ID scope (neutralized 2026-07-08).
     if bridge:
         parts.append(
             f"DATA-FLOW NOTE: The first party discloses a flow of {data_type} to "
@@ -809,7 +809,7 @@ def _build_cluster_narrative(nh_ctx: dict) -> str:
             f"the SAME data the first party sends it. A vendor clause about its "
             f"own consumer products, billing, account holders, or data it "
             f"independently collects is outside the embedded context and is NOT an "
-            f"embedded-context conflict — weigh the data flow as context, not as "
+            f"embedded-context conflict \N{EM DASH} weigh the data flow as context, not as "
             f"proof of a conflict."
         )
 
@@ -833,7 +833,7 @@ def _build_cluster_narrative(nh_ctx: dict) -> str:
 def verify_candidate(item: dict, client, policy_texts: dict | None = None) -> dict:
     """Call the LLM to verify one candidate. Returns a dict with verdict/explanation/confidence.
 
-    Raises no exceptions — on LLM failure returns a fallback result whose
+    Raises no exceptions - on LLM failure returns a fallback result whose
     verdict mirrors the pattern-level decision (mapped into the new
     inconsistent / unspecified / non_conflict vocabulary).
     After the Round 9 prune, all remaining patterns are two-clause comparisons.
@@ -862,8 +862,8 @@ def verify_candidate(item: dict, client, policy_texts: dict | None = None) -> di
     s2_full = _resolve_policy_text(policy_texts, pair_id, s2_source)
     s1_text = s1.get("source_text", "")
     s2_text = s2.get("source_text", "")
-    context_1 = _extract_context(s1_full, s1_text) if s1_full else "(full policy text not available — use extracted clause only)"
-    context_2 = _extract_context(s2_full, s2_text) if s2_full else "(full policy text not available — use extracted clause only)"
+    context_1 = _extract_context(s1_full, s1_text) if s1_full else "(full policy text not available \N{EM DASH} use extracted clause only)"
+    context_2 = _extract_context(s2_full, s2_text) if s2_full else "(full policy text not available \N{EM DASH} use extracted clause only)"
     nh_ctx = item.get("neighborhood_context", {})
     nh_context_str = _build_cluster_narrative(nh_ctx) if nh_ctx else ""
 
@@ -914,7 +914,7 @@ def verify_candidate(item: dict, client, policy_texts: dict | None = None) -> di
     # Retry loop combines API errors and structural-validation failures into
     # a single MAX_RETRIES budget. A model that returns parseable JSON but
     # omits `explanation` or emits non_conflict with category=none is treated
-    # the same as an API error — re-prompt, don't accept it.
+    # the same as an API error - re-prompt, don't accept it.
     last_reason = "no response"
     parsed: dict | None = None
     for attempt in range(MAX_RETRIES):
@@ -950,19 +950,19 @@ def verify_candidate(item: dict, client, policy_texts: dict | None = None) -> di
 
     if parsed is None:
         # Explicit fallback. Unlike the old code, we do NOT copy the pattern's
-        # own explanation into `llm_explanation` — that masked the failure. We
+        # own explanation into `llm_explanation` - that masked the failure. We
         # mark the row so downstream filters and audits can find rows that
         # never actually saw a valid LLM judgment. The fallback verdict is
-        # always `unspecified` — we saw no valid LLM signal, so calling the
+        # always `unspecified` - we saw no valid LLM signal, so calling the
         # finding either inconsistent or non_conflict would overclaim.
         fallback = {
             "verdict": "unspecified",
-            "explanation": f"[VERIFIER FALLBACK — {last_reason}]",
+            "explanation": f"[VERIFIER FALLBACK - {last_reason}]",
             "confidence": "low",
             "false_alarm_category": "none",
             "llm_verified": False,
         }
-        # Intentionally NOT cached — a future run should retry.
+        # Intentionally NOT cached - a future run should retry.
         return fallback
 
     result = {
@@ -986,7 +986,7 @@ def verify_candidates(
 ) -> list[dict]:
     """Verify a list of candidates with the LLM and annotate each with llm_* fields.
 
-    Candidates classified as non_conflict are marked but NOT removed here —
+    Candidates classified as non_conflict are marked but NOT removed here -
     the caller decides whether to filter them out and backfill.
 
     Args:
@@ -994,7 +994,7 @@ def verify_candidates(
             sequential (default), 4-8 for concurrent Ollama Pro / cloud APIs.
         policy_texts: Optional {pair_id: {"first_party": str, "third_party": str}}
             mapping used to extract surrounding paragraphs for each clause.
-            Strongly recommended — matches the deep-audit protocol where the
+            Strongly recommended - matches the deep-audit protocol where the
             auditor reads the full policy, not just the extracted clause.
     """
     print(f"\n[Verifier] Verifying {len(selected)} candidates with LLM "
@@ -1022,7 +1022,7 @@ def verify_candidates(
             annotated["llm_verified"] = bool(verification.get("llm_verified", False))
             results.append(annotated)
     else:
-        # Concurrent mode — thread pool for I/O-bound API calls
+        # Concurrent mode - thread pool for I/O-bound API calls
         from concurrent.futures import ThreadPoolExecutor, as_completed
         import threading
 

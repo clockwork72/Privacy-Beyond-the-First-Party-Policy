@@ -24,7 +24,7 @@ def score(rows, include_missing=False):
 
 
 def check(c):
-    s = "Table 2 — benchmarks"
+    s = "Table 2 · Benchmarks"
     models = {"A1": ("Pipeline", 80.5, 99.0, 0.02),
               "A7-gemma-4-31b": ("Gemma", 84.4, 74.5, 0.34),
               "A7-gpt-oss-120b": ("GPT-OSS-120B", 65.6, 93.3, 0.28)}
@@ -46,7 +46,7 @@ def check(c):
         if count < len(long_rows):
             print(f"{model} sensitivity including missing pairs as misses: "
                   f"{score(short)-score(long_rows, True):.2f} drop")
-    s = "Table 7 — extraction"
+    s = "Table 7 · Extraction"
     t = load("extraction_scores.json")
     c.anchored(s, "clauses", 100, t["n_clauses"])
     c.anchored(s, "reference statements", 141, t["n_gold_pps"])
@@ -64,7 +64,7 @@ def check(c):
         c.anchored(s, key + " F1", adj, round(row["adjusted"]["f1"], 3))
         c.anchored(s, key + " miss %", miss, round(100*row["miss"], 1))
         c.anchored(s, key + " mean s", latency, round(row["latency_mean_s"], 3))
-    s = "Table 8 — constructed pairs"
+    s = "Table 8 · Constructed pairs"
     with (DATA / "synthetic/items.csv").open() as f:
         items = list(csv.DictReader(f))
     counts = Counter("stricter" if r["subtype"] == "vendor_stricter" else r["type"] for r in items)
