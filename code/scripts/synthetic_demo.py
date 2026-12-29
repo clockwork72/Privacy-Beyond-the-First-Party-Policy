@@ -19,9 +19,7 @@ sys.path.insert(0, str(ROOT / "code/scraper"))
 from scraper_v2 import psl, segment
 
 
-def main():
-    if psl.registrable_domain("https://sub.example.co.uk") != "example.co.uk":
-        raise ValueError("Public suffix check failed")
+def load_statements():
     cases = defaultdict(list)
     clauses = {}
     for line in (DATA / "clauses.jsonl").read_text().splitlines():
@@ -32,6 +30,13 @@ def main():
             cases[r["pair_id"], side].append(PPS.from_dict(dict(
                 statement, id=f"{r['clause_id']}_s{j}", source_text=r["text"],
                 source_section=r["section"], policy_source="first_party" if side == "fp" else "third_party")))
+    return cases, clauses
+
+
+def main():
+    if psl.registrable_domain("https://sub.example.co.uk") != "example.co.uk":
+        raise ValueError("Public suffix check failed")
+    cases, clauses = load_statements()
     with (DATA / "items.csv").open() as f:
         items = list(csv.DictReader(f))
     ids = sorted({r["pair_id"] for r in items})

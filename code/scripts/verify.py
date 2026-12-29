@@ -45,6 +45,7 @@ def main():
     run("code/prompts/unified_prompts.py")
     run("code/scripts/run_pipeline.py", "eval", "--output", "out/regression.json")
     run("code/scripts/synthetic_demo.py")
+    run("code/scripts/thresholds.py")
     run("code/scripts/run_benchmark.py", "list")
     run("-m", "unittest", "discover", "-s", "tests", "-v")
     if args.notebooks:

@@ -99,6 +99,16 @@ python -m unittest discover -s tests -v
 
 Allow 10 seconds after extracting the data. The program checks the domain resolver, segments the 40 invented policies, builds graphs from the supplied statements, checks data-type alignment and runs all four cross-policy patterns. Expect 20 pairs and 820 clauses. Before verification the four pattern counts are 161, 35, 23 and 63. These counts describe this fixture. Table 2 used model-extracted statements and a separate evaluation configuration. The four tests check rejection of corrupted data, the verifier interface, direct-model retries and missing-pair sensitivity.
 
+#### Experiment 4 — Pattern thresholds (§4.4.1)
+
+```bash
+python code/scripts/thresholds.py
+```
+
+Allow 10 seconds after extracting the data. Open `out/thresholds.csv` to compare 20 settings on the same 20 synthetic pairs. Each row changes one parameter, leaving the others at their defaults. The four pattern columns count candidates before verification. The default total is 282. Increasing the retention ratio from 2 to 3 reduces retention candidates from 63 to 48. Reducing the consent gap from 4 to 3 increases condition candidates from 23 to 31.
+
+The parameter names in the source predate the paper's numbering. The output columns follow the paper. This experiment demonstrates sensitivity on invented examples. It cannot recover the original threshold selection process or measure accuracy on the web corpus.
+
 ## Limitations
 
 - Repeating the original crawl would sample a changing web. The package starts from frozen observations and verdicts. Real policies, third-party quotations, model weights and original live inference are outside this CPU reproduction. We request Available and Functional for this scope.

@@ -37,7 +37,7 @@ Expect **196/196 values match (99 computed, 97 anchored)**. The checker computes
 | How often does the website name the recipient? | [Recipient disclosure](notebooks/RQ2.ipynb) | §6.1.2 |
 | Where do the two policies disagree? | [Cross-policy mismatches](notebooks/RQ3.ipynb) | §6.2 |
 
-The workflow writes executed notebooks to `out/notebooks/`, Figures 3 and 4 to `out/figures/`, and the counts and plotting data to `out/numbers_archived.json`. The full run log is in `out/verification.log`.
+The workflow writes executed notebooks to `out/notebooks/`, Figures 3 and 4 to `out/figures/`, and the counts and plotting data to `out/numbers_archived.json`. The [threshold experiment](code/scripts/thresholds.py) writes candidate counts for 20 settings on the invented policies to `out/thresholds.csv`. The full run log is in `out/verification.log`.
 
 ## What you can verify
 
@@ -47,4 +47,4 @@ We excluded the original policy texts, quoted passages and raw model replies. Th
 
 ## Terms of use
 
-The [MIT license](LICENSE) covers our code and documentation. The [research-use statement](RESEARCH-USE-DATA-STATEMENT.md) covers the data. The bundled [Public Suffix List](code/scraper/scraper_v2/data/public_suffix_list.dat) retains its [MPL 2.0](https://www.mozilla.org/MPL/2.0/) notice.
+The [MIT license](LICENSE) covers our code and documentation. The [research-use statement](RESEARCH-USE-DATA-STATEMENT.md) covers the data. Third-party components retain their original licenses. The bundled [Public Suffix List](code/scraper/scraper_v2/data/public_suffix_list.dat) retains its [MPL 2.0](https://www.mozilla.org/MPL/2.0/) notice.
